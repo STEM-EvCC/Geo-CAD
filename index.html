@@ -19,7 +19,7 @@ svg.ic { width:20px; height:20px; display:block; fill:none; stroke:currentColor;
 /* title bar with quick access tools */
 #appbar { flex:none; height:32px; display:flex; align-items:center; gap:2px; padding:0 8px; background:var(--frame); }
 #appbar .brand { display:flex; align-items:center; gap:7px; margin-right:10px; font-weight:600; letter-spacing:.02em; }
-#appbar .brand b { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:4px;
+#appbar .brand b { display:inline-flex; align-items:center; justify-content:center; min-width:22px; padding:0 3px; box-sizing:border-box; height:22px; border-radius:4px;
   background:#c4735a; color:#fff; font-size:10px; letter-spacing:0; }
 #appbar .qat { padding:4px 5px; }
 #appbar .sep { width:1px; height:18px; background:var(--line); margin:0 5px; }
@@ -83,6 +83,7 @@ svg.ic { width:20px; height:20px; display:block; fill:none; stroke:currentColor;
 /* status bar */
 #statusbar { flex:none; height:28px; display:flex; align-items:center; gap:4px; padding:0 8px; background:var(--chrome); border-top:1px solid #1b2026; font-size:12px; }
 #statusbar .mt { padding:3px 12px; color:var(--muted); border-radius:3px; }
+#engineVer { margin-left:10px; color:var(--muted); font-size:11px; font-family:Consolas,Menlo,monospace; opacity:.8; }
 #statusbar .mt.on { color:var(--text); background:var(--ribbon); }
 #coords { margin-left:auto; color:var(--muted); font-family:Consolas,Menlo,monospace; min-width:200px; text-align:right; padding-right:8px; }
 .tg { padding:2px 7px; font-size:11.5px; letter-spacing:.03em; color:var(--muted); }
@@ -597,6 +598,7 @@ body.dropping #dropZone { display:flex; }
 </div>
 <div id="statusbar">
   <span class="mt on">Model</span><span class="mt">Layout1</span>
+  <span id="engineVer" title="The drawing engine this tool runs on. Tools showing the same stamp run the same engine.">Engine 1.0.0 · 801651a</span>
   <span id="coords">0.00, 0.00, 0.00</span>
   <button class="tg on" id="tgGRID" title="Grid (F7)">GRID</button>
   <button class="tg" id="tgORTHO" title="Ortho (F8)">ORTHO</button>
@@ -733,7 +735,7 @@ body.dropping #dropZone { display:flex; }
 <div id="tutDot" aria-hidden="true"><span>click here</span></div>
 <button id="tutPill" type="button"></button>
 <div id="dropZone" aria-hidden="true">Drop your .dxf to open it<span>It goes into My drawings as a new drawing.</span></div>
-<div class="modal" id="help"><div class="dlg"><h3>TS 82 CAD Help</h3><div class="body">
+<div class="modal" id="help"><div class="dlg"><h3>TS 82 CAD Help <span style="float:right;font-weight:400;color:var(--muted)">Engine 1.0.0 · 801651a</span></h3><div class="body">
   <p class="tuthelp"><b>New to TS 82 CAD?</b> Click <b>Tutorial</b> at the top, next to Build. Each lesson has you make something (a keychain tag, a right triangle, a bunny keychain) while a card shows you exactly where to click.</p>
   <p style="margin-top:0"><button type="button" id="helpGuide" style="padding:4px 10px;background:#2f5f8f;border:1px solid #3d8fd6">Tool guide: every button, with pictures</button> &nbsp;<span style="color:#9aa5b1;font-size:12px">Hover over any button for a quick picture of how it works.</span></p>
   <p style="margin-top:0">It works like AutoCAD: type a command, press Enter or Space, answer the prompt at the bottom. Enter on its own finishes a command, or repeats the last one. Esc cancels. <code>U</code> undoes.</p>
@@ -2135,7 +2137,8 @@ function openDrawing(file) {
     const project = /The Final Cut/i.test(String(r.result));      // the final project title block
     under = null; underSrc = null; underSrcH = "";
     if (lantern) { lanSize = null; setLanternTpl(null); }
-    tpl = project ? "project" : paver ? "paver" : lantern ? "lantern" : week4 ? "week4" : week7 ? "week7" : ready ? "ready" : "starter"; fixed = CAD.tpl[tpl].fixed;
+    const skinT = (CAD.detect || []).find(d => d[0].test(String(r.result)));
+    tpl = skinT ? skinT[1] : project ? "project" : paver ? "paver" : lantern ? "lantern" : week4 ? "week4" : week7 ? "week7" : ready ? "ready" : "starter"; fixed = CAD.tpl[tpl].fixed;
     pushUndo(); ents = []; nextId = 1; for (const e of list) ents.push(Object.assign(e, { id:nextId++ }));
     docName = safeName(file.name.replace(/-LASER/i, "")) || "Drawing1"; saved = true; selection.clear(); fileHandle = null;
     libId = newLibId(); libOwner = LIB.who; libFresh = false; undoStack = []; redoStack = [];
@@ -4862,6 +4865,10 @@ function mapDraw() {
 const mapRender0 = render; render = function () { mapRender0(); mapDraw(); };
 
 // MAPSCALE: click the scale bar's ends, say how long it really is, then how much ground 1 mm of drawing stands for
+const MAPTXT = {     // skins can change these
+  tip:"Decide how much real ground your part should show across, then divide by how wide it is in mm. A 90 mm part showing 1,200 m: 1200 ÷ 90 = 13.3 m per mm. Enter keeps the map the size it is now.",
+  done:m => `Map scale set: 1 mm = ${mapNice(m)} m, a scale of 1 : ${Math.round(m * 1000).toLocaleString()}. 100 mm of drawing shows ${mapNice(m * 100)} m.`,
+};
 const MAP_UNITS = { Meters:1, Kilometers:1000, Feet:0.3048, MIles:1609.344 };
 const mapNice = v => v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? (Math.round(v * 10) / 10).toString() : (Math.round(v * 100) / 100).toString();
 async function mapScale() {
@@ -4875,12 +4882,12 @@ async function mapScale() {
   const u = await ask("text", "Units [Meters/Kilometers/Feet/MIles] <Meters>:", { keywords:Object.keys(MAP_UNITS), allowEnter:true });
   const unit = u && u.kw ? u.kw : "Meters", meters = n.num * MAP_UNITS[unit];
   const keep = meters / d;
-  bunnySay("loaf", "MATH MOMENT · SCALE", "Decide how much real ground your part should show across, then divide by how wide it is in mm. A 90 mm part showing 1,200 m: 1200 ÷ 90 = 13.3 m per mm. Enter keeps the map the size it is now.", 30000);
+  bunnySay("loaf", "MATH MOMENT · SCALE", MAPTXT.tip, 30000);
   const m = await ask("number", `1 mm on your drawing = how many meters of real ground? <${mapNice(keep)}>:`, { allowEnter:true });
   const mPerMm = m && m.num > 0 ? m.num : keep, k = (meters / mPerMm) / d;
   under.x = p1[0] + (under.x - p1[0]) * k; under.y = p1[1] + (under.y - p1[1]) * k; under.mmpx *= k; under.mPerMm = mPerMm;
   libFresh = false; save(); render();
-  const msg = `Map scale set: 1 mm = ${mapNice(mPerMm)} m, a scale of 1 : ${Math.round(mPerMm * 1000).toLocaleString()}. 100 mm of drawing shows ${mapNice(mPerMm * 100)} m.`;
+  const msg = MAPTXT.done(mPerMm);
   log(msg, "ok"); toast(msg);
   bunnySay("flop", "NICE", `${msg} Now trace on SCORE (blue) with Polyline (PL).`, 16000);
 }
@@ -4965,7 +4972,8 @@ if (restore()) {
 } else { const st = CAD.start && CAD.tpl[CAD.start] ? CAD.start : "starter"; loadTemplate(st, START_MSG[st] || ""); }
 tipsHover(); if (tpl === "project" || /build/i.test(location.hash)) setTab("build");
 setPrompt(""); render(); cmdIn.focus(); bunnyHello(); libInit();
-if (/tools|guide/i.test(location.hash)) showGuide();     // index.html#tools opens the tool guide, for a link in Canvas
+if (/tools|guide/i.test(location.hash) && !/class=/i.test(location.hash)) showGuide();     // index.html#tools opens the tool guide, for a link in Canvas
+window.ENGINE = { version:"1.0.0", hash:"801651a", skin:"ts82" };
 window.ts82 = { toScr:p => { const r = cv.getBoundingClientRect(), s = toScr(p); return [s[0] + r.left, s[1] + r.top]; },
   ents:() => JSON.parse(JSON.stringify(ents)), laserSVG, dxf:drawingDXF, laserDXF:() => dxfText(laserList()), parseDXF,
   zoom:(x0, y0, x1, y1) => { fitBox(x0, y0, x1, y1, 10); render(); }, view:() => ({ ...view }), busy:() => busy, tog:() => ({ ...tog }),

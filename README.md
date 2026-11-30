@@ -54,6 +54,8 @@ To keep a drawing or move it between computers, students use **Download** (a `.d
 
 ## Updating it
 
-Replace `index.html` with the newest `ts82-cad.html` (from the week's `4-ts82-cad/` folder in the TS 82 materials) and commit. The site updates in a minute or two. Students already on the page reload to get it.
+TS 82 CAD's `index.html` is built from the shared CAD engine in the STEM102-tools repo (`cad-src/`, skin `ts82`), the same engine as STEM 102 CAD. Don't edit `index.html` here: change it there, run `node cad-src/build.mjs`, and copy `build/ts82/index.html` over this `index.html`. STEM102-tools' **Copy TS 82 CAD to Geo-CAD** workflow does the copy by itself once its token is set up. The site updates in a minute or two; students already on the page reload to get it.
+
+The status bar (bottom left) and Help show which engine it runs, like **Engine 1.0.0 · 801651a**. STEM 102 CAD shows the same stamp when both run the same engine.
 
 `.nojekyll` tells GitHub Pages to serve the file as it is.
