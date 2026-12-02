@@ -78,6 +78,9 @@ svg.ic{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke
 .panel h2 button{display:flex;align-items:center;gap:3px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 7px;font-size:12px;color:var(--ink)}
 .panel h2 button svg.ic{width:15px;height:15px}
 .vempty,.tempty{font-size:12.5px;color:var(--muted);padding:2px 2px 4px}
+.tsamples{display:flex;flex-direction:column;gap:4px;padding:4px 2px 6px}.tsh{font-size:12.5px;color:var(--muted)}
+.tsamp{text-align:left;font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#1d4f8f;cursor:pointer}
+.tsamp:hover{background:#e8eef5;border-color:#b9c8d8}.tsamp:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .vrow{display:grid;grid-template-columns:12px minmax(0,1fr) auto 26px;grid-template-areas:"h n o d" ". x x x";align-items:center;column-gap:4px;row-gap:3px;padding:5px 4px 6px;border-radius:7px;margin-bottom:2px}
 .vrow:hover,.vrow:focus-within{background:#e9eff6}
 .vrow input{border:1px solid transparent;border-radius:5px;padding:2px 5px;background:transparent;font-size:13.5px;width:100%}
@@ -229,6 +232,10 @@ input[type=range]{width:100%;accent-color:var(--orange)}
 
 .minput{width:100%;padding:8px 10px;border:1px solid #c4d0dc;border-radius:7px;font-size:15px}
 .welcome{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}
+.wsamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 2px}
+.wsamp{display:flex;flex-direction:column;gap:1px;text-align:left;font:inherit;font-size:12.5px;line-height:1.3;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;color:var(--ink);cursor:pointer}
+.wsamp b{color:#1d4f8f;font-size:13px}.wsamp span{color:#4a5a6b}
+.wsamp:hover{background:#eef4fb;border-color:#b9c8d8}.wsamp:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .bun{width:150px;height:auto;border-radius:12px}
 .bun.sm{width:80px}
 .steps{padding-left:20px;margin:8px 0}.steps li{margin:4px 0}
@@ -254,7 +261,7 @@ input[type=range]{width:100%;accent-color:var(--orange)}
 @media (max-width:600px){
   #main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 34%}
   #left{order:2;border-right:0;border-top:1px solid var(--line)}
-  .welcome{grid-template-columns:minmax(0,1fr)}.bun{width:90px}
+  .welcome{grid-template-columns:minmax(0,1fr)}.wsamples{grid-template-columns:minmax(0,1fr)}.bun{width:90px}
   #card{top:auto;bottom:10px;right:10px;left:10px;width:auto;max-height:45%}
 }
 /* tutorials (same family as TS 82 CAD's lesson cards) */
@@ -28554,6 +28561,68 @@ var DOCS = {
     doc.features.push(cut);
     doc.features.push({ id: A.newId(doc), t: "lpattern", name: "Hole grid", feats: [cut.id], dir: { k: "axis", a: "X" }, count: "#n", spacing: "#gap", flip: false, dir2: { k: "axis", a: "Y" }, count2: "#n", spacing2: "#gap", flip2: false });
     return A.finish(doc);
+  },
+  // the phone stand on The Final Cut's idea card: a 60-80-100 right triangle ("lean 4 up for every 3 back")
+  phone(A) {
+    const doc = A.newDoc("Phone stand side");
+    doc.vars.push(
+      { name: "run", expr: "60" },
+      { name: "rise", expr: "80" },
+      { name: "hyp", expr: "sqrt(#run^2 + #rise^2)" },
+      { name: "lean", expr: "atan(#rise / #run)" },
+      { name: "thick", expr: "12" },
+      { name: "bar", expr: "3" },
+      { name: "fit", expr: "0.2" },
+      { name: "slot_h", expr: "20" }
+    );
+    const B = A.builder(doc, { k: "std", name: "Front" }, "Side outline");
+    const R = B.p(60, 0), T = B.p(0, 80);
+    const [base, hyp2, back] = B.poly(["O", R, T]);
+    B.con({ t: "h", e: base });
+    B.con({ t: "v", e: back });
+    B.con({ t: "dist", p: "O", q: R, dir: "h", s: 1, v: "#run", lab: [0, -10] });
+    B.con({ t: "dist", p: "O", q: T, dir: "v", s: 1, v: "#rise", lab: [-10, 0] });
+    B.con({ t: "dist", p: R, q: T, v: "100", driven: true, lab: [12, 10] });
+    B.con({ t: "ang", e1: base, e2: hyp2, r1: true, r2: false, v: "53.13", driven: true, lab: [-14, 6] });
+    const q = [B.p(12, 10), B.p(15.2, 10), B.p(15.2, 30), B.p(12, 30)];
+    const [s0, s1, s2, s3] = B.poly(q);
+    B.con({ t: "h", e: s0 });
+    B.con({ t: "v", e: s1 });
+    B.con({ t: "h", e: s2 });
+    B.con({ t: "v", e: s3 });
+    B.con({ t: "dist", p: q[0], q: q[1], dir: "h", s: 1, v: "#bar + #fit", lab: [0, -6] });
+    B.con({ t: "dist", p: q[1], q: q[2], dir: "v", s: 1, v: "#slot_h", lab: [6, 0] });
+    B.con({ t: "dist", p: "O", q: q[0], dir: "h", s: 1, v: "12", lab: [0, 4] });
+    B.con({ t: "dist", p: "O", q: q[0], dir: "v", s: 1, v: "10", lab: [4, 0] });
+    doc.features.push({ id: A.newId(doc), t: "extrude", name: "Extrude 1", sketch: B.sk.id, regions: { auto: true }, op: "new", end: "blind", depth: "#thick", flip: false });
+    return A.finish(doc);
+  },
+  // a Week 8 strip: brad holes on an even pitch, and the length follows the number of holes
+  strip(A) {
+    const doc = A.newDoc("Strip with holes");
+    doc.vars.push(
+      { name: "holes", expr: "5" },
+      { name: "pitch", expr: "20" },
+      { name: "end", expr: "6" },
+      { name: "length", expr: "(#holes - 1) * #pitch + 2 * #end" },
+      { name: "width", expr: "12" },
+      { name: "hole", expr: "3.2" },
+      { name: "thick", expr: "3" }
+    );
+    const B = A.builder(doc, { k: "std", name: "Top" }, "Strip outline");
+    B.centerRect(92, 12, "#length", "#width");
+    const strip2 = { id: A.newId(doc), t: "extrude", name: "Strip", sketch: B.sk.id, regions: { auto: true }, op: "new", end: "blind", depth: "#thick", flip: false };
+    doc.features.push(strip2);
+    const H = A.builder(doc, { k: "std", name: "Top" }, "First hole");
+    const c = H.p(-40, 0);
+    const k = H.circle(c, 1.6);
+    H.con({ t: "on", p: c, e: "XAX" });
+    H.con({ t: "dist", p: c, q: "O", dir: "h", s: 1, v: "#length/2 - #end", lab: [0, -8] });
+    H.con({ t: "dia", e: k, v: "#hole", lab: [8, 6] });
+    const cut = { id: A.newId(doc), t: "extrude", name: "Hole cut", sketch: H.sk.id, regions: { auto: true }, op: "remove", end: "through", depth: "10", flip: false };
+    doc.features.push(cut);
+    doc.features.push({ id: A.newId(doc), t: "lpattern", name: "Hole row", feats: [cut.id], dir: { k: "axis", a: "X" }, count: "#holes", spacing: "#pitch", flip: false, dir2: null, count2: "2", spacing2: "20", flip2: false });
+    return A.finish(doc);
   }
 };
 var skin_default = {
@@ -28572,7 +28641,9 @@ var skin_default = {
     { name: "Start here: plate with a hole", desc: "Rectangle, rounded corners and a centered hole, all driven by variables.", build: () => DOCS.plate(A) },
     { name: "Roof truss gusset (Week 9)", desc: "Pitch math in the variables: change #rise and the slope, rafter and angle all update.", build: () => DOCS.gusset(A) },
     { name: "Tea light lantern (revolve)", desc: "Half the outline spun around an axis, then window cuts copied around in a circle.", build: () => DOCS.lantern(A) },
-    { name: "Permeable paver (Week 5)", desc: "A block with a grid of drain holes from a two-way linear pattern. #open_pct does the area math.", build: () => DOCS.paver(A) }
+    { name: "Permeable paver (Week 5)", desc: "A block with a grid of drain holes from a two-way linear pattern. #open_pct does the area math.", build: () => DOCS.paver(A) },
+    { name: "Strip with holes (Week 8)", desc: "Brad holes on an even pitch. Change #holes and the strip gets longer: #length does the math.", build: () => DOCS.strip(A) },
+    { name: "Phone stand side (final project)", desc: "The idea card's 60-80-100 triangle. #hyp and #lean check the math; the slot fits a laser-cut bar.", build: () => DOCS.phone(A) }
   ],
   lessons: (A) => {
     const { I: I2, $: $4, near: near2, PART, DLG } = A;
@@ -28769,6 +28840,7 @@ function tipHTML(id) {
 }
 var GUIDE = [
   { h: "Tutorials", p: ['Click <b>Tutorials</b> at the top. Each lesson has you make something while a card shows exactly where to click: an orange ring goes round the button to press, and a green "click here" spot marks the place in the view. The card waits until you do it. <b>Do it for me</b> helps if you get stuck. Start with <b>Your first part</b>, then <b>Design intent</b>.'] },
+  { h: "Examples", p: ["Click <b>Examples</b> at the top for finished parts to take apart. When the Part Studio is empty, they are listed in the Feature list too: one click opens one. Each is driven by variables, so change one and watch the part update, or double-click a feature to see how it was made."] },
   { h: "The big idea: 2D first, then 3D", p: ["Every part starts as a flat <b>sketch</b> on a plane. You draw rough shapes, then make them exact with <b>dimensions</b> (sizes) and <b>constraints</b> (rules like horizontal, equal, tangent).", "Then a <b>feature</b> turns the sketch into 3D: <b>Extrude</b> pushes it straight out, <b>Revolve</b> spins it around a line. Features stack up in the list on the left, top to bottom, like steps in a recipe.", "You can go back and change any step. Double-click it in the list. Everything after it rebuilds."] },
   { h: "Design intent: blue, black and red", p: ['In a sketch, <b style="color:#1f6fd1">blue</b> geometry can still move. Drag it to see how. <b>Black</b> geometry is fully defined: every size and position is decided. Points show it too: a hollow point can still move, a filled point is fixed.', "The status bar counts what is left (degrees of freedom). A finished sketch should usually be all black.", '<b style="color:#d63b3b">Red</b> means two rules fight each other. Undo the last thing you added.', "Design intent means choosing rules that match what you mean. If a hole should stay centered, make it symmetric or dimension it with #width/2, so it stays centered when the width changes."] },
   { h: "Variables: math that drives the part", p: ["Add a variable in the Variables box, like <code>width = 60</code>. Use it in any size by typing <code>#width</code>.", "Formulas work: <code>#width/2</code>, <code>sqrt(#run^2 + #rise^2)</code>, <code>atan(#rise/#run)</code>, <code>pi*#d</code>. Trig uses degrees.", "Units: sizes are millimeters unless you switch to inches with <b>mm | in</b> at the bottom right. Switching never changes the part's size. In inches, typing <code>2</code> in a size box means 2 inches; in a formula or a variable, write the unit, like <code>#width + 0.5 in</code> or <code>2 in</code>. In millimeters, <code>2 in</code> still works and becomes 50.8 mm.", "Shortcut: in a dimension box, type <code>#thick = 3</code> to make a new variable and use it at the same time.", "A size in parentheses, like (44.72), is a reference dimension. It only measures, so you can check your math against it."] },
@@ -28777,7 +28849,7 @@ var GUIDE = [
   { h: "New, Add, Remove, Intersect", p: ["<b>New</b> makes a separate part. <b>Add</b> joins onto the parts it touches. <b>Remove</b> cuts away (holes, pockets). <b>Intersect</b> keeps only where the new shape and the part overlap.", "Tip: for a hole all the way through, use Remove with <b>Through all</b>, so the hole stays through even if the part gets thicker."] },
   { h: "Bring in a drawing from " + skin_default.cad2d, p: ["Drew it already in " + skin_default.cad2d + "? There, click <b>Model in 3D</b> on the Build tab, then the <b>" + skin_default.name + "</b> card: your drawing opens here in a new part. Or click <b>Download</b> there and <b>Open</b> the .dxf here (or drag the file onto the view).", "Pick the layers to bring in (CUT is picked for you), check the size, and click <b>Bring it in</b>. Your drawing becomes a sketch, fixed at its exact sizes and shown in gray. Then click <b>Extrude</b>.", "Open a .dxf while a sketch is open and it goes into that sketch. Files from AutoCAD work too."] },
   { h: "Getting it to the makerspace", p: ["<b>3D printer (Prusa)</b>: click <b>Export STL</b> in the toolbar, then open the file in PrusaSlicer. STL files are always in millimeters.", "<b>Laser, router or waterjet</b>: select a sketch in the list and choose Export sketch DXF or SVG. Cut lines come out red (red cuts), and the file opens in " + skin_default.cad2d + " or AutoCAD. You can also export a flat face of the part.", "Mass: pick PLA in the Mass box and compare the estimate with the scale."] },
-  { h: "About", p: [skin_default.about + " It runs in your browser; your part is saved in this browser automatically, and Save gives you a file to keep.", "Engine 1.2.1 \xB7 f3138ff: tools with the same engine number run the same code.", "Built with three.js (MIT license) for drawing and Manifold (Apache 2.0 license) for the solid shapes."] },
+  { h: "About", p: [skin_default.about + " It runs in your browser; your part is saved in this browser automatically, and Save gives you a file to keep.", "Engine 1.3.0 \xB7 e0af6ae: tools with the same engine number run the same code.", "Built with three.js (MIT license) for drawing and Manifold (Apache 2.0 license) for the solid shapes."] },
   { h: "Words you will see in Onshape", p: ["Part Studio = this whole page. Feature list = the list on the left. Sketch, Extrude, Revolve, Fillet, Mirror, Linear and Circular pattern, Variable: same names here, so your skills carry over.", "Fully defined (black) and under defined (blue) work the same way in Onshape and SolidWorks."] }
 ];
 
@@ -29633,6 +29705,7 @@ var EXAMPLES = [
   {
     name: "Blank part",
     desc: "Start from nothing.",
+    blank: true,
     build() {
       return newDoc("My part");
     }
@@ -30797,6 +30870,7 @@ var Tutor = class {
     this.saved = null;
     [this.card, this.ring, this.dot, this.pill].forEach((el) => el.style.display = "none");
     this.app.view.request();
+    this.app.renderTree();
     if (saved) {
       const b = this.app.modal(`<h3>Tutorial closed</h3><p>Keep the tutorial's part, or go back to the part you had before?</p><div class="mfoot"><button class="btn" data-a="keep">Keep this part</button><button class="btn primary" data-a="back">Back to my part</button></div>`);
       b.querySelector("[data-a=keep]").onclick = () => this.app.closeModal();
@@ -31658,8 +31732,23 @@ var App = class {
     });
     if (act === "open") return $3("#fileIn").click();
     if (act === "save") return this.saveProject();
-    if (act === "examples") return this.menu(btn, EXAMPLES.map((ex, i) => ({ label: ex.name, sub: ex.desc, act: () => this.confirm('Open "' + ex.name + '"?', "This replaces the part on screen. You can Undo to get it back.", "Open example", () => this.loadDoc(ex.build())) })));
+    if (act === "examples") return this.menu(btn, EXAMPLES.map((ex, i) => ({ label: ex.name, sub: ex.desc, act: () => this.openExample(i) })));
     if (act === "export") return this.exportMenu(btn);
+  }
+  // open an example: straight away on an empty Part Studio, otherwise after asking (Undo brings the old part back)
+  openExample(i) {
+    const ex = EXAMPLES[i];
+    if (!ex) return;
+    const go = () => {
+      this.loadDoc(ex.build());
+      if (!ex.blank) this.toast('Opened "' + ex.name + '". Change a variable and watch it update, or double-click a feature to see how it was made.');
+      if (this.kbMode) setTimeout(() => {
+        const f = $3("#tree .trow[data-id] .tn");
+        if (f) f.focus();
+      }, 30);
+    };
+    if (!this.doc.features.length) go();
+    else this.confirm('Open "' + ex.name + '"?', "This replaces the part on screen. You can Undo to get it back.", "Open example", go);
   }
   loadDoc(d) {
     if (this.mode === "sketch") this.exitSketch(true);
@@ -32271,8 +32360,12 @@ var App = class {
       </div>`;
     });
     if (rb >= d.features.length && d.rollback != null) h += `<div class="rollbar">Rollback bar (drag me)</div>`;
-    if (!d.features.length) h += `<div class="tempty">Nothing yet. Click <b>Sketch</b> to start, then pick the Top plane.</div>`;
+    if (!d.features.length) {
+      h += `<div class="tempty">Nothing yet. Click <b>Sketch</b> to start, then pick the Top plane.</div>`;
+      if (this.mode === "part" && !(this.tutor && this.tutor.lesson)) h += `<div class="tsamples" role="group" aria-label="Examples"><div class="tsh">Or open an example:</div>${EXAMPLES.map((ex, i) => ex.blank ? "" : `<button type="button" class="tsamp" data-sample="${i}" title="${esc3(ex.desc)}">${esc3(ex.name)}</button>`).join("")}</div>`;
+    }
     t.innerHTML = h;
+    t.querySelectorAll("[data-sample]").forEach((b) => b.onclick = () => this.openExample(+b.dataset.sample));
     t.querySelectorAll(".trow[data-id]").forEach((r) => {
       const id = r.dataset.id;
       r.onclick = (e) => {
@@ -33263,9 +33356,15 @@ var App = class {
       <div><h3>Welcome to ${skin_default.name}</h3>
       <p>This is a Part Studio, like Onshape. Every part starts as a <b>2D sketch</b> that you make exact with sizes and rules, then <b>Extrude</b> or <b>Revolve</b> turns it 3D.</p>
       <ol class="steps"><li>Click <b>Sketch</b>, then click the <b>Top</b> plane.</li><li>Draw a rectangle. It turns <b style="color:#1f6fd1">blue</b>: it can still move.</li><li>Click <b>Dimension</b>, click a side, and type <code>40</code> or <code>#width</code>.</li><li>When it's all <b>black</b>, it's fully defined. Click the green check.</li><li>Click <b>Extrude</b>, type a depth, click the green check. That's a part!</li></ol>
-      <p class="dp">${skin_default.startBlank ? "The Part Studio starts empty. <b>Examples</b> has finished parts to explore, and a drawing from " + skin_default.cad2d + " comes in from its <b>Model in 3D</b> button or with <b>Open</b>. Or let a tutorial walk you through it, one click at a time." : "The plate on screen is an example. Try changing <code>#width</code> in the Variables box and watch it update. Or let a tutorial walk you through it, one click at a time."}</p></div></div>
+      ${skin_default.startBlank ? `<p class="dp">The Part Studio starts empty. A drawing from ${skin_default.cad2d} comes in from its <b>Model in 3D</b> button or with <b>Open</b>. Or open a finished example and take it apart:</p>
+      <div class="wsamples" role="group" aria-label="Examples">${EXAMPLES.map((ex, i) => ex.blank ? "" : `<button type="button" class="wsamp" data-sample="${i}"><b>${esc3(ex.name)}</b><span>${esc3(ex.desc)}</span></button>`).join("")}</div>
+      <p class="dp">Or let a tutorial walk you through it, one click at a time.</p>` : '<p class="dp">The plate on screen is an example. Try changing <code>#width</code> in the Variables box and watch it update. Or let a tutorial walk you through it, one click at a time.</p>'}</div></div>
       <div class="mfoot"><button class="btn" data-a="guide">Open the guide</button><button class="btn" data-a="ok">Explore on my own</button><button class="btn primary" data-a="tut">${icon("tutorial")} Start the first tutorial</button></div>`, true);
     b.querySelector("[data-a=ok]").onclick = () => this.closeModal();
+    b.querySelectorAll("[data-sample]").forEach((x) => x.onclick = () => {
+      this.closeModal();
+      this.openExample(+x.dataset.sample);
+    });
     b.querySelector("[data-a=tut]").onclick = () => {
       this.closeModal();
       this.tutor.start(0);
@@ -33316,7 +33415,7 @@ function originIcon() {
 }
 
 // engine/src/main.js
-window.ENGINE3D = "1.2.1 \xB7 f3138ff";
+window.ENGINE3D = "1.3.0 \xB7 e0af6ae";
 (async () => {
   const status = document.getElementById("boot");
   try {

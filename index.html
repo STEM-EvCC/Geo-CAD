@@ -151,7 +151,7 @@ svg.ic { width:20px; height:20px; display:block; fill:none; stroke:currentColor;
 #bunny .bub { position:relative; width:max-content; max-width:280px; background:#fffaf0; color:#2a2f35; border:2px solid #d8c6ae; border-radius:12px;
   padding:6px 24px 8px 11px; font-size:12.5px; line-height:1.42; box-shadow:0 4px 14px rgba(0,0,0,.45); margin-right:26px; }
 #bunny .bub::after { content:""; position:absolute; right:44px; bottom:-10px; border:9px solid transparent; border-top-color:#fffaf0; border-bottom:0; }
-#bunny .lab { display:block; font-size:10.5px; font-weight:800; letter-spacing:.09em; color:#b0532f; margin-bottom:1px; }
+#bunny .lab { display:block; font-size:10.5px; font-weight:800; letter-spacing:.09em; color:#8f3f22; margin-bottom:1px; }
 #bunny .bub code { font-family:Consolas,Menlo,monospace; background:#efe5d4; padding:0 3px; border-radius:2px; white-space:nowrap; }
 #bunny .x { position:absolute; top:2px; right:4px; border:none; background:none; color:#8a7a68; font-size:16px; line-height:1; cursor:pointer; padding:2px 4px; }
 #bunny .x:hover { color:#b0532f; }
@@ -608,7 +608,7 @@ body.dropping #dropZone { display:flex; }
 </div>
 <div id="statusbar" role="contentinfo">
   <span class="mt on">Model</span><span class="mt">Layout1</span>
-  <span id="engineVer" title="The drawing engine this tool runs on. Tools showing the same stamp run the same engine.">Engine 1.2.1 · 18b8284</span>
+  <span id="engineVer" title="The drawing engine this tool runs on. Tools showing the same stamp run the same engine.">Engine 1.2.1 · 5e9097b</span>
   <span id="coords">0.00, 0.00, 0.00</span>
   <button class="tg on" id="tgGRID" title="Grid (F7)">GRID</button>
   <button class="tg" id="tgORTHO" title="Ortho (F8)">ORTHO</button>
@@ -745,7 +745,7 @@ body.dropping #dropZone { display:flex; }
 <div id="tutDot" aria-hidden="true"><span>click here</span></div>
 <button id="tutPill" type="button"></button>
 <div id="dropZone" aria-hidden="true">Drop your .dxf to open it<span>It goes into My drawings as a new drawing.</span></div>
-<div class="modal" id="help"><div class="dlg"><h3>TS 82 CAD Help <span style="float:right;font-weight:400;color:var(--muted)">Engine 1.2.1 · 18b8284</span></h3><div class="body">
+<div class="modal" id="help"><div class="dlg"><h3>TS 82 CAD Help <span style="float:right;font-weight:400;color:var(--muted)">Engine 1.2.1 · 5e9097b</span></h3><div class="body">
   <p class="tuthelp"><b>New to TS 82 CAD?</b> Click <b>Tutorial</b> at the top, next to Build. Each lesson has you make something (a keychain tag, a right triangle, a bunny keychain) while a card shows you exactly where to click.</p>
   <p style="margin-top:0"><button type="button" id="helpGuide" style="padding:4px 10px;background:#2f5f8f;border:1px solid #3d8fd6">Tool guide: every button, with pictures</button> &nbsp;<span style="color:#9aa5b1;font-size:12px">Hover over any button for a quick picture of how it works.</span></p>
   <p style="margin-top:0">It works like AutoCAD: type a command, press Enter or Space, answer the prompt at the bottom. Enter on its own finishes a command, or repeats the last one. Esc cancels. <code>U</code> undoes.</p>
@@ -5079,7 +5079,7 @@ if (restore()) {
 tipsHover(); if (tpl === "project" || /build/i.test(location.hash)) setTab("build");
 setPrompt(""); render(); cmdIn.focus(); bunnyHello(); libInit();
 if (/tools|guide/i.test(location.hash) && !/class=/i.test(location.hash)) showGuide();     // index.html#tools opens the tool guide, for a link in Canvas
-window.ENGINE = { version:"1.2.1", hash:"18b8284", skin:"ts82" };
+window.ENGINE = { version:"1.2.1", hash:"5e9097b", skin:"ts82" };
 window.ts82 = { toScr:p => { const r = cv.getBoundingClientRect(), s = toScr(p); return [s[0] + r.left, s[1] + r.top]; },
   ents:() => JSON.parse(JSON.stringify(ents)), laserSVG, dxf:drawingDXF, laserDXF:() => dxfText(laserList()), parseDXF,
   zoom:(x0, y0, x1, y1) => { fitBox(x0, y0, x1, y1, 10); render(); }, view:() => ({ ...view }), busy:() => busy, tog:() => ({ ...tog }),
