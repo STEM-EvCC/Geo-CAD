@@ -207,6 +207,7 @@ footer.page a { color: var(--teal); }
     <div class="picker-row"><span class="picker-label">Week 8 packet</span><span id="pick-packet" class="picker-row"></span></div>
     <div class="picker-row"><span class="picker-label">Angles</span><span id="pick-angles" class="picker-row"></span></div>
     <div class="picker-row"><span class="picker-label">Triangles</span><span id="pick-tri" class="picker-row"></span></div>
+    <div class="picker-row" id="more-row" hidden style="display:none"><span class="picker-label">More proofs</span><span id="pick-more" class="picker-row"></span></div>
   </nav>
 
   <main>
@@ -661,7 +662,8 @@ function load(id, keepHash) {
 
 /* ------------------------------------------------------------------ rendering */
 function renderPicker() {
-  [["packet", "pick-packet"], ["angles", "pick-angles"], ["tri", "pick-tri"]].forEach(([g, el]) => {
+  [["packet", "pick-packet"], ["angles", "pick-angles"], ["tri", "pick-tri"], ["more", "pick-more"]].forEach(([g, el]) => {
+    if (g === "more") { const has = PROOFS.some(p => p.group === "more"); $("more-row").hidden = !has; $("more-row").style.display = has ? "" : "none"; }
     $(el).innerHTML = "";
     PROOFS.filter(p => p.group === g).forEach(p => {
       const b = document.createElement("button");
@@ -1079,8 +1081,71 @@ $("hint").onclick = () => {
 };
 $("reset").onclick = () => load(P.id, true);
 
-window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && id !== P.id && PROOFS.some(p => p.id === id)) load(id, true); });
-load(location.hash.slice(1) || "proof-1", true);
+/* ------------------------------------------------------------------ more proofs
+   Proofs written in the faculty proof editor arrive two ways: a link (#p=...) that carries one proof, or
+   proofs-extra.json next to this page, which adds a "More proofs" row. Their text is cleaned so it can only
+   ever be text, and figures come only from the drawings built into this page (or a PNG/JPEG picture). */
+const FIGS = {
+  cross: () => figCross(), brace: () => figBrace(), triangle: () => figTriangle(), truss: () => figTruss(), exterior: () => figExterior(),
+  quad: () => figQuad(), square: () => figSquareCheck(), kite: () => figKite(),
+  rails: (o) => figRails(Math.min(150, Math.max(30, +o.angle || 62)), (Array.isArray(o.labels) ? o.labels : [1, 5, 7]).map(Number).filter(n => n >= 1 && n <= 8)),
+  image: (o) => /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o.src || "") ? `<img src="${o.src}" alt="${clean(o.alt || "Figure")}" style="max-width:100%;max-height:260px;display:block;margin:auto">` : "",
+  none: () => ""
+};
+const PRESET_FAKES = { looks: FAKE_LOOKS, measured: FAKE_MEASURE, ssa: FAKE_SSA };
+function clean(t) { return String(t == null ? "" : t).replace(/&/g, "＆").replace(/</g, "‹").replace(/>/g, "›").replace(/"/g, "”").slice(0, 400); }
+function fromSpec(spec, fallbackId) {
+  if (!spec || !Array.isArray(spec.rows) || spec.rows.length < 1 || spec.rows.length > 14) throw new Error("A proof needs 1 to 14 rows.");
+  const id = "x-" + (String(spec.id || fallbackId || spec.chip || "proof").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "proof");
+  const keyOf = {}; let nk = 0;
+  const statements = spec.rows.map((r, i) => {
+    const rt = clean(r.reason).trim() || "Given";
+    if (!keyOf[rt]) keyOf[rt] = "k" + (++nk);
+    const needs = (Array.isArray(r.needs) ? r.needs : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= i).map(n => "s" + n);
+    return { id: "s" + (i + 1), text: clean(r.statement).trim() || "(statement " + (i + 1) + ")", reasons: [keyOf[rt]], needs, hint: clean(r.hint), _r: rt };
+  });
+  const prefill = spec.givenFirst ? { id: "s1", text: statements[0].text, reason: statements[0]._r } : null;
+  const reasons = statements.filter(st => !(prefill && st.id === "s1")).map(st => ({ key: st.reasons[0], text: st._r }));
+  let nf = 0, nx = 0;
+  for (const f of (Array.isArray(spec.fakes) ? spec.fakes : []).slice(0, 6)) {
+    if (f && PRESET_FAKES[f.preset]) { reasons.push(PRESET_FAKES[f.preset]); nf++; }
+    else if (f && clean(f.text).trim()) { reasons.push({ key: "fake" + (++nf), text: clean(f.text).trim(), fake: clean(f.why).trim() || "That isn't a reason a proof can use." }); }
+  }
+  for (const x of (Array.isArray(spec.extras) ? spec.extras : []).slice(0, 6)) if (x && clean(x.text).trim()) { reasons.push({ key: "extra" + (++nx), text: clean(x.text).trim(), extra: true }); }
+  const words = ["", "One", "Two", "Three", "Four", "Five", "Six"];
+  const rsub = [nf ? (nf === 1 ? "One of these is a fake." : words[nf] + " of these are fakes.") : "", nx ? (nx === 1 ? "One isn't needed." : words[nx] + " aren't needed.") : ""].filter(Boolean).join(" ") || "Every tile is used.";
+  const fig = spec.fig && FIGS[spec.fig.type] ? spec.fig : { type: "none" };
+  return { id, group: "more", chip: clean(spec.chip).trim().slice(0, 24) || "Proof", tag: clean(spec.tag), title: clean(spec.title).trim() || "A proof",
+    given: clean(spec.given) || "nothing extra", show: clean(spec.show) || statements[statements.length - 1].text, fig: () => FIGS[fig.type](fig),
+    prefill, statements: statements.map(({ _r, ...st }) => st), goal: "s" + statements.length, reasons, rsub, reflect: false,
+    real: spec.real ? "<b>Where you'd see it:</b> " + clean(spec.real) : "", custom: true };
+}
+function addProof(pr) { const i = PROOFS.findIndex(p => p.id === pr.id); if (i >= 0) PROOFS[i] = pr; else PROOFS.push(pr); return pr; }
+async function specFromHash(h) {
+  const m = /^#p=([zj])([A-Za-z0-9_-]+)$/.exec(h || ""); if (!m) return null;
+  const b = atob(m[2].replace(/-/g, "+").replace(/_/g, "/") + "===".slice((m[2].length + 3) % 4));
+  let bytes = Uint8Array.from(b, c => c.charCodeAt(0));
+  if (m[1] === "z") bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function openFromHash() {
+  try { const spec = await specFromHash(location.hash); if (!spec) return false; const pr = addProof(fromSpec(spec, "link")); load(pr.id, true); return true; }
+  catch (e) { say("<strong>That proof link didn't open.</strong> It may have been cut off when it was copied. Ask for the link again."); return false; }
+}
+window.addEventListener("hashchange", async () => {
+  if (location.hash.startsWith("#p=")) { await openFromHash(); return; }
+  const id = location.hash.slice(1); if (id && id !== P.id && PROOFS.some(p => p.id === id)) load(id, true);
+});
+load(location.hash.startsWith("#p=") ? "proof-1" : (location.hash.slice(1) || "proof-1"), true);
+if (location.hash.startsWith("#p=")) openFromHash();
+if (/^https?:$/.test(location.protocol)) fetch("proofs-extra.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(list => {
+  if (!Array.isArray(list)) return;
+  let n = 0; for (const spec of list.slice(0, 40)) { try { addProof(fromSpec(spec)); n++; } catch (e) { /* skip a broken entry */ } }
+  if (!n) return;
+  renderPicker(); renderFinished();
+  const want = location.hash.slice(1);
+  if (want && want !== P.id && PROOFS.some(p => p.id === want)) load(want, true);
+}).catch(() => {});
 
 /* Example: start with the first two tiles placed so the page opens in a working state. */
 (function seed() {

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TS 82 Final Grades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   work: a grading desk for one instructor at the end of the quarter; exact, calm, no surprises
+   IDEA    the gradebook printout you'd mark up by hand: every student a row, the nine outcome boxes ticked, the letter circled
+   PICTURE the four counts across the top (students, gate met, overrides to enter, check first) with the override list beside them
+   COLOUR  shared faculty look: charcoal header, birch desk, white sheets; red = needs you, green = met, amber = check
+   TYPE    Stardos Stencil title, Atkinson Hyperlegible for everything else
+   LAYOUT  laptop: two drop cards, then the counts and override list side by side, alerts, then the full table; phone: all stacked, table scrolls */
+/* Faculty tools: shared look. Charcoal header like TS 82 CAD's frame, birch desk, white work surfaces,
+   laser red for "needs you", score blue for links and focus, green for "met". Atkinson Hyperlegible throughout. */
+:root{color-scheme:light dark;
+--desk:light-dark(#efe5d1,#1b1713);--panel:light-dark(#ffffff,#25201b);--panel2:light-dark(#faf6ee,#2d2721);--line:light-dark(#d9ccb2,#3d352c);
+--ink:light-dark(#1f1912,#f1e8d8);--mute:light-dark(#5e5243,#bcae98);--chrome:light-dark(#262c33,#0e1114);--cink:#f4ead8;--cmute:#c3b8a6;
+--cut:light-dark(#c8291c,#ff6b59);--cutbg:light-dark(#fde8e5,#3a1d19);--score:light-dark(#1f4fc9,#8eaaff);--scorebg:light-dark(#e6edfd,#1c2440);
+--ok:light-dark(#1d7a3e,#6fd394);--okbg:light-dark(#e3f4e8,#17301f);--warn:light-dark(#9a5b00,#f1b85b);--warnbg:light-dark(#fdf1dc,#36290f);
+--btn:light-dark(#1f1912,#f1e8d8);--btnink:light-dark(#faf2e1,#1b1713)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--desk)}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--score)}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-family:"Stardos Stencil","Arial Black",system-ui,sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,46px);letter-spacing:-.01em}
+h2{font-size:22px}
+h3{font-size:17px}
+:focus-visible{outline:3px solid var(--score);outline-offset:2px;border-radius:6px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.top{background:var(--chrome);color:var(--cink);padding-bottom:clamp(18px,2.4vw,28px)}
+.crumb{display:inline-flex;align-items:center;gap:6px;color:var(--cmute);font-size:15px;text-decoration:none;margin-bottom:10px;min-height:32px}
+.crumb:hover{color:var(--cink)}
+.top h1{color:var(--cink)}
+.lede{margin:10px 0 0;max-width:62em;color:var(--cmute)}
+.lede b{color:var(--cink)}
+.private{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--cink);font-size:14px}
+.private svg{width:16px;height:16px;flex:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.8vw,22px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--score);color:var(--score)}
+.btn.pri{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.btn.pri:hover{background:var(--score);border-color:var(--score);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:18px;height:18px}
+.drop{position:relative;display:flex;flex-direction:column;gap:6px;border:2px dashed var(--line);border-radius:14px;padding:16px 18px;background:var(--panel2);cursor:pointer;min-height:132px;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--score);background:var(--scorebg)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop .dt{font-weight:700;font-size:17px}
+.drop .dh{font-size:14px;color:var(--mute)}
+.drop .ds{font-size:14px;margin-top:auto;font-weight:700}
+.drop.done{border-style:solid;border-color:var(--ok)}
+.drop.done .ds{color:var(--ok)}
+.drop.err{border-color:var(--cut)}
+.drop.err .ds{color:var(--cut)}
+.sample{font-size:14px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.alerts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.alerts li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;font-size:15px;line-height:1.45}
+.alerts li b{display:block}
+.alerts .bad{background:var(--cutbg)}
+.alerts .warn{background:var(--warnbg)}
+.alerts .good{background:var(--okbg)}
+.alerts .info{background:var(--scorebg)}
+.ic{flex:none;width:20px;height:20px;margin-top:1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap;background:var(--panel2);position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.bad{background:var(--cutbg);color:var(--cut)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.mute{background:var(--panel2);color:var(--mute)}
+details.set{margin-top:18px}
+details.set summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+input[type=text],input[type=number],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+label{font-size:15px}
+.foot{color:var(--mute);font-size:14px;padding-block:24px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{.top{background:none;color:#000}.top h1,.lede,.lede b{color:#000}.noprint,.private,.crumb{display:none!important}body,html{background:#fff}.panel{border:0;padding:0}th{position:static}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.load{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.9fr);gap:16px;align-items:stretch}
+.load .side{display:flex;flex-direction:column;justify-content:center;gap:10px;font-size:15px;color:var(--mute)}
+.sum{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.count{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:4px}
+.count b{font-size:clamp(36px,4.2vw,52px);line-height:1;font-variant-numeric:tabular-nums}
+.count span{font-size:15px;color:var(--mute)}
+.count.ok b{color:var(--ok)}.count.bad b{color:var(--cut)}.count.warn b{color:var(--warn)}
+.ovr h2{font-size:19px;margin-bottom:8px}
+.ovr ul{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}
+.ovr li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ovr li:last-child{border-bottom:0}
+.ovr li small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.ovr .to{font-weight:700;color:var(--cut);font-size:18px;white-space:nowrap}
+.ovr .none{color:var(--ok);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.bar .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#q{min-width:14em}
+td.nm{font-weight:700;white-space:nowrap}
+td.nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+td.lv{padding:4px 3px;text-align:center}
+td.lv select{width:3.4em;padding:5px 2px;text-align:center;font-size:15px;border-radius:6px;font-variant-numeric:tabular-nums}
+td.lv select.l4,td.lv select.l3{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+td.lv select.l2,td.lv select.l1{background:var(--cutbg);border-color:var(--cut);color:var(--cut);font-weight:700}
+td.lv select.l0{background:var(--warnbg);border-color:color-mix(in srgb,var(--warn) 55%,transparent)}
+td.lv select.typed{box-shadow:inset 0 -3px 0 var(--score)}
+th.lvh{text-align:center;padding-inline:3px}
+td.sug{font-weight:700;font-size:17px;white-space:nowrap}
+td.sug.chg{color:var(--cut)}
+td.act{font-size:14px;color:var(--mute);min-width:9em}
+td.act b{color:var(--cut)}
+tr.hide{display:none}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:8px}
+.setgrid fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.setgrid legend{font-weight:700;padding:0 6px}
+.cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.8em,1fr));gap:8px}
+.cuts label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}
+.cuts input{width:100%}
+.radio{display:flex;align-items:center;gap:8px;min-height:36px}
+.remember{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:26px}
+.how h3{margin-bottom:6px}
+.how p,.how li{font-size:15px;color:var(--mute);margin:4px 0}
+.how ol{padding-left:20px;margin:0}
+@media(max-width:1000px){.load{grid-template-columns:repeat(2,minmax(0,1fr))}.load .side{grid-column:1/-1}.sum{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.load{grid-template-columns:minmax(0,1fr)}.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <a class="crumb" href="./"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Faculty tools</a>
+    <h1>Final grades</h1>
+    <p class="lede">Drop your Canvas exports. For every student, this checks the <b>mastery gate</b> (all nine outcomes at <b>3 or better</b> on the Final Portfolio), then suggests the letter to enter: Canvas's letter if the gate is met, <b>C-</b> at most if it isn't.</p>
+    <span class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Files are read in this browser. Nothing is uploaded.</span>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section class="load noprint" aria-label="Load your exports">
+      <label class="drop" id="dropGb">
+        <input type="file" id="fileGb" accept=".csv,text/csv">
+        <span class="dt">1. Gradebook export</span>
+        <span class="dh">Canvas: Grades, then Export, then Export Entire Gradebook.</span>
+        <span class="ds" id="stGb">Drop the .csv here, or click to choose it.</span>
+      </label>
+      <label class="drop" id="dropLm">
+        <input type="file" id="fileLm" accept=".csv,text/csv">
+        <span class="dt">2. Outcome levels <small style="font-weight:400;color:var(--mute)">(optional)</small></span>
+        <span class="dh">Canvas: Grades, then Learning Mastery, then Export report. Or type the nine levels in the table.</span>
+        <span class="ds" id="stLm">Drop the .csv here, or click to choose it.</span>
+      </label>
+      <div class="side">
+        <span id="sampleNote" class="sample">Showing a sample class with made-up names. Drop your own files to replace it.</span>
+        <span>You can drop both files at once, anywhere on the page.</span>
+        <span><button class="btn" id="useSample" type="button">Show the sample again</button></span>
+      </div>
+    </section>
+
+    <section class="sum" aria-label="Summary">
+      <div class="counts" id="counts"></div>
+      <div class="panel ovr" id="ovr"></div>
+    </section>
+
+    <section aria-label="Things to check" style="margin-top:16px"><ul class="alerts" id="alerts"></ul></section>
+
+    <section aria-label="Every student">
+      <div class="bar noprint">
+        <div class="chips" role="group" aria-label="Show">
+          <button class="chip" data-f="all" aria-pressed="true">Everyone</button>
+          <button class="chip" data-f="ovr" aria-pressed="false">Override to enter</button>
+          <button class="chip" data-f="short" aria-pressed="false">Gate not met</button>
+          <button class="chip" data-f="check" aria-pressed="false">Check first</button>
+        </div>
+        <div class="r">
+          <label class="vh" for="q">Find a student</label><input type="text" id="q" placeholder="Find a student" autocomplete="off">
+          <button class="btn" id="dl" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 8.5L10 13l4.5-4.5M4 16h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download results</button>
+          <button class="btn" id="pr" type="button">Print</button>
+        </div>
+      </div>
+      <div class="panel" style="padding:0;overflow:hidden"><div class="scroll"><table id="tbl"></table></div></div>
+      <label class="remember noprint"><input type="checkbox" id="remember"> Keep levels I type in this browser until I clear them</label>
+    </section>
+
+    <details class="set noprint">
+      <summary>Settings: score, gate, letter cutoffs, group weights</summary>
+      <div class="setgrid">
+        <fieldset>
+          <legend>Score to use</legend>
+          <label class="radio"><input type="radio" name="src" value="posted" checked> Final Score (posted grades, blanks count as 0)</label>
+          <label class="radio"><input type="radio" name="src" value="unposted"> Unposted Final Score (includes grades not posted yet)</label>
+        </fieldset>
+        <fieldset>
+          <legend>The gate</legend>
+          <label class="radio">Each of the nine outcomes needs at least <select id="gateLv"><option>4</option><option selected>3</option><option>2</option></select></label>
+          <label class="radio">If it isn't met, the grade is at most <select id="cap"></select></label>
+        </fieldset>
+        <fieldset>
+          <legend>Letter cutoffs (lowest % for each)</legend>
+          <div class="cuts" id="cuts"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Group weights, as designed</legend>
+          <div id="weights" style="display:grid;gap:8px"></div>
+        </fieldset>
+      </div>
+      <p><button class="btn" id="resetSet" type="button">Back to the course's settings</button></p>
+    </details>
+
+    <div class="how">
+      <div><h3>How the suggestion is made</h3>
+        <p>Gate met: the letter Canvas already shows, so nothing to do. Gate not met: the lower of Canvas's letter and C-, so a student already at D+ keeps the D+.</p>
+        <p>A blank outcome isn't treated as a miss: the student lands in Check first, with Canvas's letter, until you score that row or type the level here. No Final Portfolio at all does count as not met.</p></div>
+      <div><h3>Where the levels come from</h3>
+        <p>The Learning Mastery export gives each outcome's result as Canvas calculates it across every checkpoint and practical. The gate is about the Final Portfolio rows, so check any "not met" against that rubric. A level you type (underlined in blue) wins.</p></div>
+      <div><h3>Entering an override</h3>
+        <ol><li>Gradebook, then Settings, then Advanced: turn on Final Grade Override.</li><li>In the Override column, type the letter from this page.</li><li>Post grades, then enter them at EvCC.</li></ol></div>
+    </div>
+  </div>
+</main>
+<footer class="band foot"><div class="wrap">Faculty tool for TS 82 at Everett Community College. Not linked from student pages. Checked against a made-up class built in Canvas's export format, not yet against a real export.</div></footer>
+
+<script id="sampleGb" type="text/plain">Student,ID,SIS User ID,SIS Login ID,Section,Introduce Yourself (501),WAMAP Setup and First Practice Set (502),Week 1 Upload - Tea Light Lantern (511),Week 2 Upload - Construction Sheet (512),Week 3 Upload - Construction Plate (513),Week 4 Upload - Star Compass (514),Week 5 Upload - Permeable Paver (515),Week 6 Upload - Catch-up (516),Week 7 Upload - Rail Kit and Near Miss (517),Week 8 Upload - First Proofs (518),Week 9 Upload - Truss Me (519),Week 10 Upload - Open Lab Build (520),Week 11 Upload - The Final Cut (521),Unit 1 Checkpoint - Layout (531),Unit 2 Checkpoint - Pattern (532),Unit 3 Checkpoint - Why It Holds (533),Unit 4 Checkpoint - Design and Build (534),Final Portfolio (535),Bench Practical 1 - Layout (541),Bench Practical 2 - Fit (542),Bench Practical 3 - Argument (543),WAMAP Practice - Quarter Record (503),Weekly Deliverables Current Points,Weekly Deliverables Final Points,Weekly Deliverables Current Score,Weekly Deliverables Unposted Current Score,Weekly Deliverables Final Score,Weekly Deliverables Unposted Final Score,Portfolio Checkpoints Current Points,Portfolio Checkpoints Final Points,Portfolio Checkpoints Current Score,Portfolio Checkpoints Unposted Current Score,Portfolio Checkpoints Final Score,Portfolio Checkpoints Unposted Final Score,Practice (WAMAP) Current Points,Practice (WAMAP) Final Points,Practice (WAMAP) Current Score,Practice (WAMAP) Unposted Current Score,Practice (WAMAP) Final Score,Practice (WAMAP) Unposted Final Score,Current Points,Final Points,Current Score,Unposted Current Score,Final Score,Unposted Final Score,Current Grade,Unposted Current Grade,Final Grade,Unposted Final Grade
+    Points Possible,,,,,5.00,10.00,12.00,12.00,12.00,12.00,12.00,12.00,12.00,12.00,12.00,12.00,12.00,16.00,16.00,16.00,24.00,40.00,12.00,12.00,12.00,20.00,(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only),(read only)
+"Avila, Rosa",2201,S2201,user2201,TS 82 Fall 2026,5.00,10.00,11.00,11.00,12.00,12.00,12.00,12.00,11.00,12.00,11.00,10.00,12.00,16.00,16.00,16.00,22.00,39.00,10.00,11.00,12.00,20.00,,,95.62,95.62,95.62,95.62,,,95.95,95.95,95.95,95.95,,,100.00,100.00,100.00,100.00,,,96.22,96.22,96.22,96.22,A,A,A,A
+"Bergstrom, Kai",2202,S2202,user2202,TS 82 Fall 2026,5.00,10.00,10.00,11.00,9.00,12.00,10.00,12.00,11.00,11.00,12.00,11.00,9.00,15.00,13.00,16.00,21.00,36.00,10.00,12.00,11.00,20.00,,,89.78,89.78,89.78,89.78,,,90.54,90.54,90.54,90.54,,,100.00,100.00,100.00,100.00,,,91.18,91.18,91.18,91.18,A-,A-,A-,A-
+"Castillo, Dani",2203,S2203,user2203,TS 82 Fall 2026,5.00,10.00,10.00,12.00,11.00,11.00,11.00,8.00,12.00,9.00,10.00,10.00,8.00,15.00,15.00,13.00,20.00,32.00,11.00,10.00,10.00,20.00,,,85.40,85.40,85.40,85.40,,,85.14,85.14,85.14,85.14,,,100.00,100.00,100.00,100.00,,,86.73,86.73,86.73,86.73,B,B,B,B
+"Delgado, Marisol",2204,S2204,user2204,TS 82 Fall 2026,5.00,10.00,11.00,12.00,11.00,12.00,12.00,11.00,11.00,12.00,12.00,9.00,12.00,14.00,15.00,13.00,23.00,37.00,11.00,11.00,11.00,20.00,,,94.89,94.89,94.89,94.89,,,91.22,91.22,91.22,91.22,,,100.00,100.00,100.00,100.00,,,93.56,93.56,93.56,93.56,A,A,A,A
+"Eze, Tobi",2205,S2205,user2205,TS 82 Fall 2026,5.00,10.00,10.00,10.00,9.00,8.00,9.00,11.00,10.00,7.00,9.00,10.00,7.00,14.00,11.00,13.00,17.00,30.00,9.00,9.00,10.00,20.00,,,76.64,76.64,76.64,76.64,,,76.35,76.35,76.35,76.35,,,100.00,100.00,100.00,100.00,,,78.83,78.83,78.83,78.83,C+,C+,C+,C+
+"Fontaine, Lucie",2206,S2206,user2206,TS 82 Fall 2026,5.00,10.00,9.00,8.00,8.00,9.00,8.00,9.00,8.00,8.00,11.00,9.00,10.00,12.00,12.00,12.00,18.00,29.00,11.00,9.00,9.00,20.00,,,74.45,74.45,74.45,74.45,,,75.68,75.68,75.68,75.68,,,100.00,100.00,100.00,100.00,,,77.62,77.62,77.62,77.62,C+,C+,C+,C+
+"Gutierrez, Ana",2207,S2207,user2207,TS 82 Fall 2026,5.00,10.00,8.00,7.00,6.00,7.00,8.00,9.00,9.00,6.00,8.00,10.00,7.00,11.00,9.00,11.00,17.00,26.00,8.00,8.00,9.00,20.00,,,65.69,65.69,65.69,65.69,,,66.89,66.89,66.89,66.89,,,100.00,100.00,100.00,100.00,,,69.72,69.72,69.72,69.72,D+,D+,D+,D+
+"Hale, Jordan",2208,S2208,user2208,TS 82 Fall 2026,5.00,10.00,9.00,10.00,9.00,10.00,10.00,9.00,9.00,11.00,10.00,10.00,12.00,14.00,13.00,13.00,19.00,28.00,12.00,10.00,10.00,20.00,,,83.21,83.21,83.21,83.21,,,80.41,80.41,80.41,80.41,,,100.00,100.00,100.00,100.00,,,83.49,83.49,83.49,83.49,B,B,B,B
+"Ibarra, Luis",2209,S2209,user2209,TS 82 Fall 2026,5.00,10.00,12.00,10.00,12.00,10.00,10.00,10.00,10.00,10.00,11.00,9.00,10.00,13.00,14.00,14.00,20.00,35.00,9.00,11.00,9.00,20.00,,,86.86,86.86,86.86,86.86,,,84.46,86.49,84.46,86.49,,,100.00,100.00,100.00,100.00,,,86.97,87.99,86.97,87.99,B,B+,B,B+
+"Jensen, Mae",2210,S2210,user2210,TS 82 Fall 2026,5.00,10.00,9.00,9.00,9.00,10.00,EX,11.00,8.00,9.00,10.00,9.00,10.00,13.00,14.00,14.00,18.00,31.00,10.00,9.00,9.00,20.00,,,79.20,79.20,79.20,79.20,,,79.73,79.73,79.73,79.73,,,100.00,100.00,100.00,100.00,,,81.54,81.54,81.54,81.54,B-,B-,B-,B-
+"Kowalski, Theo",2211,S2211,user2211,TS 82 Fall 2026,5.00,10.00,6.00,7.00,6.00,6.00,7.00,7.00,8.00,7.00,8.00,,,8.00,8.00,9.00,,,8.00,7.00,6.00,10.00,,,48.91,48.91,48.91,48.91,,,31.08,31.08,31.08,31.08,,,66.67,66.67,66.67,66.67,,,41.77,41.77,41.77,41.77,F,F,F,F
+"Lopez, Sam",2212,S2212,user2212,TS 82 Fall 2026,5.00,10.00,11.00,12.00,12.00,11.00,12.00,11.00,12.00,11.00,11.00,11.00,11.00,15.00,15.00,16.00,24.00,39.00,11.00,12.00,12.00,20.00,,,94.89,94.89,94.89,94.89,,,97.30,97.30,97.30,97.30,,,100.00,100.00,100.00,100.00,,,96.60,96.60,96.60,96.60,A,A,A,A
+"Moreno, Ivy",2213,S2213,user2213,TS 82 Fall 2026,5.00,10.00,9.00,9.00,8.00,9.00,9.00,10.00,8.00,8.00,9.00,9.00,9.00,13.00,12.00,13.00,18.00,30.00,7.00,8.00,10.00,20.00,,,74.45,74.45,74.45,74.45,,,75.00,75.00,75.00,75.00,,,100.00,100.00,100.00,100.00,,,77.28,77.28,77.28,77.28,C+,C+,C+,C+
+"Nguyen, Bao",2214,S2214,user2214,TS 82 Fall 2026,5.00,10.00,10.00,11.00,9.00,10.00,12.00,11.00,11.00,11.00,10.00,10.00,9.00,15.00,13.00,13.00,18.00,33.00,10.00,9.00,11.00,20.00,,,86.86,86.86,86.86,86.86,,,82.43,82.43,82.43,82.43,,,100.00,100.00,100.00,100.00,,,85.96,85.96,85.96,85.96,B,B,B,B
+"Student, Test",9999,,,TS 82 Fall 2026,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+</script>
+<script id="sampleLm" type="text/plain">Student name,Student ID,Student SIS ID,"SLO 1, Congruence through rigid motions result","SLO 1, Congruence through rigid motions mastery points","SLO 2, Effects of transformations result","SLO 2, Effects of transformations mastery points","SLO 3, Formal proofs result","SLO 3, Formal proofs mastery points","SLO 4, Constructions with hardware tools result","SLO 4, Constructions with hardware tools mastery points","SLO 5, Fabrication equipment basics result","SLO 5, Fabrication equipment basics mastery points","SLO 6, Engineering design process result","SLO 6, Engineering design process mastery points","SLO 7, Estimation and order of magnitude result","SLO 7, Estimation and order of magnitude mastery points","SLO 8, Applying principles to a build result","SLO 8, Applying principles to a build mastery points","SLO 9, Problem-solving with the vocabulary result","SLO 9, Problem-solving with the vocabulary mastery points"
+"Avila, Rosa",2201,S2201,4.0,3.0,4.0,3.0,4.0,3.0,4.0,3.0,4.0,3.0,4.0,3.0,3.0,3.0,4.0,3.0,4.0,3.0
+"Bergstrom, Kai",2202,S2202,4.0,3.0,3.0,3.0,4.0,3.0,3.0,3.0,4.0,3.0,4.0,3.0,3.0,3.0,4.0,3.0,3.0,3.0
+"Castillo, Dani",2203,S2203,3.0,3.0,3.0,3.0,4.0,3.0,3.0,3.0,3.0,3.0,4.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0
+"Delgado, Marisol",2204,S2204,4.0,3.0,4.0,3.0,3.0,3.0,4.0,3.0,4.0,3.0,2.0,3.0,4.0,3.0,4.0,3.0,4.0,3.0
+"Eze, Tobi",2205,S2205,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0
+"Fontaine, Lucie",2206,S2206,3.0,3.0,3.0,3.0,2.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0
+"Gutierrez, Ana",2207,S2207,3.0,3.0,2.0,3.0,2.0,3.0,3.0,3.0,3.0,3.0,2.0,3.0,3.0,3.0,3.0,3.0,2.0,3.0
+"Hale, Jordan",2208,S2208,3.0,3.0,3.0,3.0,3.0,3.0,4.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,,3.0
+"Ibarra, Luis",2209,S2209,4.0,3.0,3.0,3.0,3.0,3.0,4.0,3.0,4.0,3.0,3.0,3.0,3.0,3.0,4.0,3.0,3.0,3.0
+"Jensen, Mae",2210,S2210,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,4.0,3.0,3.0,3.0,3.0,3.0
+"Kowalski, Theo",2211,S2211,,3.0,,3.0,,3.0,,3.0,,3.0,,3.0,,3.0,,3.0,,3.0
+"Lopez, Sam",2212,S2212,4.0,3.0,4.0,3.0,4.0,3.0,4.0,3.0,3.0,3.0,4.0,3.0,4.0,3.0,4.0,3.0,4.0,3.0
+"Moreno, Ivy",2213,S2213,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0
+"Nguyen, Bao",2214,S2214,3.0,3.0,4.0,3.0,3.0,3.0,3.0,3.0,4.0,3.0,3.0,3.0,3.0,3.0,4.0,3.0,3.0,3.0
+</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SLO = ['Congruence through rigid motions', 'Effects of transformations', 'Formal proofs', 'Constructions with hardware tools', 'Fabrication equipment basics', 'Engineering design process', 'Estimation and order of magnitude', 'Applying principles to a build', 'Problem-solving with the vocabulary'];
+const DEFAULTS = { src: 'posted', gate: 3, cap: 'C-', cuts: [['A', 93], ['A-', 90], ['B+', 87], ['B', 83], ['B-', 80], ['C+', 77], ['C', 73], ['C-', 70], ['D+', 67], ['D', 60], ['F', 0]], weights: {} };
+const WEIGHT_GUESS = (g) => /weekly/i.test(g) ? 40 : /portfolio|checkpoint/i.test(g) ? 50 : /not counted/i.test(g) ? 0 : /practice|wamap/i.test(g) ? 10 : 0;
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const S = { gb: null, lm: null, gbName: '', lmName: '', sample: true, filter: 'all', q: '', set: Object.assign(structuredClone(DEFAULTS), store.get('ts82-grades-settings', {})), remember: store.get('ts82-grades-remember', false), typed: {} };
+if (S.remember) S.typed = store.get('ts82-grades-typed', {});
+
+// ---------- CSV ----------
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
+    if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+const num = (v) => { const t = String(v ?? '').trim(); if (t === '' || /read only/i.test(t)) return null; const n = parseFloat(t.replace(/[%,]/g, '')); return Number.isFinite(n) ? n : null; };
+function kindOf(rows) {
+  const h = (rows[0] || []).map(x => x.trim().toLowerCase());
+  if (h.includes('student') && (h.includes('sis user id') || h.includes('section') || h.some(x => /final score$/.test(x)))) return 'gb';
+  if (h.some(x => /^student name$/.test(x)) && h.some(x => / result$/.test(x))) return 'lm';
+  return null;
+}
+function parseGradebook(rows) {
+  const H = rows[0].map(x => x.trim()), ix = (n) => H.indexOf(n);
+  const col = { name: ix('Student'), id: ix('ID'), sec: ix('Section'), fin: ix('Final Score'), ufin: ix('Unposted Final Score'), cur: ix('Current Score'), fg: ix('Final Grade'), ufg: ix('Unposted Final Grade'), og: ix('Override Grade'), os: ix('Override Score') };
+  if (col.name < 0) throw new Error('No Student column. Is this the gradebook export?');
+  const groups = [];
+  H.forEach((h, i) => { const m = /^(.+) Final Score$/.exec(h); if (m && !/^Unposted\b/.test(h) && !/ Unposted$/.test(m[1])) groups.push({ name: m[1], fin: i, ufin: ix(m[1] + ' Unposted Final Score') }); });
+  const portfolio = H.findIndex(h => /^Final Portfolio\b/i.test(h));
+  const students = [];
+  for (const r of rows.slice(1)) {
+    const name = (r[col.name] || '').trim();
+    if (!name || /^points possible$/i.test(name) || /^manual posting/i.test(name) || /^(student,\s*test|test student)$/i.test(name)) continue;
+    const st = { name, id: (r[col.id] || name).trim(), section: col.sec >= 0 ? (r[col.sec] || '').trim() : '',
+      fin: num(r[col.fin]), ufin: num(r[col.ufin]), cur: num(r[col.cur]),
+      fg: col.fg >= 0 ? (r[col.fg] || '').trim() : '', ufg: col.ufg >= 0 ? (r[col.ufg] || '').trim() : '', og: col.og >= 0 ? (r[col.og] || '').trim() : '',
+      groups: {}, portfolio: portfolio >= 0 ? (r[portfolio] || '').trim() : null };
+    for (const g of groups) st.groups[g.name] = { fin: num(r[g.fin]), ufin: g.ufin >= 0 ? num(r[g.ufin]) : null };
+    students.push(st);
+  }
+  if (!students.length) throw new Error('No students found in that file.');
+  return { students, groups: groups.map(g => g.name), hasPortfolio: portfolio >= 0, hasFinal: col.fin >= 0 };
+}
+const LABELS = { independent: 4, exceeds: 4, 'exceeds mastery': 4, proficient: 3, meets: 3, mastery: 3, 'meets mastery': 3, developing: 2, 'near mastery': 2, near: 2, beginning: 1, 'well below': 1, 'below mastery': 1, 'remedial': 1 };
+function parseMastery(rows) {
+  const H = rows[0].map(x => x.trim());
+  const nameI = H.findIndex(h => /^student name$/i.test(h)), idI = H.findIndex(h => /^student id$/i.test(h));
+  const outs = [];
+  H.forEach((h, i) => { if (/ result$/i.test(h)) { const m = /SLO\s*(\d+)/i.exec(h); outs.push({ i, k: m ? +m[1] - 1 : outs.length, title: h.replace(/ result$/i, '') }); } });
+  if (!outs.length) throw new Error('No outcome result columns found.');
+  const by = {};
+  for (const r of rows.slice(1)) {
+    const name = (r[nameI] || '').trim(); if (!name) continue;
+    const lv = Array(9).fill(null);
+    for (const o of outs) {
+      if (o.k < 0 || o.k > 8) continue;
+      const t = (r[o.i] || '').trim(); if (!t) continue;
+      const n = parseFloat(t); lv[o.k] = Number.isFinite(n) ? n : (LABELS[t.toLowerCase()] ?? null);
+    }
+    by[(r[idI] || name).trim()] = { name, lv };
+  }
+  return { by, count: Object.keys(by).length, outs: outs.length };
+}
+
+// ---------- grading ----------
+const order = () => S.set.cuts.map(c => c[0]);
+const letterFor = (s) => { if (s == null) return ''; const v = Math.round(s * 100) / 100; for (const [L, c] of S.set.cuts) if (v >= c) return L; return S.set.cuts[S.set.cuts.length - 1][0]; };
+const worse = (a, b) => { const o = order(); const ia = o.indexOf(a), ib = o.indexOf(b); if (ia < 0) return b; if (ib < 0) return a; return ia > ib ? a : b; };
+const level = (st, k) => { const t = S.typed[st.id]; if (t && t[k] != null) return { v: t[k], typed: true }; const m = S.lm && (S.lm.by[st.id] || S.lm.byName?.[st.name]); return { v: m ? m.lv[k] : null, typed: false }; };
+function judge(st) {
+  const post = S.set.src === 'posted';
+  const score = post ? st.fin : (st.ufin ?? st.fin);
+  const calc = letterFor(score);
+  const canvas = (post ? st.fg : (st.ufg || st.fg)) || calc;
+  const lv = SLO.map((_, k) => level(st, k));
+  const missing = [], short = [];
+  lv.forEach((l, k) => { if (l.v == null) missing.push(k); else if (l.v < S.set.gate) short.push(k); });
+  const pf = st.portfolio, noPf = pf != null && (pf === '' || pf === '0' || pf === '0.00');
+  let status = short.length ? 'short' : missing.length ? 'missing' : 'met';
+  if (noPf && status !== 'met') status = short.length ? 'short' : 'nopf';
+  const suggest = (status === 'short' || status === 'nopf') ? worse(canvas, S.set.cap) : canvas;
+  const designed = designedScore(st, post);
+  return { score, calc, canvas, lv, missing, short, status, suggest, change: suggest !== canvas, noPf, designed, unpostedDiff: st.fin != null && st.ufin != null && Math.abs(st.fin - st.ufin) > 0.004 };
+}
+function designedScore(st, post) {
+  if (!S.gb) return null;
+  let tw = 0, s = 0;
+  for (const g of S.gb.groups) { const w = +(S.set.weights[g] ?? WEIGHT_GUESS(g)); if (!w) continue; const v = post ? st.groups[g]?.fin : (st.groups[g]?.ufin ?? st.groups[g]?.fin); if (v == null) return null; tw += w; s += w * v; }
+  return tw ? s / tw : null;
+}
+const sloList = (ks) => ks.map(k => 'SLO ' + (k + 1)).join(', ');
+const statusTag = (j) => j.status === 'met' ? '<span class="tag ok">Met</span>' : j.status === 'short' ? `<span class="tag bad">Not met: ${esc(sloList(j.short))}</span>` : j.status === 'nopf' ? '<span class="tag bad">No Final Portfolio</span>' : `<span class="tag warn">Blank: ${esc(sloList(j.missing))}</span>`;
+const reason = (j) => j.status === 'short' ? 'Final Portfolio below ' + S.set.gate + ' on ' + sloList(j.short) : j.status === 'nopf' ? 'No Final Portfolio graded' : j.status === 'missing' ? 'No level yet for ' + sloList(j.missing) : '';
+
+// ---------- render ----------
+function render() {
+  const has = !!S.gb;
+  $('#sampleNote').hidden = !S.sample;
+  $('#useSample').parentElement.hidden = S.sample;
+  const rows = has ? S.gb.students.map(st => ({ st, j: judge(st) })) : [];
+  const n = rows.length, met = rows.filter(r => r.j.status === 'met').length;
+  const ovr = rows.filter(r => r.j.change), check = rows.filter(r => r.j.status === 'missing' || r.j.status === 'nopf' || r.j.unpostedDiff);
+  $('#counts').innerHTML = [[n, 'students', ''], [met, 'meet the gate', 'ok'], [ovr.length, ovr.length === 1 ? 'override to enter' : 'overrides to enter', ovr.length ? 'bad' : 'ok'], [check.length, 'to check first', check.length ? 'warn' : 'ok']]
+    .map(([v, l, c]) => `<div class="count ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#ovr').innerHTML = `<h2>Final Grade Overrides to enter</h2>` + (ovr.length
+    ? `<ul>${ovr.map(({ st, j }) => `<li><span>${esc(st.name)}</span><span class="to">${esc(j.canvas)} &rarr; ${esc(j.suggest)}</span><small>${esc(reason(j))}</small></li>`).join('')}</ul><button class="btn pri" id="copyOvr" type="button">Copy this list</button>`
+    : `<p class="none">${has ? 'None. Every letter in Canvas can stand.' : 'Load a gradebook export to see them.'}</p>`);
+  const cb = $('#copyOvr'); if (cb) cb.onclick = () => copy(ovr.map(({ st, j }) => `${st.name}: ${j.suggest} (Canvas shows ${j.canvas}; ${reason(j)})`).join('\n'), cb);
+  renderAlerts(rows);
+  renderTable(rows);
+}
+function renderAlerts(rows) {
+  const out = [];
+  if (!S.gb) { $('#alerts').innerHTML = ''; return; }
+  const post = S.set.src === 'posted';
+  if (!S.gb.hasFinal) out.push(['bad', 'No Final Score column', 'This export has no totals. Export the entire gradebook, not the current view.']);
+  const diffs = rows.filter(r => r.j.designed != null && r.j.score != null && Math.abs(r.j.designed - r.j.score) > 0.05);
+  if (diffs.length) {
+    const w = S.gb.groups.map(g => `${g} ${+(S.set.weights[g] ?? WEIGHT_GUESS(g))}%`).join(', ');
+    const e = diffs[0];
+    out.push(['bad', `Canvas's totals don't match the weights as designed for ${diffs.length} student${diffs.length === 1 ? '' : 's'}`, `With ${w}, ${e.st.name} would have ${e.j.designed.toFixed(2)}%; Canvas shows ${e.j.score.toFixed(2)}%. Check Assignments, the group weights, then export again. (Change the designed weights in Settings if they're wrong here.)`]);
+  }
+  const lm = rows.filter(r => r.j.calc && r.j.canvas && r.j.calc !== r.j.canvas);
+  if (lm.length) out.push(['warn', `Canvas's letter differs from the cutoffs here for ${lm.length} student${lm.length === 1 ? '' : 's'}`, `${lm.slice(0, 3).map(r => `${r.st.name}: ${r.j.score?.toFixed(2)}% shows ${r.j.canvas}, cutoffs give ${r.j.calc}`).join('; ')}. The suggestion starts from Canvas's letter.`]);
+  const up = rows.filter(r => r.j.unpostedDiff);
+  if (up.length) out.push(['warn', `Grades not posted yet for ${up.length} student${up.length === 1 ? '' : 's'}`, `${up.map(r => `${r.st.name} (${r.st.fin.toFixed(2)}% posted, ${r.st.ufin.toFixed(2)}% with unposted)`).join('; ')}. Post them, or switch Settings to the unposted score.`]);
+  const np = rows.filter(r => r.j.noPf);
+  if (np.length) out.push(['warn', `No Final Portfolio score for ${np.length} student${np.length === 1 ? '' : 's'}`, np.map(r => r.st.name).join(', ') + '. Without it the gate can\'t be met.']);
+  if (S.gb && !S.gb.hasPortfolio) out.push(['info', 'No Final Portfolio column found', 'The gate is still judged from the outcome levels.']);
+  if (!S.lm && !Object.keys(S.typed).length) out.push(['info', 'No outcome levels yet', 'Drop the Learning Mastery export, or type the nine Final Portfolio levels in the table. Until then every student shows "Blank".']);
+  if (S.lm) {
+    const ids = new Set(S.gb.students.map(s => s.id)), names = new Set(S.gb.students.map(s => s.name));
+    const extra = Object.entries(S.lm.by).filter(([id, v]) => !ids.has(id) && !names.has(v.name));
+    if (extra.length) out.push(['info', `${extra.length} student${extra.length === 1 ? ' is' : 's are'} in the outcome file but not the gradebook`, extra.map(([, v]) => v.name).join(', ')]);
+  }
+  const og = rows.filter(r => r.st.og);
+  if (og.length) { const wrong = og.filter(r => r.st.og !== r.j.suggest); out.push([wrong.length ? 'warn' : 'good', `${og.length} override${og.length === 1 ? '' : 's'} already in Canvas`, wrong.length ? 'Different from this page: ' + wrong.map(r => `${r.st.name} has ${r.st.og}, suggested ${r.j.suggest}`).join('; ') : 'All match the suggestions here.']); }
+  const icon = { bad: '<path d="M10 3l8 14H2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 8v4M10 14.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', warn: '<circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v5M10 13.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', info: '<circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', good: '<path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' };
+  $('#alerts').innerHTML = out.map(([k, t, d]) => `<li class="${k}"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">${icon[k]}</svg><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join('');
+}
+function renderTable(rows) {
+  const t = $('#tbl');
+  if (!rows.length) { t.innerHTML = '<tbody><tr><td class="empty">Load a gradebook export to see every student.</td></tr></tbody>'; return; }
+  const head = `<thead><tr><th>Student</th><th class="num">Final %</th><th>Canvas</th>${SLO.map((s, k) => `<th class="lvh" title="SLO ${k + 1}, ${esc(s)}">${k + 1}</th>`).join('')}<th>Gate</th><th>Suggested</th><th>What to do</th></tr></thead>`;
+  const body = rows.map(({ st, j }) => {
+    const cells = j.lv.map((l, k) => {
+      const v = l.v, cls = v == null ? 'l0' : 'l' + Math.max(1, Math.min(4, Math.floor(v + 1e-9)));
+      const opts = ['', 4, 3, 2, 1]; if (v != null && !opts.includes(v)) opts.splice(1, 0, v);
+      return `<td class="lv"><select data-id="${esc(st.id)}" data-k="${k}" class="${cls}${l.typed ? ' typed' : ''}" aria-label="${esc(st.name)}, SLO ${k + 1}">${opts.map(o => `<option value="${o}" ${String(o) === String(v ?? '') ? 'selected' : ''}>${o === '' ? '&ndash;' : (Number.isInteger(o) ? o : (+o).toFixed(1))}</option>`).join('')}</select></td>`;
+    }).join('');
+    const act = j.change ? `<b>Override: ${esc(j.suggest)}</b>` : j.status === 'missing' ? 'Score the blank outcome first' : j.status === 'nopf' ? 'No change (below the cap)' : j.status === 'short' ? 'No change (below the cap)' : 'No change';
+    const show = matches(st, j);
+    return `<tr class="${show ? '' : 'hide'}"><td class="nm">${esc(st.name)}${st.section && S.gb.sections > 1 ? `<small>${esc(st.section)}</small>` : ''}</td><td class="num">${j.score == null ? '&ndash;' : j.score.toFixed(2)}</td><td>${esc(j.canvas)}</td>${cells}<td>${statusTag(j)}</td><td class="sug ${j.change ? 'chg' : ''}">${esc(j.suggest)}</td><td class="act">${act}</td></tr>`;
+  }).join('');
+  t.innerHTML = head + '<tbody>' + body + '</tbody>';
+  t.querySelectorAll('select').forEach(sel => sel.onchange = () => {
+    const id = sel.dataset.id, k = +sel.dataset.k, v = sel.value === '' ? null : +sel.value;
+    const st = S.gb.students.find(s => s.id === id);
+    const m = S.lm && (S.lm.by[id] || S.lm.byName?.[st.name]);
+    const fromFile = m ? m.lv[k] : null;
+    S.typed[id] = S.typed[id] || Array(9).fill(null);
+    S.typed[id][k] = (v === fromFile) ? null : v;
+    if (S.typed[id].every(x => x == null)) delete S.typed[id];
+    if (S.remember && !S.sample) store.set('ts82-grades-typed', S.typed);
+    render();
+    const again = $(`#tbl select[data-id="${CSS.escape(id)}"][data-k="${k}"]`); if (again) again.focus();
+  });
+}
+function matches(st, j) {
+  const q = S.q.trim().toLowerCase();
+  if (q && !st.name.toLowerCase().includes(q)) return false;
+  if (S.filter === 'ovr') return j.change;
+  if (S.filter === 'short') return j.status !== 'met';
+  if (S.filter === 'check') return j.status === 'missing' || j.status === 'nopf' || j.unpostedDiff;
+  return true;
+}
+
+// ---------- loading ----------
+function loadText(text, name) {
+  let rows;
+  try { rows = parseCSV(text); } catch (e) { return fail(null, 'Could not read ' + name + '.'); }
+  const kind = kindOf(rows);
+  try {
+    if (kind === 'gb') { if (S.sample) { S.sample = false; S.lm = null; S.lmName = ''; mark('Lm', ''); S.typed = S.remember ? store.get('ts82-grades-typed', {}) : {}; } S.gb = parseGradebook(rows); S.gb.sections = new Set(S.gb.students.map(s => s.section)).size; S.gbName = name; mark('Gb', `${name}: ${S.gb.students.length} students`); }
+    else if (kind === 'lm') { if (S.sample) { S.sample = false; S.gb = null; S.gbName = ''; mark('Gb', ''); S.typed = S.remember ? store.get('ts82-grades-typed', {}) : {}; } S.lm = parseMastery(rows); S.lm.byName = Object.fromEntries(Object.values(S.lm.by).map(v => [v.name, v])); S.lmName = name; mark('Lm', `${name}: ${S.lm.count} students, ${S.lm.outs} outcomes`); }
+    else return fail(null, name + " doesn't look like a gradebook or a Learning Mastery export.");
+  } catch (e) { return fail(kind === 'lm' ? 'Lm' : 'Gb', name + ': ' + e.message); }
+  syncSettings(); render();
+}
+function mark(which, msg) { const d = $('#drop' + which), s = $('#st' + which); d.classList.remove('err'); d.classList.toggle('done', !!msg); s.textContent = msg || 'Drop the .csv here, or click to choose it.'; }
+function fail(which, msg) { if (which) { $('#drop' + which).classList.add('err'); $('#st' + which).textContent = msg; } else alertOnce(msg); }
+function alertOnce(msg) { const a = $('#alerts'); a.insertAdjacentHTML('afterbegin', `<li class="bad"><span><b>That file didn't load</b>${esc(msg)}</span></li>`); }
+function readFiles(files) { for (const f of files) { const r = new FileReader(); r.onload = () => loadText(String(r.result || ''), f.name); r.readAsText(f); } }
+function loadSample() {
+  S.sample = true; S.gb = null; S.lm = null; S.typed = {};
+  S.gb = parseGradebook(parseCSV($('#sampleGb').textContent)); S.gb.sections = 1;
+  S.lm = parseMastery(parseCSV($('#sampleLm').textContent)); S.lm.byName = {};
+  mark('Gb', 'Sample class: 14 students'); mark('Lm', 'Sample outcome levels');
+  syncSettings(); render();
+}
+for (const w of ['Gb', 'Lm']) {
+  const inp = $('#file' + w), d = $('#drop' + w);
+  inp.onchange = () => { readFiles(inp.files); inp.value = ''; };
+  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
+  d.addEventListener('dragleave', () => d.classList.remove('over'));
+  d.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); d.classList.remove('over'); readFiles(e.dataTransfer.files); });
+}
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.length) readFiles(e.dataTransfer.files); });
+$('#useSample').onclick = loadSample;
+
+// ---------- controls ----------
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => { S.filter = c.dataset.f; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c))); render(); });
+$('#q').oninput = (e) => { S.q = e.target.value; render(); };
+$('#pr').onclick = () => window.print();
+$('#dl').onclick = () => {
+  if (!S.gb) return;
+  const q = (v) => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  const lines = [['Student', 'ID', 'Final %', 'Canvas letter', ...SLO.map((s, k) => 'SLO ' + (k + 1)), 'Gate', 'Suggested', 'Override needed', 'Why'].join(',')];
+  for (const st of S.gb.students) { const j = judge(st); lines.push([st.name, st.id, j.score == null ? '' : j.score.toFixed(2), j.canvas, ...j.lv.map(l => l.v ?? ''), j.status === 'met' ? 'Met' : j.status === 'short' ? 'Not met' : j.status === 'nopf' ? 'No portfolio' : 'Blank', j.suggest, j.change ? 'Yes' : 'No', reason(j)].map(q).join(',')); }
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ts82-final-grades' + (S.sample ? '-sample' : '') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
+$('#remember').checked = S.remember;
+$('#remember').onchange = (e) => { S.remember = e.target.checked; store.set('ts82-grades-remember', S.remember); if (S.remember && !S.sample) store.set('ts82-grades-typed', S.typed); else if (!S.remember) store.del('ts82-grades-typed'); };
+window.addEventListener('beforeunload', (e) => { if (!S.sample && !S.remember && Object.keys(S.typed).length) { e.preventDefault(); e.returnValue = ''; } });
+async function copy(text, btn) {
+  const was = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); btn.textContent = 'Copied'; } catch (e2) { btn.textContent = 'Select and copy'; } ta.remove(); }
+  setTimeout(() => btn.textContent = was, 1800);
+}
+function syncSettings() {
+  const st = S.set;
+  document.querySelectorAll('input[name=src]').forEach(r => { r.checked = r.value === st.src; r.onchange = () => { st.src = r.value; save(); render(); }; });
+  $('#gateLv').value = String(st.gate); $('#gateLv').onchange = (e) => { st.gate = +e.target.value; save(); render(); };
+  $('#cap').innerHTML = st.cuts.map(c => `<option ${c[0] === st.cap ? 'selected' : ''}>${esc(c[0])}</option>`).join(''); $('#cap').onchange = (e) => { st.cap = e.target.value; save(); render(); };
+  $('#cuts').innerHTML = st.cuts.map((c, i) => `<label>${esc(c[0])}<input type="number" step="0.01" min="0" max="100" data-i="${i}" value="${c[1]}"></label>`).join('');
+  $('#cuts').querySelectorAll('input').forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if (Number.isFinite(v)) { st.cuts[+inp.dataset.i][1] = v; save(); render(); } });
+  const gs = S.gb ? S.gb.groups : [];
+  $('#weights').innerHTML = gs.length ? gs.map(g => `<label style="display:flex;align-items:center;justify-content:space-between;gap:10px">${esc(g)}<span><input type="number" step="1" min="0" max="100" data-g="${esc(g)}" value="${+(st.weights[g] ?? WEIGHT_GUESS(g))}" style="width:5em"> %</span></label>`).join('') : '<span style="color:var(--mute);font-size:15px">Load a gradebook to see its groups.</span>';
+  $('#weights').querySelectorAll('input').forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if (Number.isFinite(v)) { st.weights[inp.dataset.g] = v; save(); render(); } });
+}
+function save() { store.set('ts82-grades-settings', S.set); }
+$('#resetSet').onclick = () => { S.set = structuredClone(DEFAULTS); store.del('ts82-grades-settings'); syncSettings(); render(); };
+
+loadSample();
+window.TS82GRADES = { S, judge, parseCSV, parseGradebook, parseMastery, loadText };
+}
+</script>
+</body>
+</html>
