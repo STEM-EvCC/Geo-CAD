@@ -208,6 +208,23 @@ input[type=range]{width:100%;accent-color:var(--orange)}
 .mbox h3{margin:0 0 8px;font-size:20px;color:var(--navy)}
 .mbox p{margin:6px 0}
 .mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.imp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:6px}
+.imp-prev{display:flex;flex-direction:column;gap:6px}
+.imp-prev svg{width:100%;aspect-ratio:4/3;background:#f6f8fa;border:1px solid #dbe3ea;border-radius:8px}
+.imp-size{font-size:13px;color:var(--muted)}
+.imp-opts{display:flex;flex-direction:column;gap:4px}
+.imp-h{font-weight:700;font-size:13px;margin-top:8px;color:var(--navy)}
+.imp-h:first-child{margin-top:0}
+.imp-layers{display:flex;flex-direction:column;gap:2px;max-height:150px;overflow:auto}
+.imp-layers label{display:flex;align-items:center;gap:7px;font-size:14px;min-height:30px;cursor:pointer}
+.imp-layers small{color:var(--muted)}
+.imp-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.imp-opts select{font-size:14px;padding:6px 8px;border:1px solid #c4d0dc;border-radius:7px;background:#fff}
+.imp-note{font-size:12px;color:var(--muted)}
+.imp-planes button.on{background:#1f6fd1;border-color:#1f6fd1;color:#fff}
+.imp-skip{margin-top:12px}
+@media(max-width:620px){.imp{grid-template-columns:minmax(0,1fr)}}
+
 .minput{width:100%;padding:8px 10px;border:1px solid #c4d0dc;border-radius:7px;font-size:15px}
 .welcome{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}
 .bun{width:150px;height:auto;border-radius:12px}
@@ -301,7 +318,7 @@ input[type=range]{width:100%;accent-color:var(--orange)}
     <input id="docName" value="My part" aria-label="Part name" spellcheck="false">
     <div class="tb">
       <button data-act="new" aria-label="New part" title="New part"><span class="lbl">New</span></button>
-      <button data-act="open" aria-label="Open a part file" title="Open a part file"><span class="lbl">Open</span></button>
+      <button data-act="open" aria-label="Open a part file or a drawing (.dxf)" title="Open a part file, or a drawing (.dxf) from TS 82 CAD"><span class="lbl">Open</span></button>
       <button data-act="save" aria-label="Save the part file" title="Save the part file"><span class="lbl">Save</span></button>
       <button data-act="examples" aria-label="Examples" title="Examples"><span class="lbl">Examples</span></button>
       <button data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><span class="lbl">Undo</span></button>
@@ -330,7 +347,7 @@ input[type=range]{width:100%;accent-color:var(--orange)}
 </div>
 <div id="tip" hidden></div>
 <div id="modal" hidden></div>
-<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<input type="file" id="fileIn" accept=".json,.dxf,application/json,application/dxf,image/vnd.dxf" hidden>
 <script type="module">var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
@@ -2964,12 +2981,12 @@ async function Module(moduleArg = {}) {
     var functionName = `methodCaller<(${argTypes.map((t) => t.name)}) => ${retType.name}>`;
     return emval_addMethodCaller(createNamedFunction(functionName, invokerFunction));
   };
-  function __emval_equals(first, second) {
-    first >>>= 0;
+  function __emval_equals(first2, second) {
+    first2 >>>= 0;
     second >>>= 0;
-    first = Emval.toValue(first);
+    first2 = Emval.toValue(first2);
     second = Emval.toValue(second);
-    return first == second;
+    return first2 == second;
   }
   function __emval_get_property(handle, key) {
     handle >>>= 0;
@@ -4473,7 +4490,7 @@ function regen(doc, M, opts = {}) {
   res.values = V.values;
   res.varErrors = V.errors;
   const values = V.values;
-  const num = (src, what, f) => {
+  const num2 = (src, what, f) => {
     try {
       return evaluate(src, values);
     } catch (e) {
@@ -4646,7 +4663,7 @@ function regen(doc, M, opts = {}) {
         }
       } else if (f.t === "plane") {
         const base = resolvePlane(f.ref);
-        const d = num(f.off || "0", "Offset") * (f.flip ? -1 : 1);
+        const d = num2(f.off || "0", "Offset") * (f.flip ? -1 : 1);
         res.planes[f.id] = { o: add(base.o, mul(base.n, d)), n: base.n, x: base.x, y: base.y };
         res.handles[f.id] = [{ k: "lin", key: "off", mode: "plane", o: base.o, d: base.n, v: d }];
       } else if (f.t === "extrude") {
@@ -4666,7 +4683,7 @@ function regen(doc, M, opts = {}) {
           d = 2 * D;
           z0 = -D;
         } else {
-          d = num(f.depth, "Depth");
+          d = num2(f.depth, "Depth");
           if (!(d > 0)) throw new Error("Depth must be more than 0");
           z0 = f.end === "sym" ? -d / 2 : flip > 0 ? 0 : -d;
         }
@@ -4735,7 +4752,7 @@ function regen(doc, M, opts = {}) {
         }
         for (const P of polys) for (const p of P) rmax = Math.max(rmax, p[0]);
         const full = f.full !== false;
-        const ang = full ? 360 : num(f.angle, "Angle");
+        const ang = full ? 360 : num2(f.angle, "Angle");
         if (!(ang > 0 && ang <= 360)) throw new Error("Angle must be between 0 and 360");
         const segs = Math.min(160, Math.max(48, segCount(rmax, Math.PI * 2)));
         const cs = track(new M.CrossSection(polys, "EvenOdd"));
@@ -4779,14 +4796,14 @@ function regen(doc, M, opts = {}) {
         const mats = [];
         let lph = null;
         if (f.t === "lpattern") {
-          const n1 = Math.round(num(f.count, "Count")), s1 = num(f.spacing, "Spacing");
+          const n1 = Math.round(num2(f.count, "Count")), s1 = num2(f.spacing, "Spacing");
           if (!(n1 >= 1 && n1 <= 200)) throw new Error("Count must be 1 to 200");
           const a1 = getAxis(f.dir, "a direction");
           const d1 = mul(a1.d, f.flip ? -1 : 1);
           let n2 = 1, s2 = 0, d2 = [0, 0, 0];
           if (f.dir2) {
-            n2 = Math.round(num(f.count2 || "1", "Count 2"));
-            s2 = num(f.spacing2 || "0", "Spacing 2");
+            n2 = Math.round(num2(f.count2 || "1", "Count 2"));
+            s2 = num2(f.spacing2 || "0", "Spacing 2");
             if (!(n2 >= 1 && n2 <= 200)) throw new Error("Count 2 must be 1 to 200");
             d2 = mul(getAxis(f.dir2, "a second direction").d, f.flip2 ? -1 : 1);
           }
@@ -4799,7 +4816,7 @@ function regen(doc, M, opts = {}) {
             mats.push([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, t[0], t[1], t[2], 1]);
           }
         } else if (f.t === "cpattern") {
-          const n = Math.round(num(f.count, "Count")), tot = num(f.angle || "360", "Angle");
+          const n = Math.round(num2(f.count, "Count")), tot = num2(f.angle || "360", "Angle");
           if (!(n >= 1 && n <= 200)) throw new Error("Count must be 1 to 200");
           const ax = getAxis(f.axis, "an axis");
           const full = Math.abs(Math.abs(tot) - 360) < 1e-9;
@@ -28397,6 +28414,7 @@ var GUIDE = [
   { h: "Mouse and keys", p: ["<b>Rotate</b>: right-drag, or left-drag on empty space. <b>Pan</b>: middle-drag or Shift+drag. <b>Zoom</b>: scroll wheel (it zooms toward the mouse).", "Click the cube in the corner for Top, Front, Right and corner views. <b>Fit</b> shows everything.", "Undo: Ctrl+Z. Redo: Ctrl+Y. Delete: Delete key. Stop a tool: Esc.", "Sketch keys: L line, R rectangle, C circle, A arc, D dimension, Q construction, F fillet, X trim."] },
   { h: "Live preview and drag handles", p: ["While a feature box is open, the part shows what it will look like. Every change updates it right away.", "Drag the orange arrow to set an Extrude depth or Plane offset, the orange ball to set a Revolve angle, or the arrows on a Linear pattern to set the spacing. Sizes snap to round numbers; hold Shift for any number. Dragging an Extrude back past the sketch flips it.", "In a number box, the up and down arrow keys add or subtract 1 (Shift: 10, Alt: 0.1)."] },
   { h: "New, Add, Remove, Intersect", p: ["<b>New</b> makes a separate part. <b>Add</b> joins onto the parts it touches. <b>Remove</b> cuts away (holes, pockets). <b>Intersect</b> keeps only where the new shape and the part overlap.", "Tip: for a hole all the way through, use Remove with <b>Through all</b>, so the hole stays through even if the part gets thicker."] },
+  { h: "Bring in a drawing from TS 82 CAD", p: ["Drew it already in TS 82 CAD? Click <b>Download</b> there to get the .dxf, then click <b>Open</b> here (or drag the file onto the view) and pick the .dxf.", "Pick the layers to bring in (CUT is picked for you), check the size, and click <b>Bring it in</b>. Your drawing becomes a sketch, fixed at its exact sizes and shown in gray. Then click <b>Extrude</b>.", "Open a .dxf while a sketch is open and it goes into that sketch. Files from AutoCAD work too."] },
   { h: "Getting it to the makerspace", p: ["<b>3D printer (Prusa)</b>: click <b>Export STL</b> in the toolbar, then open the file in PrusaSlicer. STL files are always in millimeters.", "<b>Laser, router or waterjet</b>: select a sketch in the list and choose Export sketch DXF or SVG. Cut lines come out red (red cuts), and the file opens in TS 82 CAD or AutoCAD. You can also export a flat face of the part.", "Mass: pick PLA in the Mass box and compare the estimate with the scale."] },
   { h: "About", p: ["Geo-CAD 3D was made for TS 82 at Everett Community College. It runs in your browser; your part is saved in this browser automatically, and Save gives you a file to keep.", "Built with three.js (MIT license) for drawing and Manifold (Apache 2.0 license) for the solid shapes."] },
   { h: "Words you will see in Onshape", p: ["Part Studio = this whole page. Feature list = the list on the left. Sketch, Extrude, Revolve, Fillet, Mirror, Linear and Circular pattern, Variable: same names here, so your skills carry over.", "Fully defined (black) and under defined (blue) work the same way in Onshape and SolidWorks."] }
@@ -29352,6 +29370,396 @@ var EXAMPLES = [
     }
   }
 ];
+
+// src/dxf.js
+var UNIT_MM = { 1: 25.4, 2: 304.8, 4: 1, 5: 10, 6: 1e3, 8: 254e-7, 9: 0.0254, 10: 914.4 };
+var UNIT_NAMES = { 1: "inches", 2: "feet", 4: "millimeters", 5: "centimeters", 6: "meters", 8: "microinches", 9: "mils", 10: "yards" };
+function pairs(text) {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const out = [];
+  for (let i = 0; i + 1 < lines.length; i += 2) {
+    const code = parseInt(lines[i].trim(), 10);
+    if (Number.isNaN(code)) {
+      i -= 1;
+      continue;
+    }
+    out.push([code, lines[i + 1].replace(/\s+$/, "")]);
+  }
+  return out;
+}
+function looksLikeDXF(text) {
+  const head = text.slice(0, 4e3);
+  return /(^|\n)\s*0\s*\r?\n\s*SECTION\s*(\r?\n)/.test(head) || /(^|\n)\s*999\s*\r?\n/.test(head.slice(0, 200));
+}
+function parseDXF(text) {
+  const P = pairs(text);
+  const res = { units: null, unitScale: 1, unitsFromFile: false, shapes: [], skipped: {}, skippedByLayer: {}, layers: {} };
+  let curLayer = "0";
+  const skip = (t) => {
+    res.skipped[t] = (res.skipped[t] || 0) + 1;
+    const L = res.skippedByLayer[curLayer] || (res.skippedByLayer[curLayer] = {});
+    L[t] = (L[t] || 0) + 1;
+  };
+  for (let i2 = 0; i2 < P.length - 1; i2++) {
+    if (P[i2][0] === 9 && P[i2][1].trim() === "$INSUNITS") {
+      for (let j = i2 + 1; j < Math.min(P.length, i2 + 4); j++) if (P[j][0] === 70) {
+        res.units = parseInt(P[j][1], 10);
+        break;
+      }
+      break;
+    }
+    if (P[i2][0] === 0 && P[i2][1] === "ENDSEC" && i2 > 0) {
+    }
+  }
+  if (res.units && UNIT_MM[res.units]) {
+    res.unitScale = UNIT_MM[res.units];
+    res.unitsFromFile = true;
+  }
+  let i = 0, inEnt = false;
+  const ents = [];
+  while (i < P.length) {
+    const [c, v] = P[i];
+    if (c === 0 && v === "SECTION" && P[i + 1] && P[i + 1][0] === 2) {
+      inEnt = P[i + 1][1].trim() === "ENTITIES";
+      i += 2;
+      continue;
+    }
+    if (c === 0 && v === "ENDSEC") {
+      inEnt = false;
+      i++;
+      continue;
+    }
+    if (inEnt && c === 0) {
+      const ent = { type: v.trim(), g: [] };
+      i++;
+      while (i < P.length && P[i][0] !== 0) {
+        ent.g.push(P[i]);
+        i++;
+      }
+      ents.push(ent);
+      continue;
+    }
+    i++;
+  }
+  for (let k = 0; k < ents.length; k++) {
+    const e = ents[k];
+    const layer = (first(e.g, 8) || "0").trim();
+    curLayer = layer;
+    const add2 = (s) => {
+      s.layer = layer;
+      res.shapes.push(s);
+      res.layers[layer] = (res.layers[layer] || 0) + 1;
+    };
+    const ex = ocs(e.g);
+    try {
+      switch (e.type) {
+        case "LINE": {
+          const a = [num(e.g, 10), num(e.g, 20)], b = [num(e.g, 11), num(e.g, 21)];
+          add2({ t: "line", a, b });
+          break;
+        }
+        case "CIRCLE": {
+          add2({ t: "circle", c: ex([num(e.g, 10), num(e.g, 20)]), r: Math.abs(num(e.g, 40)) });
+          break;
+        }
+        case "ARC": {
+          let a0 = num(e.g, 50) * Math.PI / 180, a1 = num(e.g, 51) * Math.PI / 180;
+          const c = ex([num(e.g, 10), num(e.g, 20)]);
+          if (ex.flip) {
+            const t0 = Math.PI - a1, t1 = Math.PI - a0;
+            a0 = t0;
+            a1 = t1;
+          }
+          add2({ t: "arc", c, r: Math.abs(num(e.g, 40)), a0, a1 });
+          break;
+        }
+        case "LWPOLYLINE": {
+          const flags = int(e.g, 70);
+          const verts = [];
+          for (const [gc, gv] of e.g) {
+            if (gc === 10) verts.push({ x: +gv, y: 0, b: 0 });
+            else if (gc === 20 && verts.length) verts[verts.length - 1].y = +gv;
+            else if (gc === 42 && verts.length) verts[verts.length - 1].b = +gv;
+          }
+          polyShapes(verts.map((p) => {
+            const q = ex([p.x, p.y]);
+            return { x: q[0], y: q[1], b: ex.flip ? -p.b : p.b };
+          }), !!(flags & 1)).forEach(add2);
+          break;
+        }
+        case "POLYLINE": {
+          const flags = int(e.g, 70);
+          const verts = [];
+          let j = k + 1;
+          for (; j < ents.length && ents[j].type === "VERTEX"; j++) {
+            const vf = int(ents[j].g, 70);
+            if (vf & 16) continue;
+            verts.push({ x: num(ents[j].g, 10), y: num(ents[j].g, 20), b: num(ents[j].g, 42) });
+          }
+          if (j < ents.length && ents[j].type === "SEQEND") j++;
+          k = j - 1;
+          if (flags & (16 | 64)) {
+            skip("mesh");
+            break;
+          }
+          polyShapes(verts.map((p) => {
+            const q = ex([p.x, p.y]);
+            return { x: q[0], y: q[1], b: ex.flip ? -p.b : p.b };
+          }), !!(flags & 1)).forEach(add2);
+          break;
+        }
+        case "ELLIPSE": {
+          const c = [num(e.g, 10), num(e.g, 20)], m = [num(e.g, 11), num(e.g, 21)];
+          const ratio = num(e.g, 40) || 1;
+          let t0 = num(e.g, 41), t1 = e.g.some((g) => g[0] === 42) ? num(e.g, 42) : Math.PI * 2;
+          const R = Math.hypot(m[0], m[1]), rot = Math.atan2(m[1], m[0]);
+          let sw = t1 - t0;
+          while (sw <= 1e-9) sw += Math.PI * 2;
+          const full = Math.abs(sw - Math.PI * 2) < 1e-6;
+          if (Math.abs(ratio - 1) < 1e-9 && full) {
+            add2({ t: "circle", c, r: R });
+            break;
+          }
+          const n = Math.max(12, Math.ceil(72 * sw / (Math.PI * 2)));
+          const pts = [];
+          for (let s = 0; s <= n; s++) {
+            const t = t0 + sw * s / n, x = R * Math.cos(t), y = R * ratio * Math.sin(t);
+            pts.push([c[0] + x * Math.cos(rot) - y * Math.sin(rot), c[1] + x * Math.sin(rot) + y * Math.cos(rot)]);
+          }
+          if (full) pts[pts.length - 1] = pts[0];
+          for (let s = 0; s < pts.length - 1; s++) add2({ t: "line", a: pts[s], b: pts[s + 1], approx: true });
+          break;
+        }
+        case "SPLINE": {
+          const pts = splinePoints(e.g);
+          if (pts.length < 2) {
+            skip("SPLINE");
+            break;
+          }
+          for (let s = 0; s < pts.length - 1; s++) add2({ t: "line", a: pts[s], b: pts[s + 1], approx: true });
+          break;
+        }
+        case "VERTEX":
+        case "SEQEND":
+          break;
+        case "TEXT":
+        case "MTEXT":
+        case "ATTRIB":
+        case "ATTDEF":
+          skip("TEXT");
+          break;
+        case "INSERT":
+          skip("INSERT");
+          break;
+        case "HATCH":
+        case "SOLID":
+        case "DIMENSION":
+        case "LEADER":
+        case "MLEADER":
+        case "POINT":
+        case "VIEWPORT":
+        case "3DFACE":
+        case "IMAGE":
+        case "WIPEOUT":
+          skip(e.type);
+          break;
+        default:
+          skip(e.type);
+      }
+    } catch (err) {
+      skip(e.type);
+    }
+  }
+  return res;
+}
+function first(g, code) {
+  for (const [c, v] of g) if (c === code) return v;
+  return null;
+}
+function num(g, code) {
+  const v = first(g, code);
+  return v == null ? 0 : parseFloat(v);
+}
+function int(g, code) {
+  const v = first(g, code);
+  return v == null ? 0 : parseInt(v, 10);
+}
+function ocs(g) {
+  const z = first(g, 230);
+  const flip = z != null && parseFloat(z) < 0;
+  const f = (p) => flip ? [-p[0], p[1]] : p;
+  f.flip = flip;
+  return f;
+}
+function polyShapes(verts, closed) {
+  const out = [];
+  const n = verts.length;
+  if (n < 2) return out;
+  const m = closed ? n : n - 1;
+  for (let i = 0; i < m; i++) {
+    const p = verts[i], q = verts[(i + 1) % n];
+    const a = [p.x, p.y], b = [q.x, q.y];
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-9) continue;
+    if (Math.abs(p.b) < 1e-9) {
+      out.push({ t: "line", a, b });
+      continue;
+    }
+    out.push(bulgeArc(a, b, p.b));
+  }
+  return out;
+}
+function bulgeArc(a, b, bulge) {
+  const th = 4 * Math.atan(bulge);
+  const dx = b[0] - a[0], dy = b[1] - a[1], ch = Math.hypot(dx, dy);
+  const h = ch / 2 / Math.tan(th / 2);
+  const cx = (a[0] + b[0]) / 2 - dy / ch * h, cy = (a[1] + b[1]) / 2 + dx / ch * h;
+  const r = Math.hypot(a[0] - cx, a[1] - cy);
+  const s = Math.atan2(a[1] - cy, a[0] - cx), e = Math.atan2(b[1] - cy, b[0] - cx);
+  return bulge > 0 ? { t: "arc", c: [cx, cy], r, a0: s, a1: e } : { t: "arc", c: [cx, cy], r, a0: e, a1: s };
+}
+function splinePoints(g) {
+  const deg = int(g, 71) || 3;
+  const knots = [], ctrl = [], w = [], fit = [];
+  let mode = "";
+  for (const [c, v] of g) {
+    if (c === 40) knots.push(+v);
+    else if (c === 41) w.push(+v);
+    else if (c === 10) {
+      ctrl.push([+v, 0]);
+      mode = "c";
+    } else if (c === 20 && mode === "c" && ctrl.length) ctrl[ctrl.length - 1][1] = +v;
+    else if (c === 11) {
+      fit.push([+v, 0]);
+      mode = "f";
+    } else if (c === 21 && mode === "f" && fit.length) fit[fit.length - 1][1] = +v;
+  }
+  if (ctrl.length < deg + 1 || knots.length !== ctrl.length + deg + 1) return fit;
+  const W = ctrl.map((_, i) => w[i] || 1);
+  const t0 = knots[deg], t1 = knots[knots.length - deg - 1];
+  const spans = Math.max(1, ctrl.length - deg);
+  const n = Math.min(400, spans * 16);
+  const out = [];
+  for (let s = 0; s <= n; s++) {
+    const t = Math.min(t1 - 1e-12 * Math.max(1, Math.abs(t1)), t0 + (t1 - t0) * s / n);
+    let k = deg;
+    while (k < ctrl.length - 1 && knots[k + 1] <= t) k++;
+    const d = [];
+    for (let j = 0; j <= deg; j++) {
+      const P = ctrl[k - deg + j], ww = W[k - deg + j];
+      d.push([P[0] * ww, P[1] * ww, ww]);
+    }
+    for (let r = 1; r <= deg; r++) for (let j = deg; j >= r; j--) {
+      const i = k - deg + j, den = knots[i + deg - r + 1] - knots[i];
+      const al = den === 0 ? 0 : (t - knots[i]) / den;
+      d[j] = [(1 - al) * d[j - 1][0] + al * d[j][0], (1 - al) * d[j - 1][1] + al * d[j][1], (1 - al) * d[j - 1][2] + al * d[j][2]];
+    }
+    out.push([d[deg][0] / d[deg][2], d[deg][1] / d[deg][2]]);
+  }
+  if (s_closed(g)) out[out.length - 1] = out[0];
+  return out;
+}
+function s_closed(g) {
+  return (int(g, 70) & 1) === 1;
+}
+var NEVER = /* @__PURE__ */ new Set(["DIMS", "NOTES", "BED", "TITLE", "DEFPOINTS", "DRAWN"]);
+function defaultLayers(layers) {
+  const names = Object.keys(layers);
+  const up = (s) => s.toUpperCase();
+  if (names.some((n) => up(n) === "CUT")) return new Set(names.filter((n) => up(n) === "CUT"));
+  const keep = names.filter((n) => !NEVER.has(up(n)));
+  return new Set(keep.length ? keep : names);
+}
+function shapeBounds(shapes) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add2 = (x, y) => {
+    if (x < x0) x0 = x;
+    if (y < y0) y0 = y;
+    if (x > x1) x1 = x;
+    if (y > y1) y1 = y;
+  };
+  for (const s of shapes) {
+    if (s.t === "line") {
+      add2(...s.a);
+      add2(...s.b);
+    } else if (s.t === "circle") {
+      add2(s.c[0] - s.r, s.c[1] - s.r);
+      add2(s.c[0] + s.r, s.c[1] + s.r);
+    } else {
+      let sw = s.a1 - s.a0;
+      while (sw <= 1e-12) sw += Math.PI * 2;
+      const n = Math.max(8, Math.ceil(sw / (Math.PI / 16)));
+      for (let i = 0; i <= n; i++) {
+        const t = s.a0 + sw * i / n;
+        add2(s.c[0] + s.r * Math.cos(t), s.c[1] + s.r * Math.sin(t));
+      }
+    }
+  }
+  return { x0, y0, x1, y1 };
+}
+function addShapesToSketch(sk, shapes, tr) {
+  const TOL = 5e-3;
+  const grid = /* @__PURE__ */ new Map();
+  const key = (x, y) => Math.round(x / TOL) + "," + Math.round(y / TOL);
+  const pid = () => "p" + sk.nid++, eid = () => "e" + sk.nid++;
+  const point = (x, y) => {
+    const kx = Math.round(x / TOL), ky = Math.round(y / TOL);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const id2 = grid.get(kx + i + "," + (ky + j));
+      if (id2) {
+        const p = sk.pts[id2];
+        if (Math.hypot(p.x - x, p.y - y) <= TOL) return id2;
+      }
+    }
+    const id = pid();
+    sk.pts[id] = { x, y, fixed: true, ref: true };
+    grid.set(key(x, y), id);
+    return id;
+  };
+  let lines = 0, arcs = 0, circles = 0;
+  const arcEnt = (c, r, a0, a1) => {
+    const cid = point(c[0], c[1]);
+    const C = sk.pts[cid];
+    const a = point(C.x + r * Math.cos(a0), C.y + r * Math.sin(a0));
+    const b = point(C.x + r * Math.cos(a1), C.y + r * Math.sin(a1));
+    if (a === b) return false;
+    for (const id of [a, b]) {
+      const P = sk.pts[id], d = Math.hypot(P.x - C.x, P.y - C.y);
+      if (Math.abs(d - r) > 1e-9 && d > 0) {
+        P.x = C.x + (P.x - C.x) * r / d;
+        P.y = C.y + (P.y - C.y) * r / d;
+      }
+    }
+    sk.ents.push({ id: eid(), t: "arc", c: cid, a, b, ref: true, noR: true });
+    return true;
+  };
+  for (const s0 of shapes) {
+    if (s0.t === "line") {
+      const a = tr(s0.a), b = tr(s0.b);
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < TOL) continue;
+      const ia = point(a[0], a[1]), ib = point(b[0], b[1]);
+      if (ia === ib) continue;
+      sk.ents.push({ id: eid(), t: "line", a: ia, b: ib, ref: true });
+      lines++;
+    } else if (s0.t === "circle") {
+      const c = tr(s0.c), r = s0.r * tr.scale;
+      if (r < TOL) continue;
+      if (arcEnt(c, r, 0, Math.PI) && arcEnt(c, r, Math.PI, Math.PI * 2)) circles++;
+    } else {
+      const c = tr(s0.c), r = s0.r * tr.scale;
+      let a0 = s0.a0, a1 = s0.a1;
+      let sw = a1 - a0;
+      while (sw <= 1e-12) sw += Math.PI * 2;
+      while (sw > Math.PI * 2 + 1e-12) sw -= Math.PI * 2;
+      if (r < TOL || sw * r < TOL) continue;
+      if (Math.abs(sw - Math.PI * 2) < 1e-9) {
+        if (arcEnt(c, r, a0, a0 + Math.PI) && arcEnt(c, r, a0 + Math.PI, a0 + Math.PI * 2)) circles++;
+        continue;
+      }
+      if (arcEnt(c, r, a0, a0 + sw)) arcs++;
+    }
+  }
+  return { lines, arcs, circles };
+}
 
 // src/tutorial.js
 var $2 = (s, r = document) => r.querySelector(s);
@@ -32037,17 +32445,180 @@ var App = class {
     if (!file) return;
     const r = new FileReader();
     r.onload = () => {
+      $3("#fileIn").value = "";
+      const text = String(r.result || "");
+      if (/\.dxf$/i.test(file.name) || !/\.json$/i.test(file.name) && looksLikeDXF(text)) return this.importDXF(file.name, text);
       try {
-        const d = JSON.parse(r.result);
+        const d = JSON.parse(text);
         if (d.app !== "geocad3d" || !Array.isArray(d.features)) throw new Error("not a part file");
         this.loadDoc(d);
         this.toast("Opened " + file.name);
       } catch (e) {
-        this.toast("That file is not a Geo-CAD 3D part (.json). For drawings, use TS 82 CAD.", "bad");
+        this.toast("That file is not a Geo-CAD 3D part (.json) or a drawing (.dxf).", "bad");
       }
-      $3("#fileIn").value = "";
     };
     r.readAsText(file);
+  }
+  // ---------- drawings (DXF from TS 82 CAD, AutoCAD, or this app) ----------
+  importDXF(fileName, text) {
+    let D;
+    try {
+      D = parseDXF(text);
+    } catch (e) {
+      D = null;
+    }
+    if (!D || !D.shapes.length) {
+      this.toast("No lines, arcs or circles found in " + fileName + ".", "bad");
+      return;
+    }
+    if (this.dialog) this.closeDialog(false);
+    if (this.picking) this.cancelPick();
+    const inSketch = this.mode === "sketch";
+    const layerNames = Object.keys(D.layers).sort((a, b2) => D.layers[b2] - D.layers[a]);
+    const on = defaultLayers(D.layers);
+    const st = { on, unit: D.unitsFromFile ? D.units : 4, place: "ll", plane: "Top" };
+    const dot2 = (n) => ({ CUT: "#d63b3b", SCORE: "#1f6fd1", ENGRAVE: "#141a21" })[n.toUpperCase()] || "#7b8794";
+    const SKIP_NAMES = { TEXT: "typed words (TEXT)", INSERT: "blocks", HATCH: "fills", SOLID: "arrowheads", DIMENSION: "dimensions", POINT: "points", mesh: "meshes" };
+    const skipText = () => {
+      const tot = {};
+      for (const L in D.skippedByLayer) for (const k in D.skippedByLayer[L]) if (st.on.has(L) || k === "INSERT") tot[k] = (tot[k] || 0) + D.skippedByLayer[L][k];
+      const list = Object.entries(tot).filter(([k]) => !["VERTEX", "SEQEND", "VIEWPORT"].includes(k));
+      if (!list.length) return "";
+      return "Left out: " + list.map(([k, n]) => n + " " + (SKIP_NAMES[k] || k)).join(", ") + "." + (tot.TEXT ? " Words made with TS 82 CAD's Text tool are outlines, so those do come in." : "") + (tot.INSERT ? " To bring in a block, EXPLODE it in AutoCAD first." : "");
+    };
+    const unitOpts = [[4, "millimeters"], [1, "inches"], [5, "centimeters"]];
+    const b = this.modal(`<h3>Bring in a drawing</h3>
+      <p class="dp"><b>${esc3(fileName)}</b>. Its lines come in fixed at the drawing's exact sizes, ready to Extrude.</p>
+      <div class="imp">
+        <div class="imp-prev"><svg id="impSvg" role="img" aria-label="Preview of the drawing"></svg><div class="imp-size" id="impSize"></div></div>
+        <div class="imp-opts">
+          <div class="imp-h">Layers to bring in</div>
+          <div class="imp-layers">${layerNames.map((n) => `<label><input type="checkbox" data-layer="${esc3(n)}" ${on.has(n) ? "checked" : ""}><span class="imp-dot" style="background:${dot2(n)}"></span>${esc3(n)} <small>${D.layers[n]}</small></label>`).join("")}</div>
+          <div class="imp-h">Drawn in</div>
+          <select id="impUnit">${unitOpts.map(([k, n]) => `<option value="${k}" ${st.unit === k ? "selected" : ""}>${n}</option>`).join("")}</select>
+          <small class="imp-note">${D.unitsFromFile ? "The file says " + esc3(UNIT_NAMES[D.units] || "its units") + "." : "The file doesn't say. TS 82 CAD draws in millimeters."}</small>
+          <div class="imp-h">Put it</div>
+          <select id="impPlace"><option value="ll">Lower-left corner on the origin</option><option value="c">Centered on the origin</option><option value="keep">Where it was drawn</option></select>
+          ${inSketch ? '<small class="imp-note">It goes into the sketch you have open.</small>' : `<div class="imp-h">On the plane</div><div class="row3 imp-planes">${["Top", "Front", "Right"].map((p) => `<button data-plane="${p}" class="${p === "Top" ? "on" : ""}">${p}</button>`).join("")}</div>`}
+        </div>
+      </div>
+      <p class="dp imp-skip" id="impSkip"></p>
+      <div class="mfoot"><button class="btn" data-a="no">Cancel</button><button class="btn primary" data-a="ok">Bring it in</button></div>`, true);
+    const chosen = () => D.shapes.filter((s) => st.on.has(s.layer));
+    const draw = () => {
+      const svg = b.querySelector("#impSvg");
+      const sel = chosen();
+      const all = shapeBounds(sel.length ? sel : D.shapes);
+      const W = all.x1 - all.x0 || 1, H = all.y1 - all.y0 || 1, pad = Math.max(W, H) * 0.04;
+      svg.setAttribute("viewBox", `${all.x0 - pad} ${-all.y1 - pad} ${W + 2 * pad} ${H + 2 * pad}`);
+      const sw = Math.max(W, H) / 260;
+      const path = (s) => {
+        if (s.t === "line") return `M${s.a[0]} ${-s.a[1]}L${s.b[0]} ${-s.b[1]}`;
+        if (s.t === "circle") return `M${s.c[0] + s.r} ${-s.c[1]}A${s.r} ${s.r} 0 1 0 ${s.c[0] - s.r} ${-s.c[1]}A${s.r} ${s.r} 0 1 0 ${s.c[0] + s.r} ${-s.c[1]}`;
+        let swp = s.a1 - s.a0;
+        while (swp <= 1e-12) swp += Math.PI * 2;
+        const x0 = s.c[0] + s.r * Math.cos(s.a0), y0 = s.c[1] + s.r * Math.sin(s.a0), x1 = s.c[0] + s.r * Math.cos(s.a0 + swp), y1 = s.c[1] + s.r * Math.sin(s.a0 + swp);
+        if (swp > Math.PI * 2 - 1e-6) return `M${s.c[0] + s.r} ${-s.c[1]}A${s.r} ${s.r} 0 1 0 ${s.c[0] - s.r} ${-s.c[1]}A${s.r} ${s.r} 0 1 0 ${s.c[0] + s.r} ${-s.c[1]}`;
+        return `M${x0} ${-y0}A${s.r} ${s.r} 0 ${swp > Math.PI ? 1 : 0} 0 ${x1} ${-y1}`;
+      };
+      const off = D.shapes.filter((s) => !st.on.has(s.layer)).map(path).join("");
+      svg.innerHTML = `<path d="${off}" fill="none" stroke="#c9d2dc" stroke-width="${sw}"/><path d="${sel.map(path).join("")}" fill="none" stroke="#d63b3b" stroke-width="${sw * 1.4}" stroke-linejoin="round"/>`;
+      b.querySelector("#impSkip").textContent = skipText();
+      const sz = b.querySelector("#impSize");
+      if (!sel.length) {
+        sz.textContent = "Pick at least one layer.";
+        b.querySelector("[data-a=ok]").disabled = true;
+        return;
+      }
+      b.querySelector("[data-a=ok]").disabled = false;
+      const bb = shapeBounds(sel), k = this.unitScale(st.unit);
+      sz.textContent = `${fmtLen((bb.x1 - bb.x0) * k, true)} wide, ${fmtLen((bb.y1 - bb.y0) * k, true)} tall`;
+    };
+    b.querySelectorAll("[data-layer]").forEach((cb) => cb.onchange = () => {
+      if (cb.checked) st.on.add(cb.dataset.layer);
+      else st.on.delete(cb.dataset.layer);
+      draw();
+    });
+    b.querySelector("#impUnit").onchange = (e) => {
+      st.unit = +e.target.value;
+      draw();
+    };
+    b.querySelector("#impPlace").onchange = (e) => {
+      st.place = e.target.value;
+    };
+    b.querySelectorAll("[data-plane]").forEach((btn) => btn.onclick = () => {
+      st.plane = btn.dataset.plane;
+      b.querySelectorAll("[data-plane]").forEach((x) => x.classList.toggle("on", x === btn));
+    });
+    b.querySelector("[data-a=no]").onclick = () => this.closeModal();
+    b.querySelector("[data-a=ok]").onclick = () => {
+      const sel = chosen();
+      if (!sel.length) return;
+      this.closeModal();
+      this.placeDrawing(fileName, sel, st);
+    };
+    draw();
+    setTimeout(() => b.querySelector("[data-a=ok]").focus(), 0);
+  }
+  unitScale(u) {
+    return { 1: 25.4, 4: 1, 5: 10 }[u] || 1;
+  }
+  placeDrawing(fileName, shapes, st) {
+    const k = this.unitScale(st.unit);
+    const bb = shapeBounds(shapes);
+    let dx = 0, dy = 0;
+    if (st.place === "ll") {
+      dx = -bb.x0;
+      dy = -bb.y0;
+    } else if (st.place === "c") {
+      dx = -(bb.x0 + bb.x1) / 2;
+      dy = -(bb.y0 + bb.y1) / 2;
+    }
+    const tr = (p) => [(p[0] + dx) * k, (p[1] + dy) * k];
+    tr.scale = k;
+    const say = (n2) => {
+      const bits = [];
+      if (n2.lines) bits.push(n2.lines + " line" + (n2.lines === 1 ? "" : "s"));
+      if (n2.arcs) bits.push(n2.arcs + " arc" + (n2.arcs === 1 ? "" : "s"));
+      if (n2.circles) bits.push(n2.circles + " circle" + (n2.circles === 1 ? "" : "s"));
+      return bits.join(", ") || "nothing";
+    };
+    if (this.mode === "sketch") {
+      this.sk.begin();
+      const n2 = addShapesToSketch(this.sk.sk, shapes, tr);
+      this.sk.commit();
+      this.toast("Brought in " + say(n2) + ". They are fixed at the drawing's sizes (gray). Finish the sketch, then Extrude.");
+      return;
+    }
+    const plane = { k: "std", name: st.plane || "Top" };
+    const sk = newSketch(this.doc, plane);
+    const base = fileName.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/^Tutorial /i, "").trim();
+    sk.name = (base || "Drawing").slice(0, 32);
+    const n = addShapesToSketch(sk, shapes, tr);
+    if (!sk.ents.length) {
+      this.toast("Those pieces were too small to bring in.", "bad");
+      return;
+    }
+    this.insertFeature(sk);
+    this.selFeature = sk.id;
+    this.pushUndo();
+    const res = this.regenNow();
+    this.renderTree();
+    const s = res.sketches[sk.id];
+    if (s) {
+      let bb3 = null;
+      for (const id in sk.pts) {
+        const w = toWorld(s.plane, sk.pts[id].x, sk.pts[id].y);
+        bb3 = bb3 ? { min: bb3.min.map((v, i) => Math.min(v, w[i])), max: bb3.max.map((v, i) => Math.max(v, w[i])) } : { min: [...w], max: [...w] };
+      }
+      if (bb3) {
+        const center = bb3.min.map((v, i) => (v + bb3.max[i]) / 2);
+        this.view.viewTo(s.plane.n, s.plane.y, { center });
+        const m = 10 + 0.15 * Math.max(...bb3.max.map((v, i) => v - bb3.min[i]));
+        setTimeout(() => this.view.fit({ min: bb3.min.map((v) => v - m), max: bb3.max.map((v) => v + m) }), 0);
+      }
+    }
+    this.toast("Brought in " + say(n) + ' as the sketch "' + sk.name + '". Click Extrude to make it 3D.');
   }
   // ---------- small UI helpers ----------
   toast(msg, kind) {

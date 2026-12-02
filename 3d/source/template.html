@@ -208,6 +208,23 @@ input[type=range]{width:100%;accent-color:var(--orange)}
 .mbox h3{margin:0 0 8px;font-size:20px;color:var(--navy)}
 .mbox p{margin:6px 0}
 .mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.imp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:6px}
+.imp-prev{display:flex;flex-direction:column;gap:6px}
+.imp-prev svg{width:100%;aspect-ratio:4/3;background:#f6f8fa;border:1px solid #dbe3ea;border-radius:8px}
+.imp-size{font-size:13px;color:var(--muted)}
+.imp-opts{display:flex;flex-direction:column;gap:4px}
+.imp-h{font-weight:700;font-size:13px;margin-top:8px;color:var(--navy)}
+.imp-h:first-child{margin-top:0}
+.imp-layers{display:flex;flex-direction:column;gap:2px;max-height:150px;overflow:auto}
+.imp-layers label{display:flex;align-items:center;gap:7px;font-size:14px;min-height:30px;cursor:pointer}
+.imp-layers small{color:var(--muted)}
+.imp-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.imp-opts select{font-size:14px;padding:6px 8px;border:1px solid #c4d0dc;border-radius:7px;background:#fff}
+.imp-note{font-size:12px;color:var(--muted)}
+.imp-planes button.on{background:#1f6fd1;border-color:#1f6fd1;color:#fff}
+.imp-skip{margin-top:12px}
+@media(max-width:620px){.imp{grid-template-columns:minmax(0,1fr)}}
+
 .minput{width:100%;padding:8px 10px;border:1px solid #c4d0dc;border-radius:7px;font-size:15px}
 .welcome{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}
 .bun{width:150px;height:auto;border-radius:12px}
@@ -301,7 +318,7 @@ input[type=range]{width:100%;accent-color:var(--orange)}
     <input id="docName" value="My part" aria-label="Part name" spellcheck="false">
     <div class="tb">
       <button data-act="new" aria-label="New part" title="New part"><span class="lbl">New</span></button>
-      <button data-act="open" aria-label="Open a part file" title="Open a part file"><span class="lbl">Open</span></button>
+      <button data-act="open" aria-label="Open a part file or a drawing (.dxf)" title="Open a part file, or a drawing (.dxf) from TS 82 CAD"><span class="lbl">Open</span></button>
       <button data-act="save" aria-label="Save the part file" title="Save the part file"><span class="lbl">Save</span></button>
       <button data-act="examples" aria-label="Examples" title="Examples"><span class="lbl">Examples</span></button>
       <button data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><span class="lbl">Undo</span></button>
@@ -330,7 +347,7 @@ input[type=range]{width:100%;accent-color:var(--orange)}
 </div>
 <div id="tip" hidden></div>
 <div id="modal" hidden></div>
-<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<input type="file" id="fileIn" accept=".json,.dxf,application/json,application/dxf,image/vnd.dxf" hidden>
 <script type="module">/*BUNDLE*/</script>
 </body>
 </html>
