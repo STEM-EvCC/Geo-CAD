@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bench Practical Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   work: a setup sheet for the lab tech and a key for the instructor; exact numbers, nothing decorative
+   IDEA    the 12 x 12 laser sheet itself: red cuts, blue scores, laid out the way the Epilog bed sees them
+   PICTURE the live sheet (or the printed card) at true proportions, changing as the settings change
+   COLOUR  shared faculty look; the sheet in birch with pure laser red and blue lines
+   TYPE    Stardos Stencil title, Atkinson Hyperlegible for everything else
+   LAYOUT  laptop: tabs, then settings left and the sheet right, then downloads and the key; phone: stacked */
+{{CSS}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.tab[aria-selected=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.pane{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.pane[hidden]{display:none}
+.set{display:grid;gap:12px}
+.set .fl{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.set .fl small{font-weight:400;color:var(--mute)}
+.set .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.set input,.set select{width:100%}
+.seed{display:flex;gap:8px;align-items:end}
+.seed .fl{flex:1}
+.sheetbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.sheetbox svg{width:100%;height:auto;display:block}
+.sheetnav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
+.sheetnav .chips{gap:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.fact{background:var(--panel2);border-radius:10px;padding:10px 12px}
+.fact b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.fact span{font-size:14px;color:var(--mute)}
+.outs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.keybox{margin-top:22px}
+.keybox h2{margin-bottom:8px}
+.keybox .note{font-size:15px;color:var(--mute);margin:0 0 10px}
+.open{color:var(--cut);font-weight:700}.closed{color:var(--score);font-weight:700}
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  @page{size:letter;margin:12mm}
+  .pg{page-break-after:always;break-after:page}
+  .pg:last-child{page-break-after:auto;break-after:auto}
+}
+.pk{font:11pt/1.4 "Atkinson Hyperlegible",Arial,sans-serif;color:#000}
+.pk h1{font-family:Arial,sans-serif;font-size:20pt;margin:0 0 4pt}
+.pk table{border-collapse:collapse;width:100%;font-size:10.5pt}
+.pk th,.pk td{border:1px solid #999;padding:3pt 5pt;text-align:left;position:static;background:none;color:#000}
+.pk .k{display:flex;justify-content:space-between;font-size:9pt;letter-spacing:.06em;text-transform:uppercase;border-bottom:2pt solid #000;padding-bottom:3pt;margin-bottom:8pt}
+@media(max-width:1000px){.pane{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.set .pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <a class="crumb" href="./"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Faculty tools</a>
+    <h1>Bench practical maker</h1>
+    <p class="lede">New variations of the three bench practicals, so neighbors can't copy and next quarter's set isn't last quarter's. Each one makes the <b>laser files</b> for 12 x 12 in sheets (red cuts, blue scores) or the <b>printed cards</b>, plus the <b>key</b> with every expected answer.</p>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="p1">1. Layout blanks</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="p2">2. Fit kits</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="p3">3. Argument cards</button>
+    </div>
+
+    <!-- Practical 1 -->
+    <section class="pane" id="p1" role="tabpanel">
+      <div class="set panel">
+        <h2>Practical 1: Layout</h2>
+        <p class="hint" style="margin:0;color:var(--mute);font-size:15px">Numbered blanks with the circled top-left corner a little off square, open on some and closed on others, and a segment scored for the perpendicular bisector. Students check the corner with a 3-4-5.</p>
+        <div class="pair"><label class="fl">Blanks<input type="number" id="p1n" min="1" max="60" value="24"></label><label class="fl">Off square by <small>degrees</small><input type="number" id="p1d" min="0.5" max="5" step="0.1" value="1.5"></label></div>
+        <div class="pair"><label class="fl">Long edge <small>mm</small><input type="number" id="p1w" min="80" max="140" value="120"></label><label class="fl">Short edge <small>mm, left side</small><input type="number" id="p1h" min="60" max="90" value="80"></label></div>
+        <div class="pair"><label class="fl">Open and closed<select id="p1mix"><option value="half">Half and half, mixed up</option><option value="alt">Alternating</option><option value="open">All open</option><option value="closed">All closed</option></select></label><label class="fl">Scored segment <small>mm long</small><input type="number" id="p1s" min="20" max="60" value="44"></label></div>
+        <div class="pair"><label class="fl">Segment angle<select id="p1sa"><option value="fixed">Same on every blank (70°)</option><option value="vary">Different on each blank</option></select></label><label class="fl">Kerf <small>mm, for the key</small><input type="number" id="p1k" min="0" max="0.6" step="0.01" value="0.2"></label></div>
+        <div class="seed"><label class="fl">Mix code <small>same code, same blanks</small><input type="text" id="p1seed" value="fall-2026"></label><button class="btn" type="button" data-reseed="p1">New mix</button></div>
+      </div>
+      <div>
+        <div class="sheetbox"><div class="sheetnav"><b id="p1title"></b><div class="chips" id="p1sheets"></div></div><div id="p1svg"></div></div>
+        <div class="facts" id="p1facts"></div>
+        <div class="outs"><button class="btn pri" type="button" data-dl="p1">Download laser files (.zip)</button><button class="btn" type="button" data-print="p1">Print the key</button><button class="btn" type="button" data-csv="p1">Key as a spreadsheet (.csv)</button></div>
+      </div>
+      <div class="keybox panel" style="grid-column:1/-1"><h2>Key</h2><p class="note" id="p1note"></p><div class="scroll"><table id="p1key"></table></div></div>
+    </section>
+
+    <!-- Practical 2 -->
+    <section class="pane" id="p2" role="tabpanel" hidden>
+      <div class="set panel">
+        <h2>Practical 2: Fit</h2>
+        <p class="hint" style="margin:0;color:var(--mute);font-size:15px">Kits of square tiles with a tolerance callout. In every kit, one tile is cut out of tolerance. Students measure, find which passes, stack up the worst case, and name each tile's symmetry.</p>
+        <div class="pair"><label class="fl">Kits<input type="number" id="p2n" min="1" max="48" value="24"></label><label class="fl">Tiles in a kit<input type="number" id="p2t" min="2" max="4" value="3"></label></div>
+        <div class="pair"><label class="fl">Tile size <small>mm</small><input type="number" id="p2s" min="20" max="40" step="0.5" value="30"></label><label class="fl">Tolerance <small>plus or minus, mm</small><input type="number" id="p2tol" min="0.05" max="1" step="0.05" value="0.2"></label></div>
+        <div class="pair"><label class="fl">Odd tile is off by <small>mm</small><input type="number" id="p2off" min="0.2" max="2" step="0.1" value="0.5"></label><label class="fl">Odd tile<select id="p2mix"><option value="mix">Too small in half the kits, too big in the rest</option><option value="under">Always too small</option><option value="over">Always too big</option></select></label></div>
+        <div class="pair"><label class="fl">Which tile is odd<select id="p2pos"><option value="random">A different spot in each kit</option><option value="last">Always the last one</option></select></label><label class="fl">Kerf <small>mm</small><input type="number" id="p2k" min="0" max="0.6" step="0.01" value="0.2"></label></div>
+        <label class="fl" style="flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="p2comp" checked style="width:auto"> Move the cut lines half a kerf, so tiles come out at the drawn size</label>
+        <div class="seed"><label class="fl">Mix code<input type="text" id="p2seed" value="fall-2026"></label><button class="btn" type="button" data-reseed="p2">New mix</button></div>
+      </div>
+      <div>
+        <div class="sheetbox"><div class="sheetnav"><b id="p2title"></b><div class="chips" id="p2sheets"></div></div><div id="p2svg"></div></div>
+        <div class="facts" id="p2facts"></div>
+        <div class="outs"><button class="btn pri" type="button" data-dl="p2">Download laser files (.zip)</button><button class="btn" type="button" data-print="p2draw">Print the tile drawings</button><button class="btn" type="button" data-print="p2">Print the key</button><button class="btn" type="button" data-csv="p2">Key as a spreadsheet (.csv)</button></div>
+      </div>
+      <div class="keybox panel" style="grid-column:1/-1"><h2>Key</h2><p class="note" id="p2note"></p><div class="scroll"><table id="p2key"></table></div></div>
+    </section>
+
+    <!-- Practical 3 -->
+    <section class="pane" id="p3" role="tabpanel" hidden>
+      <div class="set panel">
+        <h2>Practical 3: Argument</h2>
+        <p class="hint" style="margin:0;color:var(--mute);font-size:15px">A crossing line t cuts lines m and n, which are close to parallel but not marked parallel. Students measure four angles, prove ∠1 = ∠3, and decide that Proof 2 isn't an allowed reason here. Each version has different angles.</p>
+        <div class="pair"><label class="fl">Versions <small>A, B, C...</small><input type="number" id="p3v" min="1" max="8" value="4"></label><label class="fl">Copies of each<input type="number" id="p3c" min="1" max="20" value="6"></label></div>
+        <div class="pair"><label class="fl">∠1 between <small>degrees</small><input type="number" id="p3a0" min="40" max="80" value="55"></label><label class="fl">and<input type="number" id="p3a1" min="45" max="85" value="75"></label></div>
+        <div class="pair"><label class="fl">Lines m and n differ by <small>degrees, at least</small><input type="number" id="p3d0" min="3" max="15" value="6"></label><label class="fl">at most<input type="number" id="p3d1" min="4" max="20" value="10"></label></div>
+        <div class="pair"><label class="fl">Week on the card<input type="text" id="p3wk" value="Week 9"></label><label class="fl">Print order<select id="p3ord"><option value="mix">A, B, C, D, A, B... (hand out in order)</option><option value="grouped">All A, then all B...</option></select></label></div>
+        <div class="seed"><label class="fl">Mix code<input type="text" id="p3seed" value="fall-2026"></label><button class="btn" type="button" data-reseed="p3">New mix</button></div>
+      </div>
+      <div>
+        <div class="sheetbox"><div class="sheetnav"><b id="p3title"></b><div class="chips" id="p3sheets"></div></div><div id="p3svg"></div></div>
+        <div class="facts" id="p3facts"></div>
+        <div class="outs"><button class="btn pri" type="button" data-print="p3cards">Print the cards</button><button class="btn" type="button" data-print="p3">Print the key</button><button class="btn" type="button" data-csv="p3">Key as a spreadsheet (.csv)</button></div>
+        <p class="hint" style="font-size:14px;color:var(--mute)">Print at Actual size (100%), not Fit to page: each card has a 40 mm bar to check.</p>
+      </div>
+      <div class="keybox panel" style="grid-column:1/-1"><h2>Key</h2><p class="note" id="p3note"></p><div class="scroll"><table id="p3key"></table></div></div>
+    </section>
+  </div>
+</main>
+<footer class="band foot"><div class="wrap">Faculty tool for TS 82 at Everett Community College. Not linked from student pages. Laser files: SVG in millimeters with hairline strokes (pure red #FF0000 cuts, blue #0000FF scores) and the same drawing as DXF (layers CUT and SCORE), one per 12 x 12 in sheet, with the sheet outline on a SHEET layer that never cuts.</div></footer>
+<div id="printArea"></div>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const SHEET = 304.8, MARGIN = 6, RAD = Math.PI / 180;
+const f1 = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d);
+// seeded random from a text code
+function rng(code) { let h = 1779033703 ^ code.length; for (let i = 0; i < code.length; i++) { h = Math.imul(h ^ code.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } let a = h >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const shuffle = (arr, R) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+// single-stroke digits and capitals for scored numbers (unit box 0..1 wide, 0..1.6 tall)
+const GLYPH = {
+  '0': [[[0, 0], [1, 0], [1, 1.6], [0, 1.6], [0, 0]], [[1, 1.6], [0, 0]]], '1': [[[0.2, 1.3], [0.5, 1.6], [0.5, 0]], [[0.15, 0], [0.85, 0]]], '2': [[[0, 1.6], [1, 1.6], [1, 0.8], [0, 0.8], [0, 0], [1, 0]]], '3': [[[0, 1.6], [1, 1.6], [1, 0], [0, 0]], [[0.25, 0.8], [1, 0.8]]], '4': [[[0, 1.6], [0, 0.8], [1, 0.8]], [[0.8, 1.6], [0.8, 0]]], '5': [[[1, 1.6], [0, 1.6], [0, 0.8], [1, 0.8], [1, 0], [0, 0]]], '6': [[[1, 1.6], [0, 1.6], [0, 0], [1, 0], [1, 0.8], [0, 0.8]]], '7': [[[0, 1.6], [1, 1.6], [0.35, 0]]], '8': [[[0, 0], [1, 0], [1, 1.6], [0, 1.6], [0, 0]], [[0, 0.8], [1, 0.8]]], '9': [[[0, 0], [1, 0], [1, 1.6], [0, 1.6], [0, 0.8], [1, 0.8]]],
+  'A': [[[0, 0], [0.5, 1.6], [1, 0]], [[0.22, 0.7], [0.78, 0.7]]], 'B': [[[0, 0], [0, 1.6], [0.75, 1.6], [0.9, 1.2], [0.75, 0.8], [0, 0.8]], [[0.75, 0.8], [1, 0.4], [0.8, 0], [0, 0]]], 'C': [[[1, 1.6], [0, 1.6], [0, 0], [1, 0]]], 'D': [[[0, 0], [0, 1.6], [0.6, 1.6], [1, 1.1], [1, 0.5], [0.6, 0], [0, 0]]], 'E': [[[1, 1.6], [0, 1.6], [0, 0], [1, 0]], [[0, 0.8], [0.7, 0.8]]], 'F': [[[1, 1.6], [0, 1.6], [0, 0]], [[0, 0.8], [0.7, 0.8]]], 'G': [[[1, 1.6], [0, 1.6], [0, 0], [1, 0], [1, 0.7], [0.5, 0.7]]], 'H': [[[0, 0], [0, 1.6]], [[1, 0], [1, 1.6]], [[0, 0.8], [1, 0.8]]], ' ': []
+};
+function textShapes(s, x, y, h, layer) { // x,y = lower-left; h = cap height
+  const w = h / 1.6, gap = w * 0.45, out = []; let cx = x;
+  for (const ch of String(s)) { const g = GLYPH[ch] || []; for (const st of g) out.push({ layer, t: 'poly', pts: st.map(([u, v]) => [cx + u * w, y + v * w]), closed: false }); cx += w + gap; }
+  return out;
+}
+const textWidth = (s, h) => { const w = h / 1.6; return String(s).length * (w + w * 0.45) - w * 0.45; };
+// convex polygon offset (outward by d; polygon counterclockwise)
+function offsetPoly(P, d) {
+  if (!d) return P;
+  const n = P.length, L = [];
+  for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = dy / l, ny = -dx / l; L.push([[a[0] + nx * d, a[1] + ny * d], [b[0] + nx * d, b[1] + ny * d]]); }
+  return L.map((l, i) => { const m = L[(i - 1 + n) % n]; return isect(m[0], m[1], l[0], l[1]); });
+}
+function isect(p1, p2, p3, p4) { const d = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0]); const a = p1[0] * p2[1] - p1[1] * p2[0], b = p3[0] * p4[1] - p3[1] * p4[0]; return [(a * (p3[0] - p4[0]) - (p1[0] - p2[0]) * b) / d, (a * (p3[1] - p4[1]) - (p1[1] - p2[1]) * b) / d]; }
+// ---------- writers ----------
+const COL = { CUT: '#FF0000', SCORE: '#0000FF', SHEET: '#B9A98C' };
+function sheetSVG(shapes, opts = {}) {
+  const S = SHEET, n = (v) => (Math.round(v * 1000) / 1000).toString();
+  const Y = (y) => n(S - y);
+  const parts = shapes.map(s => {
+    const c = COL[s.layer] || '#000', sw = opts.preview ? (s.layer === 'CUT' ? 0.7 : 0.5) : 0.0254;
+    if (s.t === 'circle') return `<circle cx="${n(s.c[0])}" cy="${Y(s.c[1])}" r="${n(s.r)}" fill="none" stroke="${c}" stroke-width="${sw}"/>`;
+    return `<path d="${s.pts.map((p, i) => (i ? 'L' : 'M') + n(p[0]) + ' ' + Y(p[1])).join('')}${s.closed ? 'Z' : ''}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }).join('\n');
+  if (opts.preview) return `<svg viewBox="-4 -4 ${S + 8} ${S + 8}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(opts.label || 'Laser sheet')}"><rect x="0" y="0" width="${S}" height="${S}" fill="#ecd9b4" stroke="#b9a98c" stroke-width="0.8"/>${parts}</svg>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${S}mm" height="${S}mm" viewBox="0 0 ${S} ${S}">\n<title>${esc(opts.label || 'TS 82 sheet')}</title>\n${parts}\n</svg>\n`;
+}
+function sheetDXF(shapes, label) {
+  const L = []; const g = (c, v) => L.push(String(c), String(v));
+  const n = (v) => (Math.round(v * 1e6) / 1e6).toString();
+  g(0, 'SECTION'); g(2, 'HEADER'); g(9, '$ACADVER'); g(1, 'AC1009'); g(9, '$INSUNITS'); g(70, 4); g(0, 'ENDSEC');
+  g(0, 'SECTION'); g(2, 'TABLES'); g(0, 'TABLE'); g(2, 'LAYER'); g(70, 3);
+  for (const [nm, col] of [['CUT', 1], ['SCORE', 5], ['SHEET', 8]]) { g(0, 'LAYER'); g(2, nm); g(70, 0); g(62, col); g(6, 'CONTINUOUS'); }
+  g(0, 'ENDTAB'); g(0, 'ENDSEC'); g(0, 'SECTION'); g(2, 'ENTITIES');
+  const all = [{ layer: 'SHEET', t: 'poly', pts: [[0, 0], [SHEET, 0], [SHEET, SHEET], [0, SHEET]], closed: true }, ...shapes];
+  for (const s of all) {
+    if (s.t === 'circle') { g(0, 'CIRCLE'); g(8, s.layer); g(10, n(s.c[0])); g(20, n(s.c[1])); g(30, 0); g(40, n(s.r)); continue; }
+    const P = s.closed ? [...s.pts, s.pts[0]] : s.pts;
+    for (let i = 0; i < P.length - 1; i++) { g(0, 'LINE'); g(8, s.layer); g(10, n(P[i][0])); g(20, n(P[i][1])); g(30, 0); g(11, n(P[i + 1][0])); g(21, n(P[i + 1][1])); g(31, 0); }
+  }
+  g(0, 'ENDSEC'); g(0, 'EOF');
+  return L.join('\n') + '\n';
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), d = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, d);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + d.length;
+  }
+  const cs = central.reduce((s, p) => s + p.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+const csv = (rows) => '﻿' + rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v)).join(',')).join('\r\n');
+function grid(cellW, cellH, gap, gapY = gap) { const cols = Math.max(1, Math.floor((SHEET - 2 * MARGIN + gap) / (cellW + gap))), rows = Math.max(1, Math.floor((SHEET - 2 * MARGIN + gapY) / (cellH + gapY))); const x0 = (SHEET - (cols * cellW + (cols - 1) * gap)) / 2, y0 = (SHEET - (rows * cellH + (rows - 1) * gapY)) / 2; return { cols, rows, per: cols * rows, at: (k) => { const r = Math.floor(k / cols), c = k % cols; return [x0 + c * (cellW + gap), SHEET - y0 - (r + 1) * cellH - r * gapY]; } }; }
+
+// ---------- settings ----------
+const IDS = ['p1n', 'p1d', 'p1w', 'p1h', 'p1mix', 'p1s', 'p1sa', 'p1k', 'p1seed', 'p2n', 'p2t', 'p2s', 'p2tol', 'p2off', 'p2mix', 'p2pos', 'p2k', 'p2comp', 'p2seed', 'p3v', 'p3c', 'p3a0', 'p3a1', 'p3d0', 'p3d1', 'p3wk', 'p3ord', 'p3seed'];
+const saved = store.get('ts82-practicals', {});
+for (const id of IDS) { const el = $('#' + id); if (saved[id] != null) { if (el.type === 'checkbox') el.checked = saved[id]; else el.value = saved[id]; } el.addEventListener('input', () => { saveSet(); renderAll(); }); el.addEventListener('change', () => { saveSet(); renderAll(); }); }
+function saveSet() { const o = {}; for (const id of IDS) { const el = $('#' + id); o[id] = el.type === 'checkbox' ? el.checked : el.value; } store.set('ts82-practicals', o); }
+const num = (id, lo, hi, d) => { const v = parseFloat($('#' + id).value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const view = { p1: 0, p2: 0, p3: 0 };
+document.querySelectorAll('[data-reseed]').forEach(b => b.onclick = () => { const id = b.dataset.reseed + 'seed'; $('#' + id).value = Math.random().toString(36).slice(2, 8); saveSet(); renderAll(); });
+
+// ---------- Practical 1 ----------
+function buildP1() {
+  const N = Math.round(num('p1n', 1, 60, 24)), d = num('p1d', 0.5, 5, 1.5), W = num('p1w', 80, 140, 120), H = num('p1h', 60, 90, 80), S = num('p1s', 20, 60, 44), K = num('p1k', 0, 0.6, 0.2);
+  const R = rng('p1:' + $('#p1seed').value), mix = $('#p1mix').value, vary = $('#p1sa').value === 'vary';
+  let open = Array.from({ length: N }, (_, i) => mix === 'open' ? true : mix === 'closed' ? false : mix === 'alt' ? i % 2 === 0 : i < Math.ceil(N / 2));
+  if (mix === 'half') open = shuffle(open, R);
+  const rise = W * Math.tan(d * RAD), cellH = H + rise;
+  const G = grid(W, cellH, 8);
+  const blanks = open.map((o, i) => {
+    const s = o ? 1 : -1, segA = vary ? 50 + Math.round(R() * 40) : 70;
+    const hr = H + s * rise;                       // right edge height
+    const a = 60, b = 80, a2 = 75, b2 = 100;     // 3-4-5 legs: down the left edge, along the top edge
+    const diag = (p, q) => Math.sqrt(p * p + q * q + 2 * p * q * Math.sin(s * d * RAD));
+    return { n: i + 1, open: o, angle: 90 + s * d, hr, seg: segA, d1: diag(a, b), d2: diag(a2, b2) };
+  });
+  const sheets = [];
+  blanks.forEach((bl, i) => {
+    const sh = Math.floor(i / G.per), k = i % G.per; (sheets[sh] = sheets[sh] || []);
+    const [x, y] = G.at(k);
+    const P = [[x, y], [x + W, y], [x + W, y + bl.hr], [x, y + H]];
+    sheets[sh].push({ layer: 'CUT', t: 'poly', pts: P, closed: true });
+    sheets[sh].push({ layer: 'SCORE', t: 'circle', c: [x + 6, y + H - 6.5], r: 1.6 });
+    const cx = x + W * 0.52, cy = y + H * 0.48, ang = bl.seg * RAD, hx = Math.cos(ang) * S / 2, hy = Math.sin(ang) * S / 2;
+    sheets[sh].push({ layer: 'SCORE', t: 'poly', pts: [[cx - hx, cy - hy], [cx + hx, cy + hy]], closed: false });
+    const label = String(bl.n), th = 4;
+    sheets[sh].push(...textShapes(label, x + W - 6 - textWidth(label, th), y + 4, th, 'SCORE'));
+  });
+  return { blanks, sheets, W, H, d, S, K, per: G.per };
+}
+function renderP1() {
+  const B = buildP1(), sh = Math.min(view.p1, B.sheets.length - 1); view.p1 = sh;
+  const first = sh * B.per + 1, last = Math.min(B.blanks.length, first + B.per - 1);
+  $('#p1title').textContent = `Sheet ${sh + 1} of ${B.sheets.length}: blanks ${first} to ${last}`;
+  $('#p1sheets').innerHTML = B.sheets.map((_, i) => `<button class="chip" type="button" aria-pressed="${i === sh}" data-sheet="${i}">${i + 1}</button>`).join('');
+  $('#p1sheets').querySelectorAll('[data-sheet]').forEach(b => b.onclick = () => { view.p1 = +b.dataset.sheet; renderP1(); });
+  $('#p1svg').innerHTML = sheetSVG(B.sheets[sh], { preview: true, label: 'Practical 1 blanks, sheet ' + (sh + 1) });
+  const nO = B.blanks.filter(b => b.open).length;
+  const o = B.blanks.find(b => b.open), c = B.blanks.find(b => !b.open);
+  $('#p1facts').innerHTML = [[B.sheets.length, B.sheets.length === 1 ? 'sheet of ply' : 'sheets of ply'], [B.per, 'blanks a sheet'], [nO + ' / ' + (B.blanks.length - nO), 'open / closed'], [o ? f1(o.d1) : '–', '60-80 diagonal, open'], [c ? f1(c.d1) : '–', '60-80 diagonal, closed']].map(([v, l]) => `<div class="fact"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#p1note').innerHTML = `Long edge drawn ${B.W} mm, not offset for kerf, so it should read about <b>${f1(B.W - B.K, 2)}</b> on the caliper. Rule in mm: greatest possible error 0.5 mm; caliper to 0.01 mm: 0.005 mm. With legs 60 and 80 a square corner gives 100; with 75 and 100, 125. Longer than that means open (past 90°), shorter means closed. Open blanks are also higher on the right-hand edge.`;
+  $('#p1key').innerHTML = `<thead><tr><th class="num">Blank</th><th>Circled corner</th><th class="num">Angle</th><th class="num">Right edge</th><th class="num">Diagonal, 60 and 80</th><th class="num">Diagonal, 75 and 100</th></tr></thead><tbody>${B.blanks.map(b => `<tr><td class="num">${b.n}</td><td class="${b.open ? 'open' : 'closed'}">${b.open ? 'Open' : 'Closed'}</td><td class="num">${f1(b.angle)}°</td><td class="num">${f1(b.hr, 2)} mm</td><td class="num">${f1(b.d1, 2)}</td><td class="num">${f1(b.d2, 2)}</td></tr>`).join('')}</tbody>`;
+  return B;
+}
+
+// ---------- Practical 2 ----------
+const DESIGNS = {
+  A: { name: 'four circles', lines: 4, order: 4, holes: turns([['c', 7.5, 7.5, 3.0]]) },
+  B: { name: 'pinwheel slots', lines: 0, order: 4, holes: turns([['r', 1.0, 5.0, 10.0, 9.0]]) },
+  C: { name: 'two circles on a diagonal', lines: 2, order: 2, holes: [['c', 7.0, 7.0, 3.5], ['c', -7.0, -7.0, 3.5]] },
+  D: { name: 'one slot', lines: 1, order: 1, holes: [['r', -5.0, 5.0, 5.0, 9.0]] }
+};
+function turns(sh) { const out = []; for (let k = 0; k < 4; k++) for (const s of sh) out.push(rot(s, k)); return out; }
+function rot(s, k) { const p = (x, y) => { for (let i = 0; i < k; i++) [x, y] = [-y, x]; return [x, y]; }; if (s[0] === 'c') { const [x, y] = p(s[1], s[2]); return ['c', x, y, s[3]]; } const [ax, ay] = p(s[1], s[2]), [bx, by] = p(s[3], s[4]); return ['r', Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)]; }
+function buildP2() {
+  const N = Math.round(num('p2n', 1, 48, 24)), T = Math.round(num('p2t', 2, 4, 3)), S = num('p2s', 20, 40, 30), tol = num('p2tol', 0.05, 1, 0.2), off = num('p2off', 0.2, 2, 0.5), K = num('p2k', 0, 0.6, 0.2), comp = $('#p2comp').checked;
+  const R = rng('p2:' + $('#p2seed').value), mix = $('#p2mix').value, pos = $('#p2pos').value;
+  let dir = Array.from({ length: N }, (_, i) => mix === 'under' ? -1 : mix === 'over' ? 1 : (i < Math.ceil(N / 2) ? -1 : 1));
+  if (mix === 'mix') dir = shuffle(dir, R);
+  const kits = dir.map((dv, i) => { const odd = pos === 'last' ? T - 1 : Math.floor(R() * T); const sizes = Array.from({ length: T }, (_, j) => j === odd ? S + dv * off : S); return { n: i + 1, design: 'ABCD'[i % 4], odd, sizes }; });
+  const sc = S / 30, pitch = S + 15, cellW = T * pitch - 15 + 0, cellH = S + 9;
+  const G = grid(cellW, cellH, 15, 6);
+  const sheets = [];
+  const k2 = comp ? K / 2 : 0;
+  kits.forEach((kit, i) => {
+    const sh = Math.floor(i / G.per), k = i % G.per; (sheets[sh] = sheets[sh] || []);
+    const [x, y] = G.at(k), D = DESIGNS[kit.design];
+    kit.sizes.forEach((sz, j) => {
+      const cx = x + j * pitch + S / 2, cy = y + 9 + S / 2, h = sz / 2 + k2;
+      sheets[sh].push({ layer: 'CUT', t: 'poly', pts: [[cx - h, cy - h], [cx + h, cy - h], [cx + h, cy + h], [cx - h, cy + h]], closed: true });
+      for (const ho of D.holes) {
+        if (ho[0] === 'c') sheets[sh].push({ layer: 'CUT', t: 'circle', c: [cx + ho[1] * sc, cy + ho[2] * sc], r: Math.max(0.5, ho[3] * sc - k2) });
+        else { const x0 = cx + ho[1] * sc + k2, y0 = cy + ho[2] * sc + k2, x1 = cx + ho[3] * sc - k2, y1 = cy + ho[4] * sc - k2; sheets[sh].push({ layer: 'CUT', t: 'poly', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], closed: true }); }
+      }
+    });
+    const label = kit.n + ' ' + kit.design, th = 3.2, mid = x + cellW / 2;
+    sheets[sh].push(...textShapes(label, mid - textWidth(label, th) / 2, y + 2, th, 'SCORE'));
+  });
+  return { kits, sheets, S, T, tol, off, K, comp, per: G.per };
+}
+function renderP2() {
+  const B = buildP2(), sh = Math.min(view.p2, B.sheets.length - 1); view.p2 = sh;
+  const first = sh * B.per + 1, last = Math.min(B.kits.length, first + B.per - 1);
+  $('#p2title').textContent = `Sheet ${sh + 1} of ${B.sheets.length}: kits ${first} to ${last}`;
+  $('#p2sheets').innerHTML = B.sheets.map((_, i) => `<button class="chip" type="button" aria-pressed="${i === sh}" data-sheet="${i}">${i + 1}</button>`).join('');
+  $('#p2sheets').querySelectorAll('[data-sheet]').forEach(b => b.onclick = () => { view.p2 = +b.dataset.sheet; renderP2(); });
+  $('#p2svg').innerHTML = sheetSVG(B.sheets[sh], { preview: true, label: 'Practical 2 kits, sheet ' + (sh + 1) });
+  const worst = B.T * (B.S + B.tol);
+  $('#p2facts').innerHTML = [[B.sheets.length, B.sheets.length === 1 ? 'sheet of ply' : 'sheets of ply'], [B.per, 'kits a sheet'], [`${f1(B.S - B.tol)} to ${f1(B.S + B.tol)}`, 'passing range, mm'], [f1(worst), `worst-case row of ${B.T}, mm`]].map(([v, l]) => `<div class="fact"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#p2note').innerHTML = `Drawing: ${f1(B.S)} ± ${B.tol} mm, so limits ${f1(B.S - B.tol, 2)} and ${f1(B.S + B.tol, 2)}. Worst case for a row of ${B.T}: ${B.T} x ${f1(B.S + B.tol, 2)} = <b>${f1(worst, 2)} mm</b> (adding the tolerance once is the common slip). A slot 0.3 mm too wide: move each cut line toward the scrap by <b>0.15 mm</b>. ${B.comp ? `Cut lines are moved half a kerf (${f1(B.K / 2, 2)} mm), so tiles should measure close to their drawn size.` : `Cut lines are not offset, so every tile comes out about ${f1(B.K, 2)} mm small.`} The kit number and design letter are scored on the sheet below each kit.`;
+  $('#p2key').innerHTML = `<thead><tr><th class="num">Kit</th><th>Design</th><th>Symmetry</th>${Array.from({ length: B.T }, (_, j) => `<th class="num">Tile ${j + 1}</th>`).join('')}<th>Out of tolerance</th></tr></thead><tbody>${B.kits.map(k => { const D = DESIGNS[k.design]; return `<tr><td class="num">${k.n}</td><td>${k.design}: ${D.name}</td><td>${D.lines} line${D.lines === 1 ? '' : 's'}, order ${D.order}</td>${k.sizes.map((s, j) => `<td class="num ${j === k.odd ? 'open' : ''}">${f1(s, 2)}</td>`).join('')}<td>Tile ${k.odd + 1}, ${k.sizes[k.odd] < B.S ? 'too small' : 'too big'}</td></tr>`; }).join('')}</tbody>`;
+  return B;
+}
+function p2Drawings(B) {
+  const box = 70, s = box / B.S;
+  return Object.entries(DESIGNS).map(([L, D]) => {
+    const cx = 60, cy = 50, h = box / 2;
+    const holes = D.holes.map(ho => ho[0] === 'c' ? `<circle cx="${cx + ho[1] * s * B.S / 30}" cy="${cy - ho[2] * s * B.S / 30}" r="${ho[3] * s * B.S / 30}" fill="none" stroke="#000" stroke-width="0.5"/>` : `<rect x="${cx + ho[1] * s * B.S / 30}" y="${cy - ho[4] * s * B.S / 30}" width="${(ho[3] - ho[1]) * s * B.S / 30}" height="${(ho[4] - ho[2]) * s * B.S / 30}" fill="none" stroke="#000" stroke-width="0.5"/>`).join('');
+    return `<div style="break-inside:avoid;border:1px solid #999;border-radius:6pt;padding:6pt"><div style="font-weight:700">Design ${L}: ${D.name}</div><svg viewBox="0 0 130 100" width="100%" style="max-width:90mm"><rect x="${cx - h}" y="${cy - h}" width="${box}" height="${box}" fill="none" stroke="#000" stroke-width="0.8"/>${holes}<line x1="${cx - h}" y1="${cy + h + 8}" x2="${cx + h}" y2="${cy + h + 8}" stroke="#000" stroke-width="0.4"/><line x1="${cx - h}" y1="${cy + h + 4}" x2="${cx - h}" y2="${cy + h + 11}" stroke="#000" stroke-width="0.4"/><line x1="${cx + h}" y1="${cy + h + 4}" x2="${cx + h}" y2="${cy + h + 11}" stroke="#000" stroke-width="0.4"/><text x="${cx}" y="${cy + h + 7}" font-size="6" text-anchor="middle" font-family="Arial">${f1(B.S)} ± ${B.tol}</text></svg><div style="font-size:9pt">Square tile, all four sides ${f1(B.S)} ± ${B.tol} mm. 3 mm plywood.</div></div>`;
+  }).join('');
+}
+
+// ---------- Practical 3 ----------
+function buildP3() {
+  const V = Math.round(num('p3v', 1, 8, 4)), C = Math.round(num('p3c', 1, 20, 6));
+  let a0 = Math.round(num('p3a0', 40, 80, 55)), a1 = Math.round(num('p3a1', 45, 85, 75)); if (a1 < a0) [a0, a1] = [a1, a0];
+  let d0 = Math.round(num('p3d0', 3, 15, 6)), d1 = Math.round(num('p3d1', 4, 20, 10)); if (d1 < d0) [d0, d1] = [d1, d0];
+  const R = rng('p3:' + $('#p3seed').value), used = new Set(), vers = [];
+  for (let i = 0; i < V; i++) {
+    let one, tries = 0;
+    do { const a1v = a0 + Math.floor(R() * (a1 - a0 + 1)), dif = (d0 + Math.floor(R() * (d1 - d0 + 1))) * (R() < 0.5 ? 1 : -1), tiltN = Math.floor(R() * 7) - 3; one = { a1: a1v, a7: a1v + dif, tiltN }; tries++; } while ((used.has(one.a1 + ',' + one.a7) || one.a7 < 30 || one.a7 > 110) && tries < 60);
+    used.add(one.a1 + ',' + one.a7);
+    vers.push({ label: String.fromCharCode(65 + i), a1: one.a1, a2: 180 - one.a1, a3: one.a1, a7: one.a7, tiltN: one.tiltN });
+  }
+  return { vers, copies: C, wk: $('#p3wk').value.trim() || 'Week 9', order: $('#p3ord').value };
+}
+// the figure, drawn in mm: n through P, m through Q, t through both. Angles: 1 above n right of t, 2 above n left of t, 3 below n left of t, 7 below m left of t.
+function p3Figure(v, W = 150, H = 96, small) {
+  const an = v.tiltN, th = v.a1 + an, am = th - v.a7;                  // directions in degrees from +x
+  const P = [W * 0.42, H * 0.74], dist = H * 0.52, Q = [P[0] + dist * Math.cos(th * RAD) / Math.sin(th * RAD) * 1, P[1] - dist];
+  const Y = (p) => p; // svg y down: convert directions with minus sign
+  const dir = (a) => [Math.cos(a * RAD), -Math.sin(a * RAD)];
+  const seg = (o, a, l0, l1) => { const d = dir(a); return [[o[0] + d[0] * l0, o[1] + d[1] * l0], [o[0] + d[0] * l1, o[1] + d[1] * l1]]; };
+  const clipLen = (o, a) => { const d = dir(a); let t = 1e9; if (d[0] > 1e-9) t = Math.min(t, (W - 4 - o[0]) / d[0]); if (d[0] < -1e-9) t = Math.min(t, (4 - o[0]) / d[0]); if (d[1] > 1e-9) t = Math.min(t, (H - 4 - o[1]) / d[1]); if (d[1] < -1e-9) t = Math.min(t, (4 - o[1]) / d[1]); return t; };
+  const line = (o, a) => { const s = seg(o, a, -clipLen(o, a + 180), clipLen(o, a)); return `<line x1="${s[0][0]}" y1="${s[0][1]}" x2="${s[1][0]}" y2="${s[1][1]}" stroke="#000" stroke-width="${small ? 0.35 : 0.5}" stroke-linecap="round"/>`; };
+  const lab = (o, a, r, txt, sz) => { const d = dir(a); return `<text x="${o[0] + d[0] * r}" y="${o[1] + d[1] * r + sz * 0.35}" font-size="${sz}" text-anchor="middle" font-family="Arial" font-weight="700">${txt}</text>`; };
+  const fs = small ? 3.6 : 5;
+  let s = line(P, an) + line(Q, am) + line(P, th);
+  // angle labels at the middle of each marked angle
+  s += lab(P, (an + th) / 2, 9, '1', fs) + lab(P, (th + an + 180) / 2, 9, '2', fs) + lab(P, (an + 180 + th + 180) / 2, 9, '3', fs) + lab(Q, (am + 180 + th + 180) / 2, 9, '7', fs);
+  const tl = clipLen(P, th) - 3, me = clipLen(Q, am) - 2, ne = clipLen(P, an) - 2;
+  const tp = dir(th), tq = dir(th - 90); s += `<text x="${P[0] + tp[0] * tl + tq[0] * 3.2}" y="${P[1] + tp[1] * tl + tq[1] * 3.2 + fs * 0.3}" font-size="${fs * 0.95}" font-family="Arial" font-style="italic" text-anchor="middle">t</text>` + `<text x="${Q[0] + dir(am)[0] * me}" y="${Q[1] + dir(am)[1] * me - 2.5}" font-size="${fs * 0.95}" font-family="Arial" font-style="italic" text-anchor="end">m</text><text x="${P[0] + dir(an)[0] * ne}" y="${P[1] + dir(an)[1] * ne - 2.5}" font-size="${fs * 0.95}" font-family="Arial" font-style="italic" text-anchor="end">n</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line t crosses lines m and n">${s}</svg>`;
+}
+function p3Card(v, wk) {
+  const bar = `<div style="display:flex;align-items:center;gap:6pt;font-size:9pt;justify-content:flex-end"><svg width="40mm" height="3mm" viewBox="0 0 40 3"><rect x="0" y="0.6" width="40" height="1.8" fill="#000"/></svg> this bar is 40 mm</div>`;
+  const head = (pg) => `<div class="k"><span>TS 82 · ${esc(wk)} · At the bench · Card ${v.label}</span><span>20 min · No devices${pg ? ' · page ' + pg + ' of 2' : ''}</span></div>`;
+  const lines = (n) => Array.from({ length: n }, () => '<div style="border-bottom:1px solid #000;height:9mm"></div>').join('');
+  const p1 = `<div class="pg pk">${head(1)}<h1>Practical 3: Argument</h1><p style="margin:0 0 8pt">Measure a figure, then prove something about it, and notice that the proof never needed the measuring.</p>
+    <div style="display:flex;gap:16pt;margin-bottom:8pt"><div style="flex:2;border-bottom:1px solid #000">Name</div><div style="flex:1;border-bottom:1px solid #000">Date</div></div>
+    <div style="border:1px solid #000;border-radius:5pt;padding:6pt 9pt;font-size:10pt;margin-bottom:6pt">You get: this card, a protractor, a straightedge and a pencil. No phone, no calculator, no notes. You can extend any line with your straightedge. Every number here is one you can work out on the card.</div>
+    <div style="display:flex;justify-content:center">${p3Figure(v)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:10pt;margin:2pt 0 8pt"><span>Lines m and n have no parallel marks.</span>${bar}</div>
+    <p><b>1</b>&nbsp; Measure the four marked angles. Write all four.</p>
+    <p style="display:flex;justify-content:space-between;font-size:12pt;margin:6pt 0 14pt"><span>∠1 = ______°</span><span>∠2 = ______°</span><span>∠3 = ______°</span><span>∠7 = ______°</span></p>
+    <p><b>2</b>&nbsp; State one relationship your measurements suggest, in a full sentence.</p>${lines(3)}
+    <p style="font-size:9pt;margin-top:12pt">Working beats neatness. Show your thinking even when you are sure. · Outcomes 3 and 9</p></div>`;
+  const row = (n) => `<tr><td style="width:7mm;text-align:center">${n}</td><td style="height:9mm"></td><td></td></tr>`;
+  const p2 = `<div class="pg pk">${head(2)}<h1 style="font-size:16pt">Practical 3: Argument, page 2</h1>
+    <div style="display:flex;gap:10pt;align-items:flex-start"><p style="flex:1;margin-top:0"><b>3</b>&nbsp; Prove that ∠1 = ∠3. Write a two-column proof: statements on the left, reasons on the right. You built this proof from tiles in Week 8. Today it's just you and the pencil.</p><div style="text-align:center;font-size:8pt">${p3Figure(v, 64, 42, true)}<br>the same figure, smaller</div></div>
+    <p style="font-size:9.5pt;margin:4pt 0">Reasons you can use: shown in the figure · angles on a straight line add to 180° · both equal the same thing · take the same angle away from both sides · something already proven. Not reasons: it looks that way · I measured it.</p>
+    <table><thead><tr><th></th><th>Statement (what's true)</th><th>Reason (why I'm allowed to say it)</th></tr></thead><tbody>${[1, 2, 3, 4, 5, 6].map(row).join('')}${row('+')}</tbody></table>
+    <p style="font-size:9.5pt;margin:3pt 0 8pt">Row + is extra, for a 4: use your finished proof as a reason for something new.</p>
+    <div style="border:1px solid #000;border-radius:5pt;padding:5pt 9pt;font-size:10pt">Proof 2 (Week 8). Given: line m ∥ line n. Then alternate interior angles are equal, so ∠1 = ∠7.</div>
+    <p><b>4</b>&nbsp; A classmate looks at this card and writes: "∠1 = ∠7, by Proof 2." Is Proof 2 an allowed reason here? Say yes or no, and why, in a full sentence. Then say what your own measurements of ∠1 and ∠7 show.</p>${lines(3)}
+    <p style="font-size:9pt;margin-top:10pt">Working beats neatness. Show your thinking even when you are sure. · Outcomes 3 and 9</p></div>`;
+  return p1 + p2;
+}
+function renderP3() {
+  const B = buildP3(), i = Math.min(view.p3, B.vers.length - 1); view.p3 = i;
+  const v = B.vers[i];
+  $('#p3title').textContent = `Card ${v.label}`;
+  $('#p3sheets').innerHTML = B.vers.map((x, k) => `<button class="chip" type="button" aria-pressed="${k === i}" data-sheet="${k}">${x.label}</button>`).join('');
+  $('#p3sheets').querySelectorAll('[data-sheet]').forEach(b => b.onclick = () => { view.p3 = +b.dataset.sheet; renderP3(); });
+  $('#p3svg').innerHTML = `<div style="background:#fff;border-radius:8px;padding:10px">${p3Figure(v).replace(/width="[\d.]+mm" height="[\d.]+mm"/, 'width="100%"')}</div>`;
+  $('#p3facts').innerHTML = [[v.a1 + '°', '∠1 and ∠3'], [v.a2 + '°', '∠2'], [v.a7 + '°', '∠7'], [Math.abs(v.a1 - v.a7) + '°', '∠1 and ∠7 differ by'], [B.vers.length * B.copies, 'cards to print (2 pages each)']].map(([x, l]) => `<div class="fact"><b>${x}</b><span>${l}</span></div>`).join('');
+  $('#p3note').innerHTML = `Every card: ∠1 = ∠3 by vertical angles (Proof 1 written out: ∠1 + ∠2 = 180°, ∠2 + ∠3 = 180°, both equal 180°, take ∠2 away). <b>Proof 2 is not allowed</b>: m and n aren't given as parallel, and the measurements show ∠1 and ∠7 differ by several degrees. Expect protractor readings within about 2° of these.`;
+  $('#p3key').innerHTML = `<thead><tr><th>Card</th><th class="num">∠1</th><th class="num">∠2</th><th class="num">∠3</th><th class="num">∠7</th><th>Question 4</th></tr></thead><tbody>${B.vers.map(x => `<tr><td><b>${x.label}</b></td><td class="num">${x.a1}°</td><td class="num">${x.a2}°</td><td class="num">${x.a3}°</td><td class="num">${x.a7}°</td><td>No: not parallel. ∠1 is ${x.a1}°, ∠7 is ${x.a7}°, ${Math.abs(x.a1 - x.a7)}° apart.</td></tr>`).join('')}</tbody>`;
+  return B;
+}
+
+// ---------- outputs ----------
+const build = { p1: buildP1, p2: buildP2, p3: buildP3 };
+document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => {
+  const w = b.dataset.dl, B = build[w](), code = ($('#' + w + 'seed').value || 'mix').replace(/[^A-Za-z0-9-]+/g, '-');
+  const name = w === 'p1' ? 'practical-1-blanks' : 'practical-2-kits';
+  const files = [];
+  B.sheets.forEach((sh, i) => { const label = `TS 82 ${w === 'p1' ? 'Practical 1 blanks' : 'Practical 2 kits'}, sheet ${i + 1} of ${B.sheets.length} (mix ${code})`; files.push({ name: `${name}-sheet-${i + 1}.svg`, data: sheetSVG(sh, { label }) }, { name: `${name}-sheet-${i + 1}.dxf`, data: sheetDXF(sh, label) }); });
+  files.push({ name: `${name}-key.csv`, data: keyCSV(w, B) });
+  download(`${name}-${code}.zip`, makeZip(files));
+});
+document.querySelectorAll('[data-csv]').forEach(b => b.onclick = () => { const w = b.dataset.csv, B = build[w](); download(`practical-${w.slice(1)}-key.csv`, new Blob([keyCSV(w, B)], { type: 'text/csv' })); });
+function keyCSV(w, B) {
+  if (w === 'p1') return csv([['Blank', 'Circled corner', 'Angle (deg)', 'Right edge (mm)', 'Diagonal 60-80', 'Diagonal 75-100'], ...B.blanks.map(b => [b.n, b.open ? 'Open' : 'Closed', f1(b.angle), f1(b.hr, 2), f1(b.d1, 2), f1(b.d2, 2)])]);
+  if (w === 'p2') return csv([['Kit', 'Design', 'Mirror lines', 'Rotation order', ...Array.from({ length: B.T }, (_, j) => 'Tile ' + (j + 1) + ' (mm)'), 'Out of tolerance'], ...B.kits.map(k => [k.n, k.design, DESIGNS[k.design].lines, DESIGNS[k.design].order, ...k.sizes.map(s => f1(s, 2)), 'Tile ' + (k.odd + 1)])]);
+  return csv([['Card', 'Angle 1', 'Angle 2', 'Angle 3', 'Angle 7', 'Difference 1 and 7'], ...B.vers.map(v => [v.label, v.a1, v.a2, v.a3, v.a7, Math.abs(v.a1 - v.a7)])]);
+}
+document.querySelectorAll('[data-print]').forEach(b => b.onclick = () => {
+  const w = b.dataset.print, pa = $('#printArea');
+  const keyPage = (title, note, table) => `<div class="pg pk"><div class="k"><span>TS 82 · Instructor sheet · Key</span><span>Not for students</span></div><h1>${title}</h1><p>${note}</p>${table}</div>`;
+  if (w === 'p1') { const B = renderP1(); pa.innerHTML = keyPage(`Bench Practical 1: the blanks (mix ${esc($('#p1seed').value)})`, $('#p1note').innerHTML, `<table>${$('#p1key').innerHTML}</table>`); }
+  else if (w === 'p2') { renderP2(); pa.innerHTML = keyPage(`Bench Practical 2: the kits (mix ${esc($('#p2seed').value)})`, $('#p2note').innerHTML, `<table>${$('#p2key').innerHTML}</table>`); }
+  else if (w === 'p2draw') { const B = buildP2(); pa.innerHTML = `<div class="pg pk"><div class="k"><span>TS 82 · At the bench · Practical 2</span><span>The drawings</span></div><h1>Tile drawings</h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:10pt">${p2Drawings(B)}</div></div>`; }
+  else if (w === 'p3') { renderP3(); pa.innerHTML = keyPage(`Bench Practical 3: the cards (mix ${esc($('#p3seed').value)})`, $('#p3note').innerHTML, `<table>${$('#p3key').innerHTML}</table>`); }
+  else if (w === 'p3cards') { const B = buildP3(); const list = []; if (B.order === 'mix') { for (let c = 0; c < B.copies; c++) for (const v of B.vers) list.push(v); } else for (const v of B.vers) for (let c = 0; c < B.copies; c++) list.push(v); pa.innerHTML = list.map(v => p3Card(v, B.wk)).join(''); }
+  setTimeout(() => window.print(), 50);
+});
+// tabs
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x === t))); document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== t.dataset.tab); store.set('ts82-practicals-tab', t.dataset.tab); });
+const lastTab = store.get('ts82-practicals-tab', 'p1'); const tb = document.querySelector(`.tab[data-tab="${lastTab}"]`); if (tb) tb.click();
+function renderAll() { renderP1(); renderP2(); renderP3(); }
+renderAll();
+window.TS82PR = { buildP1, buildP2, buildP3, sheetDXF, sheetSVG, p3Card, DESIGNS };
+}
+</script>
+</body>
+</html>
