@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TS 82 Final Grades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   work: a grading desk for one instructor at the end of the quarter; exact, calm, no surprises
+   IDEA    the gradebook printout you'd mark up by hand: every student a row, the nine outcome boxes ticked, the letter circled
+   PICTURE the four counts across the top (students, gate met, overrides to enter, check first) with the override list beside them
+   COLOUR  shared faculty look: charcoal header, birch desk, white sheets; red = needs you, green = met, amber = check
+   TYPE    Stardos Stencil title, Atkinson Hyperlegible for everything else
+   LAYOUT  laptop: two drop cards, then the counts and override list side by side, alerts, then the full table; phone: all stacked, table scrolls */
+{{CSS}}
+.load{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.9fr);gap:16px;align-items:stretch}
+.load .side{display:flex;flex-direction:column;justify-content:center;gap:10px;font-size:15px;color:var(--mute)}
+.sum{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.count{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:4px}
+.count b{font-size:clamp(36px,4.2vw,52px);line-height:1;font-variant-numeric:tabular-nums}
+.count span{font-size:15px;color:var(--mute)}
+.count.ok b{color:var(--ok)}.count.bad b{color:var(--cut)}.count.warn b{color:var(--warn)}
+.ovr h2{font-size:19px;margin-bottom:8px}
+.ovr ul{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}
+.ovr li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ovr li:last-child{border-bottom:0}
+.ovr li small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.ovr .to{font-weight:700;color:var(--cut);font-size:18px;white-space:nowrap}
+.ovr .none{color:var(--ok);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.bar .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#q{min-width:14em}
+td.nm{font-weight:700;white-space:nowrap}
+td.nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+td.lv{padding:4px 3px;text-align:center}
+td.lv select{width:3.4em;padding:5px 2px;text-align:center;font-size:15px;border-radius:6px;font-variant-numeric:tabular-nums}
+td.lv select.l4,td.lv select.l3{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+td.lv select.l2,td.lv select.l1{background:var(--cutbg);border-color:var(--cut);color:var(--cut);font-weight:700}
+td.lv select.l0{background:var(--warnbg);border-color:color-mix(in srgb,var(--warn) 55%,transparent)}
+td.lv select.typed{box-shadow:inset 0 -3px 0 var(--score)}
+th.lvh{text-align:center;padding-inline:3px}
+td.sug{font-weight:700;font-size:17px;white-space:nowrap}
+td.sug.chg{color:var(--cut)}
+td.act{font-size:14px;color:var(--mute);min-width:9em}
+td.act b{color:var(--cut)}
+tr.hide{display:none}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:8px}
+.setgrid fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.setgrid legend{font-weight:700;padding:0 6px}
+.cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.8em,1fr));gap:8px}
+.cuts label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}
+.cuts input{width:100%}
+.radio{display:flex;align-items:center;gap:8px;min-height:36px}
+.remember{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:26px}
+.how h3{margin-bottom:6px}
+.how p,.how li{font-size:15px;color:var(--mute);margin:4px 0}
+.how ol{padding-left:20px;margin:0}
+@media(max-width:1000px){.load{grid-template-columns:repeat(2,minmax(0,1fr))}.load .side{grid-column:1/-1}.sum{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.load{grid-template-columns:minmax(0,1fr)}.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <a class="crumb" href="./"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Faculty tools</a>
+    <h1>Final grades</h1>
+    <p class="lede">Drop your Canvas exports. For every student, this checks the <b>mastery gate</b> (all nine outcomes at <b>3 or better</b> on the Final Portfolio), then suggests the letter to enter: Canvas's letter if the gate is met, <b>C-</b> at most if it isn't.</p>
+    <span class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Files are read in this browser. Nothing is uploaded.</span>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section class="load noprint" aria-label="Load your exports">
+      <label class="drop" id="dropGb">
+        <input type="file" id="fileGb" accept=".csv,text/csv">
+        <span class="dt">1. Gradebook export</span>
+        <span class="dh">Canvas: Grades, then Export, then Export Entire Gradebook.</span>
+        <span class="ds" id="stGb">Drop the .csv here, or click to choose it.</span>
+      </label>
+      <label class="drop" id="dropLm">
+        <input type="file" id="fileLm" accept=".csv,text/csv">
+        <span class="dt">2. Outcome levels <small style="font-weight:400;color:var(--mute)">(optional)</small></span>
+        <span class="dh">Canvas: Grades, then Learning Mastery, then Export report. Or type the nine levels in the table.</span>
+        <span class="ds" id="stLm">Drop the .csv here, or click to choose it.</span>
+      </label>
+      <div class="side">
+        <span id="sampleNote" class="sample">Showing a sample class with made-up names. Drop your own files to replace it.</span>
+        <span>You can drop both files at once, anywhere on the page.</span>
+        <span><button class="btn" id="useSample" type="button">Show the sample again</button></span>
+      </div>
+    </section>
+
+    <section class="sum" aria-label="Summary">
+      <div class="counts" id="counts"></div>
+      <div class="panel ovr" id="ovr"></div>
+    </section>
+
+    <section aria-label="Things to check" style="margin-top:16px"><ul class="alerts" id="alerts"></ul></section>
+
+    <section aria-label="Every student">
+      <div class="bar noprint">
+        <div class="chips" role="group" aria-label="Show">
+          <button class="chip" data-f="all" aria-pressed="true">Everyone</button>
+          <button class="chip" data-f="ovr" aria-pressed="false">Override to enter</button>
+          <button class="chip" data-f="short" aria-pressed="false">Gate not met</button>
+          <button class="chip" data-f="check" aria-pressed="false">Check first</button>
+        </div>
+        <div class="r">
+          <label class="vh" for="q">Find a student</label><input type="text" id="q" placeholder="Find a student" autocomplete="off">
+          <button class="btn" id="dl" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 8.5L10 13l4.5-4.5M4 16h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download results</button>
+          <button class="btn" id="pr" type="button">Print</button>
+        </div>
+      </div>
+      <div class="panel" style="padding:0;overflow:hidden"><div class="scroll"><table id="tbl"></table></div></div>
+      <label class="remember noprint"><input type="checkbox" id="remember"> Keep levels I type in this browser until I clear them</label>
+    </section>
+
+    <details class="set noprint">
+      <summary>Settings: score, gate, letter cutoffs, group weights</summary>
+      <div class="setgrid">
+        <fieldset>
+          <legend>Score to use</legend>
+          <label class="radio"><input type="radio" name="src" value="posted" checked> Final Score (posted grades, blanks count as 0)</label>
+          <label class="radio"><input type="radio" name="src" value="unposted"> Unposted Final Score (includes grades not posted yet)</label>
+        </fieldset>
+        <fieldset>
+          <legend>The gate</legend>
+          <label class="radio">Each of the nine outcomes needs at least <select id="gateLv"><option>4</option><option selected>3</option><option>2</option></select></label>
+          <label class="radio">If it isn't met, the grade is at most <select id="cap"></select></label>
+        </fieldset>
+        <fieldset>
+          <legend>Letter cutoffs (lowest % for each)</legend>
+          <div class="cuts" id="cuts"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Group weights, as designed</legend>
+          <div id="weights" style="display:grid;gap:8px"></div>
+        </fieldset>
+      </div>
+      <p><button class="btn" id="resetSet" type="button">Back to the course's settings</button></p>
+    </details>
+
+    <div class="how">
+      <div><h3>How the suggestion is made</h3>
+        <p>Gate met: the letter Canvas already shows, so nothing to do. Gate not met: the lower of Canvas's letter and C-, so a student already at D+ keeps the D+.</p>
+        <p>A blank outcome isn't treated as a miss: the student lands in Check first, with Canvas's letter, until you score that row or type the level here. No Final Portfolio at all does count as not met.</p></div>
+      <div><h3>Where the levels come from</h3>
+        <p>The Learning Mastery export gives each outcome's result as Canvas calculates it across every checkpoint and practical. The gate is about the Final Portfolio rows, so check any "not met" against that rubric. A level you type (underlined in blue) wins.</p></div>
+      <div><h3>Entering an override</h3>
+        <ol><li>Gradebook, then Settings, then Advanced: turn on Final Grade Override.</li><li>In the Override column, type the letter from this page.</li><li>Post grades, then enter them at EvCC.</li></ol></div>
+    </div>
+  </div>
+</main>
+<footer class="band foot"><div class="wrap">Faculty tool for TS 82 at Everett Community College. Not linked from student pages. Checked against a made-up class built in Canvas's export format, not yet against a real export.</div></footer>
+
+<script id="sampleGb" type="text/plain">{{SAMPLE_GB}}</script>
+<script id="sampleLm" type="text/plain">{{SAMPLE_LMG}}</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SLO = ['Congruence through rigid motions', 'Effects of transformations', 'Formal proofs', 'Constructions with hardware tools', 'Fabrication equipment basics', 'Engineering design process', 'Estimation and order of magnitude', 'Applying principles to a build', 'Problem-solving with the vocabulary'];
+const DEFAULTS = { src: 'posted', gate: 3, cap: 'C-', cuts: [['A', 93], ['A-', 90], ['B+', 87], ['B', 83], ['B-', 80], ['C+', 77], ['C', 73], ['C-', 70], ['D+', 67], ['D', 60], ['F', 0]], weights: {} };
+const WEIGHT_GUESS = (g) => /weekly/i.test(g) ? 40 : /portfolio|checkpoint/i.test(g) ? 50 : /not counted/i.test(g) ? 0 : /practice|wamap/i.test(g) ? 10 : 0;
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const S = { gb: null, lm: null, gbName: '', lmName: '', sample: true, filter: 'all', q: '', set: Object.assign(structuredClone(DEFAULTS), store.get('ts82-grades-settings', {})), remember: store.get('ts82-grades-remember', false), typed: {} };
+if (S.remember) S.typed = store.get('ts82-grades-typed', {});
+
+// ---------- CSV ----------
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
+    if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+const num = (v) => { const t = String(v ?? '').trim(); if (t === '' || /read only/i.test(t)) return null; const n = parseFloat(t.replace(/[%,]/g, '')); return Number.isFinite(n) ? n : null; };
+function kindOf(rows) {
+  const h = (rows[0] || []).map(x => x.trim().toLowerCase());
+  if (h.includes('student') && (h.includes('sis user id') || h.includes('section') || h.some(x => /final score$/.test(x)))) return 'gb';
+  if (h.some(x => /^student name$/.test(x)) && h.some(x => / result$/.test(x))) return 'lm';
+  return null;
+}
+function parseGradebook(rows) {
+  const H = rows[0].map(x => x.trim()), ix = (n) => H.indexOf(n);
+  const col = { name: ix('Student'), id: ix('ID'), sec: ix('Section'), fin: ix('Final Score'), ufin: ix('Unposted Final Score'), cur: ix('Current Score'), fg: ix('Final Grade'), ufg: ix('Unposted Final Grade'), og: ix('Override Grade'), os: ix('Override Score') };
+  if (col.name < 0) throw new Error('No Student column. Is this the gradebook export?');
+  const groups = [];
+  H.forEach((h, i) => { const m = /^(.+) Final Score$/.exec(h); if (m && !/^Unposted\b/.test(h) && !/ Unposted$/.test(m[1])) groups.push({ name: m[1], fin: i, ufin: ix(m[1] + ' Unposted Final Score') }); });
+  const portfolio = H.findIndex(h => /^Final Portfolio\b/i.test(h));
+  const students = [];
+  for (const r of rows.slice(1)) {
+    const name = (r[col.name] || '').trim();
+    if (!name || /^points possible$/i.test(name) || /^manual posting/i.test(name) || /^(student,\s*test|test student)$/i.test(name)) continue;
+    const st = { name, id: (r[col.id] || name).trim(), section: col.sec >= 0 ? (r[col.sec] || '').trim() : '',
+      fin: num(r[col.fin]), ufin: num(r[col.ufin]), cur: num(r[col.cur]),
+      fg: col.fg >= 0 ? (r[col.fg] || '').trim() : '', ufg: col.ufg >= 0 ? (r[col.ufg] || '').trim() : '', og: col.og >= 0 ? (r[col.og] || '').trim() : '',
+      groups: {}, portfolio: portfolio >= 0 ? (r[portfolio] || '').trim() : null };
+    for (const g of groups) st.groups[g.name] = { fin: num(r[g.fin]), ufin: g.ufin >= 0 ? num(r[g.ufin]) : null };
+    students.push(st);
+  }
+  if (!students.length) throw new Error('No students found in that file.');
+  return { students, groups: groups.map(g => g.name), hasPortfolio: portfolio >= 0, hasFinal: col.fin >= 0 };
+}
+const LABELS = { independent: 4, exceeds: 4, 'exceeds mastery': 4, proficient: 3, meets: 3, mastery: 3, 'meets mastery': 3, developing: 2, 'near mastery': 2, near: 2, beginning: 1, 'well below': 1, 'below mastery': 1, 'remedial': 1 };
+function parseMastery(rows) {
+  const H = rows[0].map(x => x.trim());
+  const nameI = H.findIndex(h => /^student name$/i.test(h)), idI = H.findIndex(h => /^student id$/i.test(h));
+  const outs = [];
+  H.forEach((h, i) => { if (/ result$/i.test(h)) { const m = /SLO\s*(\d+)/i.exec(h); outs.push({ i, k: m ? +m[1] - 1 : outs.length, title: h.replace(/ result$/i, '') }); } });
+  if (!outs.length) throw new Error('No outcome result columns found.');
+  const by = {};
+  for (const r of rows.slice(1)) {
+    const name = (r[nameI] || '').trim(); if (!name) continue;
+    const lv = Array(9).fill(null);
+    for (const o of outs) {
+      if (o.k < 0 || o.k > 8) continue;
+      const t = (r[o.i] || '').trim(); if (!t) continue;
+      const n = parseFloat(t); lv[o.k] = Number.isFinite(n) ? n : (LABELS[t.toLowerCase()] ?? null);
+    }
+    by[(r[idI] || name).trim()] = { name, lv };
+  }
+  return { by, count: Object.keys(by).length, outs: outs.length };
+}
+
+// ---------- grading ----------
+const order = () => S.set.cuts.map(c => c[0]);
+const letterFor = (s) => { if (s == null) return ''; const v = Math.round(s * 100) / 100; for (const [L, c] of S.set.cuts) if (v >= c) return L; return S.set.cuts[S.set.cuts.length - 1][0]; };
+const worse = (a, b) => { const o = order(); const ia = o.indexOf(a), ib = o.indexOf(b); if (ia < 0) return b; if (ib < 0) return a; return ia > ib ? a : b; };
+const level = (st, k) => { const t = S.typed[st.id]; if (t && t[k] != null) return { v: t[k], typed: true }; const m = S.lm && (S.lm.by[st.id] || S.lm.byName?.[st.name]); return { v: m ? m.lv[k] : null, typed: false }; };
+function judge(st) {
+  const post = S.set.src === 'posted';
+  const score = post ? st.fin : (st.ufin ?? st.fin);
+  const calc = letterFor(score);
+  const canvas = (post ? st.fg : (st.ufg || st.fg)) || calc;
+  const lv = SLO.map((_, k) => level(st, k));
+  const missing = [], short = [];
+  lv.forEach((l, k) => { if (l.v == null) missing.push(k); else if (l.v < S.set.gate) short.push(k); });
+  const pf = st.portfolio, noPf = pf != null && (pf === '' || pf === '0' || pf === '0.00');
+  let status = short.length ? 'short' : missing.length ? 'missing' : 'met';
+  if (noPf && status !== 'met') status = short.length ? 'short' : 'nopf';
+  const suggest = (status === 'short' || status === 'nopf') ? worse(canvas, S.set.cap) : canvas;
+  const designed = designedScore(st, post);
+  return { score, calc, canvas, lv, missing, short, status, suggest, change: suggest !== canvas, noPf, designed, unpostedDiff: st.fin != null && st.ufin != null && Math.abs(st.fin - st.ufin) > 0.004 };
+}
+function designedScore(st, post) {
+  if (!S.gb) return null;
+  let tw = 0, s = 0;
+  for (const g of S.gb.groups) { const w = +(S.set.weights[g] ?? WEIGHT_GUESS(g)); if (!w) continue; const v = post ? st.groups[g]?.fin : (st.groups[g]?.ufin ?? st.groups[g]?.fin); if (v == null) return null; tw += w; s += w * v; }
+  return tw ? s / tw : null;
+}
+const sloList = (ks) => ks.map(k => 'SLO ' + (k + 1)).join(', ');
+const statusTag = (j) => j.status === 'met' ? '<span class="tag ok">Met</span>' : j.status === 'short' ? `<span class="tag bad">Not met: ${esc(sloList(j.short))}</span>` : j.status === 'nopf' ? '<span class="tag bad">No Final Portfolio</span>' : `<span class="tag warn">Blank: ${esc(sloList(j.missing))}</span>`;
+const reason = (j) => j.status === 'short' ? 'Final Portfolio below ' + S.set.gate + ' on ' + sloList(j.short) : j.status === 'nopf' ? 'No Final Portfolio graded' : j.status === 'missing' ? 'No level yet for ' + sloList(j.missing) : '';
+
+// ---------- render ----------
+function render() {
+  const has = !!S.gb;
+  $('#sampleNote').hidden = !S.sample;
+  $('#useSample').parentElement.hidden = S.sample;
+  const rows = has ? S.gb.students.map(st => ({ st, j: judge(st) })) : [];
+  const n = rows.length, met = rows.filter(r => r.j.status === 'met').length;
+  const ovr = rows.filter(r => r.j.change), check = rows.filter(r => r.j.status === 'missing' || r.j.status === 'nopf' || r.j.unpostedDiff);
+  $('#counts').innerHTML = [[n, 'students', ''], [met, 'meet the gate', 'ok'], [ovr.length, ovr.length === 1 ? 'override to enter' : 'overrides to enter', ovr.length ? 'bad' : 'ok'], [check.length, 'to check first', check.length ? 'warn' : 'ok']]
+    .map(([v, l, c]) => `<div class="count ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#ovr').innerHTML = `<h2>Final Grade Overrides to enter</h2>` + (ovr.length
+    ? `<ul>${ovr.map(({ st, j }) => `<li><span>${esc(st.name)}</span><span class="to">${esc(j.canvas)} &rarr; ${esc(j.suggest)}</span><small>${esc(reason(j))}</small></li>`).join('')}</ul><button class="btn pri" id="copyOvr" type="button">Copy this list</button>`
+    : `<p class="none">${has ? 'None. Every letter in Canvas can stand.' : 'Load a gradebook export to see them.'}</p>`);
+  const cb = $('#copyOvr'); if (cb) cb.onclick = () => copy(ovr.map(({ st, j }) => `${st.name}: ${j.suggest} (Canvas shows ${j.canvas}; ${reason(j)})`).join('\n'), cb);
+  renderAlerts(rows);
+  renderTable(rows);
+}
+function renderAlerts(rows) {
+  const out = [];
+  if (!S.gb) { $('#alerts').innerHTML = ''; return; }
+  const post = S.set.src === 'posted';
+  if (!S.gb.hasFinal) out.push(['bad', 'No Final Score column', 'This export has no totals. Export the entire gradebook, not the current view.']);
+  const diffs = rows.filter(r => r.j.designed != null && r.j.score != null && Math.abs(r.j.designed - r.j.score) > 0.05);
+  if (diffs.length) {
+    const w = S.gb.groups.map(g => `${g} ${+(S.set.weights[g] ?? WEIGHT_GUESS(g))}%`).join(', ');
+    const e = diffs[0];
+    out.push(['bad', `Canvas's totals don't match the weights as designed for ${diffs.length} student${diffs.length === 1 ? '' : 's'}`, `With ${w}, ${e.st.name} would have ${e.j.designed.toFixed(2)}%; Canvas shows ${e.j.score.toFixed(2)}%. Check Assignments, the group weights, then export again. (Change the designed weights in Settings if they're wrong here.)`]);
+  }
+  const lm = rows.filter(r => r.j.calc && r.j.canvas && r.j.calc !== r.j.canvas);
+  if (lm.length) out.push(['warn', `Canvas's letter differs from the cutoffs here for ${lm.length} student${lm.length === 1 ? '' : 's'}`, `${lm.slice(0, 3).map(r => `${r.st.name}: ${r.j.score?.toFixed(2)}% shows ${r.j.canvas}, cutoffs give ${r.j.calc}`).join('; ')}. The suggestion starts from Canvas's letter.`]);
+  const up = rows.filter(r => r.j.unpostedDiff);
+  if (up.length) out.push(['warn', `Grades not posted yet for ${up.length} student${up.length === 1 ? '' : 's'}`, `${up.map(r => `${r.st.name} (${r.st.fin.toFixed(2)}% posted, ${r.st.ufin.toFixed(2)}% with unposted)`).join('; ')}. Post them, or switch Settings to the unposted score.`]);
+  const np = rows.filter(r => r.j.noPf);
+  if (np.length) out.push(['warn', `No Final Portfolio score for ${np.length} student${np.length === 1 ? '' : 's'}`, np.map(r => r.st.name).join(', ') + '. Without it the gate can\'t be met.']);
+  if (S.gb && !S.gb.hasPortfolio) out.push(['info', 'No Final Portfolio column found', 'The gate is still judged from the outcome levels.']);
+  if (!S.lm && !Object.keys(S.typed).length) out.push(['info', 'No outcome levels yet', 'Drop the Learning Mastery export, or type the nine Final Portfolio levels in the table. Until then every student shows "Blank".']);
+  if (S.lm) {
+    const ids = new Set(S.gb.students.map(s => s.id)), names = new Set(S.gb.students.map(s => s.name));
+    const extra = Object.entries(S.lm.by).filter(([id, v]) => !ids.has(id) && !names.has(v.name));
+    if (extra.length) out.push(['info', `${extra.length} student${extra.length === 1 ? ' is' : 's are'} in the outcome file but not the gradebook`, extra.map(([, v]) => v.name).join(', ')]);
+  }
+  const og = rows.filter(r => r.st.og);
+  if (og.length) { const wrong = og.filter(r => r.st.og !== r.j.suggest); out.push([wrong.length ? 'warn' : 'good', `${og.length} override${og.length === 1 ? '' : 's'} already in Canvas`, wrong.length ? 'Different from this page: ' + wrong.map(r => `${r.st.name} has ${r.st.og}, suggested ${r.j.suggest}`).join('; ') : 'All match the suggestions here.']); }
+  const icon = { bad: '<path d="M10 3l8 14H2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 8v4M10 14.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', warn: '<circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v5M10 13.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', info: '<circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', good: '<path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' };
+  $('#alerts').innerHTML = out.map(([k, t, d]) => `<li class="${k}"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true">${icon[k]}</svg><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join('');
+}
+function renderTable(rows) {
+  const t = $('#tbl');
+  if (!rows.length) { t.innerHTML = '<tbody><tr><td class="empty">Load a gradebook export to see every student.</td></tr></tbody>'; return; }
+  const head = `<thead><tr><th>Student</th><th class="num">Final %</th><th>Canvas</th>${SLO.map((s, k) => `<th class="lvh" title="SLO ${k + 1}, ${esc(s)}">${k + 1}</th>`).join('')}<th>Gate</th><th>Suggested</th><th>What to do</th></tr></thead>`;
+  const body = rows.map(({ st, j }) => {
+    const cells = j.lv.map((l, k) => {
+      const v = l.v, cls = v == null ? 'l0' : 'l' + Math.max(1, Math.min(4, Math.floor(v + 1e-9)));
+      const opts = ['', 4, 3, 2, 1]; if (v != null && !opts.includes(v)) opts.splice(1, 0, v);
+      return `<td class="lv"><select data-id="${esc(st.id)}" data-k="${k}" class="${cls}${l.typed ? ' typed' : ''}" aria-label="${esc(st.name)}, SLO ${k + 1}">${opts.map(o => `<option value="${o}" ${String(o) === String(v ?? '') ? 'selected' : ''}>${o === '' ? '&ndash;' : (Number.isInteger(o) ? o : (+o).toFixed(1))}</option>`).join('')}</select></td>`;
+    }).join('');
+    const act = j.change ? `<b>Override: ${esc(j.suggest)}</b>` : j.status === 'missing' ? 'Score the blank outcome first' : j.status === 'nopf' ? 'No change (below the cap)' : j.status === 'short' ? 'No change (below the cap)' : 'No change';
+    const show = matches(st, j);
+    return `<tr class="${show ? '' : 'hide'}"><td class="nm">${esc(st.name)}${st.section && S.gb.sections > 1 ? `<small>${esc(st.section)}</small>` : ''}</td><td class="num">${j.score == null ? '&ndash;' : j.score.toFixed(2)}</td><td>${esc(j.canvas)}</td>${cells}<td>${statusTag(j)}</td><td class="sug ${j.change ? 'chg' : ''}">${esc(j.suggest)}</td><td class="act">${act}</td></tr>`;
+  }).join('');
+  t.innerHTML = head + '<tbody>' + body + '</tbody>';
+  t.querySelectorAll('select').forEach(sel => sel.onchange = () => {
+    const id = sel.dataset.id, k = +sel.dataset.k, v = sel.value === '' ? null : +sel.value;
+    const st = S.gb.students.find(s => s.id === id);
+    const m = S.lm && (S.lm.by[id] || S.lm.byName?.[st.name]);
+    const fromFile = m ? m.lv[k] : null;
+    S.typed[id] = S.typed[id] || Array(9).fill(null);
+    S.typed[id][k] = (v === fromFile) ? null : v;
+    if (S.typed[id].every(x => x == null)) delete S.typed[id];
+    if (S.remember && !S.sample) store.set('ts82-grades-typed', S.typed);
+    render();
+    const again = $(`#tbl select[data-id="${CSS.escape(id)}"][data-k="${k}"]`); if (again) again.focus();
+  });
+}
+function matches(st, j) {
+  const q = S.q.trim().toLowerCase();
+  if (q && !st.name.toLowerCase().includes(q)) return false;
+  if (S.filter === 'ovr') return j.change;
+  if (S.filter === 'short') return j.status !== 'met';
+  if (S.filter === 'check') return j.status === 'missing' || j.status === 'nopf' || j.unpostedDiff;
+  return true;
+}
+
+// ---------- loading ----------
+function loadText(text, name) {
+  let rows;
+  try { rows = parseCSV(text); } catch (e) { return fail(null, 'Could not read ' + name + '.'); }
+  const kind = kindOf(rows);
+  try {
+    if (kind === 'gb') { if (S.sample) { S.sample = false; S.lm = null; S.lmName = ''; mark('Lm', ''); S.typed = S.remember ? store.get('ts82-grades-typed', {}) : {}; } S.gb = parseGradebook(rows); S.gb.sections = new Set(S.gb.students.map(s => s.section)).size; S.gbName = name; mark('Gb', `${name}: ${S.gb.students.length} students`); }
+    else if (kind === 'lm') { if (S.sample) { S.sample = false; S.gb = null; S.gbName = ''; mark('Gb', ''); S.typed = S.remember ? store.get('ts82-grades-typed', {}) : {}; } S.lm = parseMastery(rows); S.lm.byName = Object.fromEntries(Object.values(S.lm.by).map(v => [v.name, v])); S.lmName = name; mark('Lm', `${name}: ${S.lm.count} students, ${S.lm.outs} outcomes`); }
+    else return fail(null, name + " doesn't look like a gradebook or a Learning Mastery export.");
+  } catch (e) { return fail(kind === 'lm' ? 'Lm' : 'Gb', name + ': ' + e.message); }
+  syncSettings(); render();
+}
+function mark(which, msg) { const d = $('#drop' + which), s = $('#st' + which); d.classList.remove('err'); d.classList.toggle('done', !!msg); s.textContent = msg || 'Drop the .csv here, or click to choose it.'; }
+function fail(which, msg) { if (which) { $('#drop' + which).classList.add('err'); $('#st' + which).textContent = msg; } else alertOnce(msg); }
+function alertOnce(msg) { const a = $('#alerts'); a.insertAdjacentHTML('afterbegin', `<li class="bad"><span><b>That file didn't load</b>${esc(msg)}</span></li>`); }
+function readFiles(files) { for (const f of files) { const r = new FileReader(); r.onload = () => loadText(String(r.result || ''), f.name); r.readAsText(f); } }
+function loadSample() {
+  S.sample = true; S.gb = null; S.lm = null; S.typed = {};
+  S.gb = parseGradebook(parseCSV($('#sampleGb').textContent)); S.gb.sections = 1;
+  S.lm = parseMastery(parseCSV($('#sampleLm').textContent)); S.lm.byName = {};
+  mark('Gb', 'Sample class: 14 students'); mark('Lm', 'Sample outcome levels');
+  syncSettings(); render();
+}
+for (const w of ['Gb', 'Lm']) {
+  const inp = $('#file' + w), d = $('#drop' + w);
+  inp.onchange = () => { readFiles(inp.files); inp.value = ''; };
+  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
+  d.addEventListener('dragleave', () => d.classList.remove('over'));
+  d.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); d.classList.remove('over'); readFiles(e.dataTransfer.files); });
+}
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.length) readFiles(e.dataTransfer.files); });
+$('#useSample').onclick = loadSample;
+
+// ---------- controls ----------
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => { S.filter = c.dataset.f; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c))); render(); });
+$('#q').oninput = (e) => { S.q = e.target.value; render(); };
+$('#pr').onclick = () => window.print();
+$('#dl').onclick = () => {
+  if (!S.gb) return;
+  const q = (v) => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  const lines = [['Student', 'ID', 'Final %', 'Canvas letter', ...SLO.map((s, k) => 'SLO ' + (k + 1)), 'Gate', 'Suggested', 'Override needed', 'Why'].join(',')];
+  for (const st of S.gb.students) { const j = judge(st); lines.push([st.name, st.id, j.score == null ? '' : j.score.toFixed(2), j.canvas, ...j.lv.map(l => l.v ?? ''), j.status === 'met' ? 'Met' : j.status === 'short' ? 'Not met' : j.status === 'nopf' ? 'No portfolio' : 'Blank', j.suggest, j.change ? 'Yes' : 'No', reason(j)].map(q).join(',')); }
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ts82-final-grades' + (S.sample ? '-sample' : '') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
+$('#remember').checked = S.remember;
+$('#remember').onchange = (e) => { S.remember = e.target.checked; store.set('ts82-grades-remember', S.remember); if (S.remember && !S.sample) store.set('ts82-grades-typed', S.typed); else if (!S.remember) store.del('ts82-grades-typed'); };
+window.addEventListener('beforeunload', (e) => { if (!S.sample && !S.remember && Object.keys(S.typed).length) { e.preventDefault(); e.returnValue = ''; } });
+async function copy(text, btn) {
+  const was = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); btn.textContent = 'Copied'; } catch (e2) { btn.textContent = 'Select and copy'; } ta.remove(); }
+  setTimeout(() => btn.textContent = was, 1800);
+}
+function syncSettings() {
+  const st = S.set;
+  document.querySelectorAll('input[name=src]').forEach(r => { r.checked = r.value === st.src; r.onchange = () => { st.src = r.value; save(); render(); }; });
+  $('#gateLv').value = String(st.gate); $('#gateLv').onchange = (e) => { st.gate = +e.target.value; save(); render(); };
+  $('#cap').innerHTML = st.cuts.map(c => `<option ${c[0] === st.cap ? 'selected' : ''}>${esc(c[0])}</option>`).join(''); $('#cap').onchange = (e) => { st.cap = e.target.value; save(); render(); };
+  $('#cuts').innerHTML = st.cuts.map((c, i) => `<label>${esc(c[0])}<input type="number" step="0.01" min="0" max="100" data-i="${i}" value="${c[1]}"></label>`).join('');
+  $('#cuts').querySelectorAll('input').forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if (Number.isFinite(v)) { st.cuts[+inp.dataset.i][1] = v; save(); render(); } });
+  const gs = S.gb ? S.gb.groups : [];
+  $('#weights').innerHTML = gs.length ? gs.map(g => `<label style="display:flex;align-items:center;justify-content:space-between;gap:10px">${esc(g)}<span><input type="number" step="1" min="0" max="100" data-g="${esc(g)}" value="${+(st.weights[g] ?? WEIGHT_GUESS(g))}" style="width:5em"> %</span></label>`).join('') : '<span style="color:var(--mute);font-size:15px">Load a gradebook to see its groups.</span>';
+  $('#weights').querySelectorAll('input').forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if (Number.isFinite(v)) { st.weights[inp.dataset.g] = v; save(); render(); } });
+}
+function save() { store.set('ts82-grades-settings', S.set); }
+$('#resetSet').onclick = () => { S.set = structuredClone(DEFAULTS); store.del('ts82-grades-settings'); syncSettings(); render(); };
+
+loadSample();
+window.TS82GRADES = { S, judge, parseCSV, parseGradebook, parseMastery, loadText };
+}
+</script>
+</body>
+</html>

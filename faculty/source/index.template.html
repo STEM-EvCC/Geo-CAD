@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TS 82 Faculty Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   work: the instructor's side of the same shelf, calm and plain
+   IDEA    the drawer under the makerspace bench where the keys and the setup sheets live
+   PICTURE four tool cards, each with a real screenshot of the tool open, in a 2 x 2 grid
+   COLOUR  shared faculty look: charcoal header, birch desk, white cards; one red edge for "has student data"
+   TYPE    Stardos Stencil names, Atkinson Hyperlegible text
+   LAYOUT  laptop: 2 x 2 cards, the student tools in a row below; 720px: 2 x 2 still, smaller; phone: one column */
+{{CSS}}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.2vw,28px)}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;align-items:start}
+.shot{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:8/5;background:var(--panel2)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.card h2{font-family:"Stardos Stencil","Arial Black",system-ui,sans-serif;font-size:clamp(24px,2.3vw,30px);letter-spacing:-.01em}
+.card h2 a{color:var(--ink);text-decoration:none}
+.card h2 a:hover{color:var(--score)}
+.card p{margin:8px 0 0;font-size:16px}
+.card ul{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:15px;display:grid;gap:4px}
+.card .go{margin-top:14px}
+.data{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;color:var(--cut);background:var(--cutbg);border-radius:999px;padding:3px 10px}
+.data.none{color:var(--ok);background:var(--okbg)}
+.student{margin-top:clamp(26px,4vw,44px)}
+.student h2{margin-bottom:10px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:flex;flex-direction:column;gap:2px;min-height:58px;justify-content:center;padding:8px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.links a:hover{border-color:var(--score)}
+.links a b{font-size:16px}
+.links a span{font-size:13px;color:var(--mute)}
+.note{margin-top:20px;font-size:15px;color:var(--mute);max-width:70em}
+@media(max-width:1100px){.card{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <h1>TS 82 faculty tools</h1>
+    <p class="lede">The instructor's side of the TS 82 tools: final grades, a Canvas check, a proof editor and new bench practicals. This page isn't linked from any student page. Bookmark it: <b>stem-evcc.github.io/Geo-CAD/faculty</b></p>
+    <span class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Every file you drop is read in your browser. Nothing is uploaded or stored on GitHub.</span>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+    <div class="cards">
+      <article class="card">
+        <a class="shot" href="grades.html" tabindex="-1" aria-hidden="true"><img src="{{T_GRADES}}" alt="" width="800" height="500"></a>
+        <div>
+          <h2><a href="grades.html">Final grades</a></h2>
+          <p>Drop the Canvas gradebook and Learning Mastery exports. It checks the mastery gate for every student and lists the Final Grade Overrides to enter.</p>
+          <ul><li>All nine outcomes at 3 or better, or the grade is capped at C-</li><li>Flags unposted grades, a missing Final Portfolio, weights that don't add up</li></ul>
+          <span class="data">Uses student grades: stays in your browser</span>
+          <div class="go"><a class="btn pri" href="grades.html">Open Final grades</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a class="shot" href="canvas-check.html" tabindex="-1" aria-hidden="true"><img src="{{T_CANVAS}}" alt="" width="800" height="500"></a>
+        <div>
+          <h2><a href="canvas-check.html">Canvas course check</a></h2>
+          <p>Drop a course export (.imscc). It lists what students will hit first, what isn't ready, and what's untidy, with a map of every module.</p>
+          <ul><li>Links to unpublished or missing pages, duplicate assignments, missing due dates</li><li>Group weights, rubric points, late policy, old wording</li></ul>
+          <span class="data none">No student data in an export</span>
+          <div class="go"><a class="btn pri" href="canvas-check.html">Open Canvas check</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a class="shot" href="proof-editor.html" tabindex="-1" aria-hidden="true"><img src="{{T_PROOFS}}" alt="" width="800" height="500"></a>
+        <div>
+          <h2><a href="proof-editor.html">Proof editor</a></h2>
+          <p>Write a new two-column proof for the Proof Builder, with hints and fake tiles, and try it in the real student page as you type.</p>
+          <ul><li>Share one proof with a link, or add a set to the Proof Builder's More proofs row</li><li>Uses the Proof Builder's own drawings, or a picture</li></ul>
+          <span class="data none">No student data</span>
+          <div class="go"><a class="btn pri" href="proof-editor.html">Open Proof editor</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a class="shot" href="practicals.html" tabindex="-1" aria-hidden="true"><img src="{{T_PRACTICALS}}" alt="" width="800" height="500"></a>
+        <div>
+          <h2><a href="practicals.html">Bench practical maker</a></h2>
+          <p>New variations of the three bench practicals: laser files for 12 x 12 in sheets or printed cards, with the key.</p>
+          <ul><li>Layout blanks with open and closed corners, fit kits with an out-of-tolerance tile, argument cards A, B, C...</li><li>A mix code brings back the same set</li></ul>
+          <span class="data none">No student data</span>
+          <div class="go"><a class="btn pri" href="practicals.html">Open Practical maker</a></div>
+        </div>
+      </article>
+    </div>
+    <section class="student">
+      <h2>Student tools</h2>
+      <div class="links">
+        <a href="https://stem-evcc.github.io/Geo-CAD/ts82/"><b>All TS 82 tools</b><span>the page students bookmark</span></a>
+        <a href="https://stem-evcc.github.io/Geo-CAD/"><b>TS 82 CAD</b><span>flat drawings for the laser</span></a>
+        <a href="https://stem-evcc.github.io/Geo-CAD/3d/"><b>Geo-CAD 3D</b><span>parts for the printer</span></a>
+        <a href="https://stem-evcc.github.io/Geo-CAD/proofs.html"><b>Proof Builder</b><span>two-column proofs</span></a>
+      </div>
+      <p class="note">These pages are on GitHub Pages, so anyone who has the address can open them, but none of them holds student data or answer keys until you load files or make a set. Keys for new practicals are made in your browser from the mix code.</p>
+    </section>
+  </div>
+</main>
+<footer class="band foot"><div class="wrap">Faculty tools for TS 82, Exploring STEM through Geometry, at Everett Community College.</div></footer>
+</body>
+</html>

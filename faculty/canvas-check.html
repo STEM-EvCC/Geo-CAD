@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Canvas Course Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   work: a pre-flight checklist for a Canvas course, ordered by who gets hurt first
+   IDEA    the shop's pre-flight card: red items stop the job, amber items before Friday, gray when there's time
+   PICTURE the course map: every module as a column of item chips, colored by state, with the problems marked on it
+   COLOUR  shared faculty look; red = students will hit it, amber = not ready, gray = tidy-up, green = fine
+   TYPE    Stardos Stencil title, Atkinson Hyperlegible for everything else
+   LAYOUT  laptop: drop card and counts on one row, findings list, then the course map; phone: stacked, map scrolls sideways */
+/* Faculty tools: shared look. Charcoal header like TS 82 CAD's frame, birch desk, white work surfaces,
+   laser red for "needs you", score blue for links and focus, green for "met". Atkinson Hyperlegible throughout. */
+:root{color-scheme:light dark;
+--desk:light-dark(#efe5d1,#1b1713);--panel:light-dark(#ffffff,#25201b);--panel2:light-dark(#faf6ee,#2d2721);--line:light-dark(#d9ccb2,#3d352c);
+--ink:light-dark(#1f1912,#f1e8d8);--mute:light-dark(#5e5243,#bcae98);--chrome:light-dark(#262c33,#0e1114);--cink:#f4ead8;--cmute:#c3b8a6;
+--cut:light-dark(#c8291c,#ff6b59);--cutbg:light-dark(#fde8e5,#3a1d19);--score:light-dark(#1f4fc9,#8eaaff);--scorebg:light-dark(#e6edfd,#1c2440);
+--ok:light-dark(#1d7a3e,#6fd394);--okbg:light-dark(#e3f4e8,#17301f);--warn:light-dark(#9a5b00,#f1b85b);--warnbg:light-dark(#fdf1dc,#36290f);
+--btn:light-dark(#1f1912,#f1e8d8);--btnink:light-dark(#faf2e1,#1b1713)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--desk)}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--score)}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-family:"Stardos Stencil","Arial Black",system-ui,sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,46px);letter-spacing:-.01em}
+h2{font-size:22px}
+h3{font-size:17px}
+:focus-visible{outline:3px solid var(--score);outline-offset:2px;border-radius:6px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.top{background:var(--chrome);color:var(--cink);padding-bottom:clamp(18px,2.4vw,28px)}
+.crumb{display:inline-flex;align-items:center;gap:6px;color:var(--cmute);font-size:15px;text-decoration:none;margin-bottom:10px;min-height:32px}
+.crumb:hover{color:var(--cink)}
+.top h1{color:var(--cink)}
+.lede{margin:10px 0 0;max-width:62em;color:var(--cmute)}
+.lede b{color:var(--cink)}
+.private{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--cink);font-size:14px}
+.private svg{width:16px;height:16px;flex:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.8vw,22px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--score);color:var(--score)}
+.btn.pri{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.btn.pri:hover{background:var(--score);border-color:var(--score);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:18px;height:18px}
+.drop{position:relative;display:flex;flex-direction:column;gap:6px;border:2px dashed var(--line);border-radius:14px;padding:16px 18px;background:var(--panel2);cursor:pointer;min-height:132px;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--score);background:var(--scorebg)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop .dt{font-weight:700;font-size:17px}
+.drop .dh{font-size:14px;color:var(--mute)}
+.drop .ds{font-size:14px;margin-top:auto;font-weight:700}
+.drop.done{border-style:solid;border-color:var(--ok)}
+.drop.done .ds{color:var(--ok)}
+.drop.err{border-color:var(--cut)}
+.drop.err .ds{color:var(--cut)}
+.sample{font-size:14px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.alerts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.alerts li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;font-size:15px;line-height:1.45}
+.alerts li b{display:block}
+.alerts .bad{background:var(--cutbg)}
+.alerts .warn{background:var(--warnbg)}
+.alerts .good{background:var(--okbg)}
+.alerts .info{background:var(--scorebg)}
+.ic{flex:none;width:20px;height:20px;margin-top:1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap;background:var(--panel2);position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.bad{background:var(--cutbg);color:var(--cut)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.mute{background:var(--panel2);color:var(--mute)}
+details.set{margin-top:18px}
+details.set summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+input[type=text],input[type=number],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+label{font-size:15px}
+.foot{color:var(--mute);font-size:14px;padding-block:24px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{.top{background:none;color:#000}.top h1,.lede,.lede b{color:#000}.noprint,.private,.crumb{display:none!important}body,html{background:#fff}.panel{border:0;padding:0}th{position:static}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.load{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr);gap:16px;align-items:stretch}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.count{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.count:hover{border-color:var(--score)}
+.count b{font-size:clamp(36px,4.2vw,52px);line-height:1;font-variant-numeric:tabular-nums}
+.count span{font-size:15px;color:var(--mute)}
+.count.bad b{color:var(--cut)}.count.warn b{color:var(--warn)}.count.mute b{color:var(--mute)}.count.ok b{color:var(--ok)}
+.course{margin:14px 0 0;font-size:15px;color:var(--mute)}
+.course b{color:var(--ink)}
+h2.sec{margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+h2.sec .dot{width:14px;height:14px;border-radius:50%}
+.finds{display:grid;gap:10px}
+details.find{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px}
+details.find.bad{border-left-color:var(--cut)}details.find.warn{border-left-color:var(--warn)}details.find.mute{border-left-color:#a89a83}details.find.ok{border-left-color:var(--ok)}
+details.find summary{cursor:pointer;padding:12px 16px;display:flex;gap:12px;align-items:baseline;list-style:none}
+details.find summary::-webkit-details-marker{display:none}
+details.find summary::before{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);margin-right:2px;transition:transform .15s;position:relative;top:-2px}
+details.find[open] summary::before{transform:rotate(45deg)}
+details.find summary b{font-size:16px}
+details.find summary .n{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.fbody{padding:0 16px 14px 36px}
+.fbody p{margin:4px 0 8px;font-size:15px;color:var(--mute)}
+.fbody p b{color:var(--ink)}
+.fbody ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.fbody li{font-size:15px;padding:5px 0;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:4px 10px}
+.fbody li small{color:var(--mute)}
+.kind{font-size:12px;font-weight:700;color:var(--mute);background:var(--panel2);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.map{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
+.mod{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.mod.unpub{background:repeating-linear-gradient(135deg,var(--panel) 0 10px,var(--panel2) 10px 20px)}
+.mod h3{font-size:14px;line-height:1.25;display:flex;gap:6px;align-items:flex-start}
+.mod h3 .tag{margin-left:auto}
+.it{display:flex;gap:7px;align-items:flex-start;font-size:13px;line-height:1.3;padding:6px 8px;border-radius:8px;background:var(--panel2);border:1px solid transparent}
+.it .sd{flex:none;width:9px;height:9px;border-radius:50%;margin-top:3px;background:var(--ok)}
+.it.unpub .sd{background:transparent;border:2px solid #a89a83}
+.it.bad{border-color:var(--cut);background:var(--cutbg)}
+.it.warn{border-color:color-mix(in srgb,var(--warn) 60%,transparent)}
+.it .ty{margin-left:auto;font-size:11px;color:var(--mute);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:6px 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:8px}
+.setgrid fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.setgrid legend{font-weight:700;padding:0 6px}
+.setgrid textarea{width:100%;min-height:120px}
+.setgrid .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0}
+.busy{font-size:15px;color:var(--mute)}
+@media(max-width:900px){.load{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.counts{grid-template-columns:minmax(0,1fr)}.fbody{padding-left:16px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <a class="crumb" href="./"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Faculty tools</a>
+    <h1>Canvas course check</h1>
+    <p class="lede">Drop a <b>course export</b> (.imscc). This page reads the whole course and lists what students will run into first: links to missing or unpublished pages, duplicate assignments, missing due dates, weights that don't add up. Then what isn't ready, then what's just untidy.</p>
+    <span class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>The file is read in this browser. Nothing is uploaded.</span>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section class="load" aria-label="Load a course export">
+      <label class="drop noprint" id="drop">
+        <input type="file" id="file" accept=".imscc,.zip">
+        <span class="dt">Course export (.imscc)</span>
+        <span class="dh">Canvas: Settings, then Export Course Content, then Course, then Create Export. When it's done, click the link to download the .imscc.</span>
+        <span class="ds" id="st">Drop it here, or click to choose it.</span>
+      </label>
+      <div>
+        <div class="counts" id="counts"></div>
+        <p class="course" id="course"></p>
+        <span id="sampleNote" class="sample">Showing a small made-up course. Drop your own export to replace it.</span>
+      </div>
+    </section>
+
+    <div id="report"></div>
+
+    <h2 class="sec">The course map</h2>
+    <div class="legend"><span><i style="background:var(--ok)"></i>Published</span><span><i style="border:2px solid #a89a83"></i>Unpublished</span><span><i style="background:var(--cut)"></i>A problem students will hit</span><span><i style="background:var(--warn)"></i>Not ready or check</span><span>Striped column: the module is unpublished</span></div>
+    <div class="map" id="map"></div>
+
+    <details class="set noprint">
+      <summary>Settings: old wording to look for, weights as designed, quarter dates</summary>
+      <div class="setgrid">
+        <fieldset><legend>Words that mean old text</legend>
+          <textarea id="words" spellcheck="false"></textarea>
+          <small style="color:var(--mute)">One per line. Found in a published page or assignment, it's listed under Not ready.</small></fieldset>
+        <fieldset><legend>Group weights, as designed</legend><div id="wts"></div></fieldset>
+        <fieldset><legend>Quarter</legend>
+          <div class="row"><label for="qs">First day</label><input type="date" id="qs"></div>
+          <div class="row"><label for="qe">Last due date</label><input type="date" id="qe"></div>
+          <small style="color:var(--mute)">Due dates outside these are flagged.</small></fieldset>
+      </div>
+      <p><button class="btn" id="reset" type="button">Back to the course's settings</button></p>
+    </details>
+    <p class="foot" style="padding-bottom:0">Checked against your Oct 14 course package and a made-up export with known problems. Dates set with Assign To for one section don't appear in an export, so check one such assignment by hand.</p>
+  </div>
+</main>
+<footer class="band foot"><div class="wrap">Faculty tool for TS 82 at Everett Community College. Not linked from student pages.</div></footer>
+
+<script id="sample" type="text/plain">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</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const DEF = { words: ['GeoGebra', 'Tinkercad', 'AutoCAD', 'too late until Friday', 'Coming Soon', 'approve before you build', 'strip models', 'bracket sketch', 'tile set'], weights: { weekly: 40, portfolio: 50, practice: 10 }, qs: '2026-09-21', qe: '2026-12-11' };
+const SET = Object.assign(structuredClone(DEF), store.get('ts82-cc-settings', {}));
+const EVCC = [['A', .93], ['A-', .9], ['B+', .87], ['B', .83], ['B-', .8], ['C+', .77], ['C', .73], ['C-', .7], ['D+', .67], ['D', .6], ['F', 0]];
+let C = null, sample = true;
+
+// ---------- zip ----------
+async function unzip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('This isn\'t a zip file. A Canvas export ends in .imscc.');
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const files = {};
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), time = dv.getUint16(p + 12, true), date = dv.getUint16(p + 14, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    if (name.endsWith('/')) continue;
+    const lnl = dv.getUint16(off + 26, true), lxl = dv.getUint16(off + 28, true);
+    const start = off + 30 + lnl + lxl;
+    files[name] = { method, raw: u8.subarray(start, start + csize), when: new Date(1980 + (date >> 9), ((date >> 5) & 15) - 1, date & 31, time >> 11, (time >> 5) & 63) };
+  }
+  return files;
+}
+async function inflate(f) {
+  if (f.method === 0) return f.raw;
+  if (f.method !== 8) throw new Error('unsupported compression');
+  const ds = new DecompressionStream('deflate-raw');
+  const out = await new Response(new Blob([f.raw]).stream().pipeThrough(ds)).arrayBuffer();
+  return new Uint8Array(out);
+}
+const text = async (files, name) => files[name] ? new TextDecoder().decode(await inflate(files[name])) : null;
+const X = (s) => new DOMParser().parseFromString(s, 'text/xml');
+const kids = (el, tag) => el ? [...el.getElementsByTagNameNS('*', tag)] : [];
+const val = (el, tag) => { const k = el && el.getElementsByTagNameNS('*', tag)[0]; return k ? k.textContent.trim() : ''; };
+const direct = (el, tag) => el ? [...el.children].find(c => c.localName === tag) : null;
+
+// ---------- read the course ----------
+async function readCourse(buf) {
+  const files = await unzip(buf);
+  const names = Object.keys(files);
+  if (!names.includes('imsmanifest.xml')) throw new Error('No imsmanifest.xml inside. Is this a Canvas course export?');
+  const course = { title: '', files: names, newest: null, modules: [], assignments: {}, pages: {}, pageBySlug: {}, groups: {}, rubrics: {}, quizzes: {}, discussions: {}, weighting: null, standard: null, standardOn: null, late: null, webFiles: new Set() };
+  for (const n of names) { const w = files[n].when; if (!course.newest || w > course.newest) course.newest = w; if (n.startsWith('web_resources/')) course.webFiles.add(n.slice(14)); }
+  const cs = await text(files, 'course_settings/course_settings.xml');
+  if (cs) {
+    const d = X(cs);
+    course.title = val(d, 'title');
+    const aw = val(d, 'apply_assignment_group_weights'), gws = val(d, 'group_weighting_scheme');
+    course.weighting = gws ? gws === 'percent' : aw ? aw === 'true' : null;
+    course.standardOn = val(d, 'grading_standard_enabled') === 'true';
+    course.standardRef = val(d, 'grading_standard_identifier_ref');
+  }
+  const gs = await text(files, 'course_settings/grading_standards.xml');
+  if (gs) { const d = X(gs); const s = kids(d, 'gradingStandard').find(g => !course.standardRef || g.getAttribute('identifier') === course.standardRef) || kids(d, 'gradingStandard')[0]; if (s) { try { course.standard = { title: val(s, 'title'), data: JSON.parse(val(s, 'data')) }; } catch (e) {} } }
+  const lp = await text(files, 'course_settings/late_policy.xml');
+  if (lp) { const d = X(lp); course.late = { missing: val(d, 'missing_submission_deduction_enabled') === 'true', missingPct: val(d, 'missing_submission_deduction'), late: val(d, 'late_submission_deduction_enabled') === 'true' }; }
+  const ag = await text(files, 'course_settings/assignment_groups.xml');
+  if (ag) for (const g of kids(X(ag), 'assignmentGroup')) course.groups[g.getAttribute('identifier')] = { id: g.getAttribute('identifier'), title: val(g, 'title'), weight: parseFloat(val(g, 'group_weight')) || 0, items: [] };
+  const rb = await text(files, 'course_settings/rubrics.xml');
+  if (rb) for (const r of kids(X(rb), 'rubric')) course.rubrics[r.getAttribute('identifier')] = { title: direct(r, 'title')?.textContent.trim() || val(r, 'title'), points: parseFloat(direct(r, 'points_possible')?.textContent || val(r, 'points_possible')) || 0 };
+  // assignments
+  for (const n of names) {
+    const m = /^([^/]+)\/assignment_settings\.xml$/.exec(n); if (!m) continue;
+    const d = X(await text(files, n)), a = d.documentElement;
+    const id = a.getAttribute('identifier') || m[1];
+    const htmlName = names.find(x => x.startsWith(m[1] + '/') && x.endsWith('.html'));
+    const ov = direct(a, 'assignment_overrides');
+    course.assignments[id] = { id, kind: 'Assignment', title: direct(a, 'title')?.textContent.trim() || '', state: direct(a, 'workflow_state')?.textContent.trim() || 'published', due: direct(a, 'due_at')?.textContent.trim() || '', overrides: !!(ov && ov.children.length), points: parseFloat(direct(a, 'points_possible')?.textContent) || 0, group: direct(a, 'assignment_group_identifierref')?.textContent.trim() || '', rubric: direct(a, 'rubric_identifierref')?.textContent.trim() || '', rubricGrading: direct(a, 'rubric_use_for_grading')?.textContent.trim() === 'true', omit: direct(a, 'omit_from_final_grade')?.textContent.trim() === 'true', subs: direct(a, 'submission_types')?.textContent.trim() || '', gradingType: direct(a, 'grading_type')?.textContent.trim() || '', html: htmlName ? await text(files, htmlName) : '' };
+  }
+  // quizzes
+  for (const n of names) {
+    const m = /^([^/]+)\/assessment_meta\.xml$/.exec(n); if (!m) continue;
+    const q = X(await text(files, n)).documentElement;
+    const id = q.getAttribute('identifier') || m[1], asg = direct(q, 'assignment');
+    course.quizzes[id] = { id, kind: 'Quiz', title: direct(q, 'title')?.textContent.trim() || '', state: direct(q, 'workflow_state')?.textContent.trim() || (direct(q, 'available')?.textContent.trim() === 'false' ? 'unpublished' : 'published'), due: direct(q, 'due_at')?.textContent.trim() || (asg ? direct(asg, 'due_at')?.textContent.trim() : '') || '', points: parseFloat(direct(q, 'points_possible')?.textContent) || 0, group: (asg && direct(asg, 'assignment_group_identifierref')?.textContent.trim()) || direct(q, 'assignment_group_identifierref')?.textContent.trim() || '', html: direct(q, 'description')?.textContent || '' };
+  }
+  // discussions and announcements (topic meta files at the top level)
+  for (const n of names) {
+    if (!/^[^/]+\.xml$/.test(n) || n === 'imsmanifest.xml') continue;
+    const s = await text(files, n); if (!s || !s.includes('topicMeta')) continue;
+    const t = X(s).documentElement, id = direct(t, 'topic_id')?.textContent.trim() || t.getAttribute('identifier');
+    const asg = direct(t, 'assignment');
+    const topicFile = names.find(x => x === id + '.xml');
+    let body = '';
+    if (topicFile) { const tx = X(await text(files, topicFile)); body = val(tx, 'text'); }
+    course.discussions[id] = { id, kind: direct(t, 'type')?.textContent.trim() === 'announcement' ? 'Announcement' : 'Discussion', title: direct(t, 'title')?.textContent.trim() || '', state: direct(t, 'workflow_state')?.textContent.trim() || 'active', graded: !!asg, due: asg ? direct(asg, 'due_at')?.textContent.trim() || '' : '', group: asg ? direct(asg, 'assignment_group_identifierref')?.textContent.trim() || '' : '', points: asg ? parseFloat(direct(asg, 'points_possible')?.textContent) || 0 : 0, html: body };
+  }
+  // pages
+  for (const n of names) {
+    const m = /^wiki_content\/(.+)\.html$/.exec(n); if (!m) continue;
+    const h = await text(files, n);
+    const doc = new DOMParser().parseFromString(h, 'text/html');
+    const meta = (k) => doc.querySelector(`meta[name="${k}"]`)?.getAttribute('content') || '';
+    const id = meta('identifier') || n;
+    const p = { id, kind: 'Page', slug: m[1], title: doc.querySelector('title')?.textContent.trim() || m[1], state: meta('workflow_state') || 'active', html: doc.body ? doc.body.innerHTML : h, front: meta('front_page') === 'true' };
+    course.pages[id] = p; course.pageBySlug[m[1]] = p;
+  }
+  // modules
+  const mm = await text(files, 'course_settings/module_meta.xml');
+  if (mm) for (const md of kids(X(mm), 'module')) {
+    const mod = { id: md.getAttribute('identifier'), title: direct(md, 'title')?.textContent.trim() || '', state: direct(md, 'workflow_state')?.textContent.trim() || 'active', items: [] };
+    const itemsEl = direct(md, 'items');
+    for (const it of itemsEl ? [...itemsEl.children].filter(c => c.localName === 'item') : []) mod.items.push({ type: direct(it, 'content_type')?.textContent.trim() || '', title: direct(it, 'title')?.textContent.trim() || '', state: direct(it, 'workflow_state')?.textContent.trim() || 'active', ref: direct(it, 'identifierref')?.textContent.trim() || '', url: direct(it, 'url')?.textContent.trim() || '' });
+    course.modules.push(mod);
+  }
+  // resource map for file attachments in modules
+  const man = X(await text(files, 'imsmanifest.xml'));
+  course.res = {};
+  for (const r of kids(man, 'resource')) course.res[r.getAttribute('identifier')] = r.getAttribute('href') || '';
+  if (!course.title) course.title = val(man, 'string') || 'Course';
+  return course;
+}
+
+// ---------- checks ----------
+const published = (o) => !/^(unpublished|deleted)$/.test(o.state);
+const isDeleted = (o) => o.state === 'deleted';
+const where = (o) => o.kind === 'Page' ? 'page' : o.kind.toLowerCase();
+function linksIn(html) {
+  const out = [];
+  if (!html) return out;
+  const re = /\$(WIKI_REFERENCE|IMS-CC-FILEBASE|IMS_CC_FILEBASE|CANVAS_OBJECT_REFERENCE)\$\/([^"'\s<>?#]+)/g;
+  let m;
+  while ((m = re.exec(html))) out.push({ kind: m[1], path: decodeURIComponent(m[2].replace(/\+/g, ' ')) });
+  return out;
+}
+function analyze(c) {
+  const F = { bad: [], warn: [], mute: [], ok: [] };
+  const add = (lvl, title, why, fix, items, key) => { if (items && !items.length) return; F[lvl].push({ title, why, fix, items: items || [], key }); };
+  const all = [...Object.values(c.assignments), ...Object.values(c.pages), ...Object.values(c.quizzes), ...Object.values(c.discussions)].filter(o => !isDeleted(o));
+  const graded = [...Object.values(c.assignments), ...Object.values(c.quizzes), ...Object.values(c.discussions).filter(d => d.graded)].filter(o => !isDeleted(o));
+  // which module(s) hold each object
+  const inMod = {}; const modOf = {};
+  for (const m of c.modules) for (const it of m.items) if (it.ref) { inMod[it.ref] = (inMod[it.ref] || 0) + 1; (modOf[it.ref] = modOf[it.ref] || []).push(m); }
+  const label = (o) => ({ text: o.title || '(no title)', sub: [o.kind, modOf[o.id] ? 'in ' + modOf[o.id].map(m => m.title).join(', ') : 'in no module'].join(' · ') });
+  const marks = {}; const mark = (id, lvl) => { if (!marks[id] || (marks[id] === 'warn' && lvl === 'bad')) marks[id] = lvl; };
+  // 1 links to missing or unpublished things, from published places
+  const broken = [], toUnpub = [];
+  for (const o of all) {
+    if (!published(o)) continue;
+    for (const l of linksIn(o.html)) {
+      if (l.kind === 'WIKI_REFERENCE') {
+        const mm = /^pages\/(.+)$/.exec(l.path); if (!mm) continue;
+        const t = c.pageBySlug[mm[1]];
+        if (!t) broken.push({ text: o.title, sub: `${o.kind} links to a page that isn't in the course: "${mm[1]}"` }), mark(o.id, 'bad');
+        else if (!published(t)) toUnpub.push({ text: o.title, sub: `${o.kind} links to "${t.title}", which is unpublished` }), mark(o.id, 'bad'), mark(t.id, 'bad');
+      } else if (l.kind.startsWith('IMS')) {
+        if (!c.webFiles.has(l.path)) broken.push({ text: o.title, sub: `${o.kind} links to a file that isn't in the course: ${l.path}` }), mark(o.id, 'bad');
+      } else {
+        const mm = /^(assignments|quizzes|discussion_topics)\/(.+)$/.exec(l.path); if (!mm) continue;
+        const t = c.assignments[mm[2]] || c.quizzes[mm[2]] || c.discussions[mm[2]];
+        if (!t) broken.push({ text: o.title, sub: `${o.kind} links to an ${mm[1].replace(/s$/, '')} that isn't in the course` }), mark(o.id, 'bad');
+        else if (!published(t)) toUnpub.push({ text: o.title, sub: `${o.kind} links to "${t.title}", which is unpublished` }), mark(o.id, 'bad');
+      }
+    }
+  }
+  add('bad', 'Links to unpublished pages or assignments', 'Students who click get "This page is unpublished" or a 404.', 'Publish the target, or take the link out.', toUnpub, 'unpub-links');
+  add('bad', 'Links to things that aren\'t in the course', 'The page or file was renamed or deleted, so the link is dead.', 'Edit the page and re-link it with the Canvas link picker.', broken, 'broken');
+  // 2 duplicate graded items
+  const byTitle = {};
+  for (const o of graded) if (published(o)) (byTitle[o.title.toLowerCase()] = byTitle[o.title.toLowerCase()] || []).push(o);
+  const dups = Object.values(byTitle).filter(v => v.length > 1);
+  add('bad', 'Published assignments with the same name', 'Both show in the gradebook, so student work can be split between them and the total counts both.', 'Keep the one in a module. Move any submissions, then unpublish or delete the other (Canvas refuses to unpublish one with submissions: excuse it instead).', dups.flatMap(v => v.map(o => { mark(o.id, 'bad'); return label(o); })), 'dups');
+  // 3 due dates
+  const nodue = graded.filter(o => published(o) && !o.due && !o.overrides && !o.omit && !/not_graded/.test(o.gradingType || ''));
+  nodue.forEach(o => mark(o.id, 'bad'));
+  add('bad', 'Published assignments with no due date', 'They never appear in the To Do list or calendar, and Canvas can\'t mark them late or missing.', 'Edit each one and set the date (Assign To, Everyone).', nodue.map(label), 'nodue');
+  const qs = SET.qs ? new Date(SET.qs + 'T00:00:00') : null, qe = SET.qe ? new Date(SET.qe + 'T23:59:59') : null;
+  const outside = graded.filter(o => o.due && ((qs && new Date(o.due) < qs) || (qe && new Date(o.due) > qe)));
+  outside.forEach(o => mark(o.id, 'warn'));
+  add('warn', 'Due dates outside the quarter', 'A date left over from another quarter, or a typo.', 'Check the date against the schedule.', outside.map(o => ({ text: o.title, sub: 'due ' + fmtDate(o.due) })), 'outside');
+  // 4 weights
+  const groups = Object.values(c.groups);
+  for (const o of graded) if (c.groups[o.group]) c.groups[o.group].items.push(o);
+  const sum = groups.reduce((s, g) => s + g.weight, 0);
+  if (c.weighting === false) add('bad', 'Group weighting is off', 'Canvas adds raw points, so a big assignment outweighs the design and 0% groups count.', 'Assignments, then the three dots, then Assignment Groups Weight: turn on "Weight final grade based on assignment groups".', [{ text: 'Weighting off', sub: 'course setting' }], 'wtoff');
+  else if (groups.length && Math.abs(sum - 100) > 0.01) add('bad', `Group weights add to ${+sum.toFixed(2)}%, not 100%`, 'Canvas scales the total, so every group counts more or less than designed.', 'Assignments, then Assignment Groups Weight: fix the weights.', groups.map(g => ({ text: g.title, sub: g.weight + '%' })), 'wsum');
+  const designed = groups.map(g => ({ g, want: wantWeight(g.title) })).filter(x => x.want != null && Math.abs(x.want - x.g.weight) > 0.01);
+  add('bad', 'Group weights differ from the design', 'The grade students see isn\'t the grade the syllabus describes.', 'Set each group to the weight shown (or change "as designed" in Settings below).', designed.map(x => ({ text: x.g.title, sub: `${x.g.weight}% in Canvas, ${x.want}% as designed` })), 'wdesign');
+  const emptyW = groups.filter(g => g.weight > 0 && !g.items.some(published));
+  add('warn', 'Weighted groups with nothing published in them', 'Canvas leaves an empty group out of the current grade, so the other groups count for more.', 'Publish what belongs there, or check the weights.', emptyW.map(g => ({ text: g.title, sub: g.weight + '%' })), 'wempty');
+  const zeroCount = groups.filter(g => g.weight === 0 && g.items.some(o => published(o) && o.points > 0));
+  add('mute', 'Graded items in a 0% group', 'Fine on purpose (WAMAP practice scores that don\'t count), worth a look if not.', 'Nothing to do if it\'s meant to be 0%.', zeroCount.map(g => ({ text: g.title, sub: g.items.filter(published).length + ' published item(s)' })), 'wzero');
+  // 5 rubrics
+  const rub = Object.values(c.assignments).filter(a => published(a) && a.rubric && c.rubrics[a.rubric] && Math.abs(c.rubrics[a.rubric].points - a.points) > 0.01);
+  rub.forEach(a => mark(a.id, 'bad'));
+  add('bad', 'Rubric worth a different number of points than its assignment', 'A rubric worth less than the assignment caps every student below full marks; worth more lets scores pass 100%.', 'Make the assignment\'s points match the rubric, or edit the rubric.', rub.map(a => ({ text: a.title, sub: `assignment ${a.points} points, rubric "${c.rubrics[a.rubric].title}" ${c.rubrics[a.rubric].points}` })), 'rubric');
+  const rubNG = Object.values(c.assignments).filter(a => published(a) && a.rubric && !a.rubricGrading);
+  add('warn', 'Rubric attached but not used for grading', 'Clicking a level won\'t post the score.', 'Edit the rubric on the assignment and tick "Use this rubric for assignment grading".', rubNG.map(label), 'rubng');
+  // 6 late policy and scheme
+  if (c.late && c.late.missing) add('bad', `Missing submissions get ${c.late.missingPct ? parseFloat(c.late.missingPct) : "points"}% taken off`, 'The course design keeps late and missing penalties off: nothing counts against a student until Week 11.', 'Gradebook, then Settings, then Late Policies: turn off the missing submission policy.', [{ text: 'Missing policy on', sub: 'gradebook setting' }], 'late');
+  if (c.late && c.late.late) add('warn', 'Late submissions lose points', 'The course design keeps late penalties off.', 'Gradebook, then Settings, then Late Policies.', [{ text: 'Late policy on', sub: 'gradebook setting' }], 'late2');
+  if (c.standardOn === false) add('bad', 'No letter grading scheme', 'Canvas shows only percentages, and Final Grade Override needs a scheme.', 'Settings, then Course Details: tick "Enable course grading scheme" and pick EvCC letter grades.', [{ text: 'Grading scheme off', sub: 'course setting' }], 'scheme');
+  else if (c.standard && !sameScheme(c.standard.data)) add('warn', 'The letter scheme isn\'t the EvCC cutoffs', 'Letters won\'t match what the syllabus says.', 'Check the scheme in Settings, then Course Details.', [{ text: c.standard.title || 'Scheme', sub: c.standard.data.map(d => d[0] + ' ' + Math.round(d[1] * 1000) / 10).join(', ') }], 'scheme2');
+  // 7 published but hidden
+  const unpubMods = c.modules.filter(m => !published(m));
+  const trapped = []; for (const m of unpubMods) for (const it of m.items) { const o = obj(c, it.ref); if (o && published(o) && !(modOf[o.id] || []).some(published)) { trapped.push({ text: o.title, sub: `${o.kind} in "${m.title}", an unpublished module` }); mark(o.id, 'warn'); } }
+  add('warn', 'Published items inside unpublished modules', 'Students can still reach them from Assignments or links, but not from Modules.', 'Publish the module when the week opens.', trapped, 'trapped');
+  // 8 not ready
+  const unpubG = graded.filter(o => !published(o)); unpubG.forEach(o => mark(o.id, 'warn'));
+  add('warn', 'Unpublished assignments', 'Students can\'t see or submit them, and they don\'t count yet.', 'Publish each one when it opens (the cloud icon).', unpubG.map(label), 'unpubA');
+  const unpubP = Object.values(c.pages).filter(p => !published(p) && !isDeleted(p)); unpubP.forEach(o => mark(o.id, 'warn'));
+  add('warn', 'Unpublished pages', 'Hidden from students.', 'Publish the ones students need now.', unpubP.map(label), 'unpubP');
+  add('warn', 'Unpublished modules', 'The whole week is hidden.', 'Publish the module when the week opens.', unpubMods.map(m => ({ text: m.title, sub: m.items.length + ' item(s)' })), 'unpubM');
+  const emptyM = c.modules.filter(m => !m.items.length);
+  add('warn', 'Empty modules', 'A week with nothing in it.', 'Add the week\'s page and upload, or delete the module.', emptyM.map(m => ({ text: m.title, sub: published(m) ? 'published' : 'unpublished' })), 'emptyM');
+  const orphan = all.filter(o => !inMod[o.id] && o.kind !== 'Announcement' && !o.front);
+  orphan.forEach(o => mark(o.id, published(o) ? 'warn' : marks[o.id] || 'warn'));
+  add('warn', 'Not in any module', 'Students who work from Modules never see them.', 'Drag each into its week, or delete it if it\'s an old copy.', orphan.map(o => ({ text: o.title, sub: `${o.kind} · ${published(o) ? 'published' : 'unpublished'}` })), 'orphan');
+  // old wording
+  const words = SET.words.map(w => w.trim()).filter(Boolean);
+  const old = [];
+  if (words.length) for (const o of all) {
+    if (!published(o)) continue;
+    const t = (o.title + ' ' + strip(o.html)).toLowerCase();
+    const hit = words.filter(w => t.includes(w.toLowerCase()));
+    if (hit.length) { old.push({ text: o.title, sub: `${o.kind} says: ${hit.join(', ')}` }); mark(o.id, marks[o.id] || 'warn'); }
+  }
+  add('warn', 'Old wording in published pages and assignments', 'Text from an earlier plan (the words are in Settings below).', 'Paste the newer text.', old, 'old');
+  // 9 tidy-up
+  const pt = {}; for (const p of Object.values(c.pages)) if (!isDeleted(p)) (pt[p.title.toLowerCase()] = pt[p.title.toLowerCase()] || []).push(p);
+  const dupP = Object.values(pt).filter(v => v.length > 1).flat();
+  add('mute', 'Pages with the same title', 'Usually an import that ran twice (the copy\'s address ends in -2 or -3).', 'Keep the one in a module, delete the other.', dupP.map(p => ({ text: p.title, sub: `/pages/${p.slug} · ${published(p) ? 'published' : 'unpublished'}${inMod[p.id] ? '' : ' · in no module'}` })), 'dupP');
+  const mt = {}; for (const m of c.modules) (mt[m.title.toLowerCase()] = mt[m.title.toLowerCase()] || []).push(m);
+  add('mute', 'Modules with the same name', 'Usually an import that ran twice.', 'Keep the one with the reading page, delete the other.', Object.values(mt).filter(v => v.length > 1).flat().map(m => ({ text: m.title, sub: m.items.length + ' item(s)' })), 'dupM');
+  const copies = []; for (const m of c.modules) for (const it of m.items) if (it.type === 'Attachment' && /\(\d+\)\.[a-z0-9]+$/i.test(it.title)) copies.push({ text: it.title, sub: `file in "${m.title}"` });
+  add('mute', 'Copied files in modules', 'A file name ending in (1) or (2) is usually an old upload, like an old TS 82 CAD saved as HTML.', 'Swap it for a link (External URL) or the newest file.', copies, 'copies');
+  const unpubItems = []; for (const m of c.modules) if (published(m)) for (const it of m.items) if (it.state === 'unpublished' && !['ContextModuleSubHeader'].includes(it.type)) { const o = obj(c, it.ref); if (!o || published(o)) unpubItems.push({ text: it.title, sub: `${it.type} in "${m.title}"` }); }
+  add('mute', 'Unpublished module items', 'Hidden lines inside a published week.', 'Publish them or remove them.', unpubItems, 'unpubItems');
+  // good news
+  const okList = [];
+  if (c.weighting && groups.length && Math.abs(sum - 100) < 0.01 && !designed.length) okList.push({ text: 'Group weights', sub: groups.map(g => g.title + ' ' + g.weight + '%').join(', ') });
+  if (c.standardOn && c.standard && sameScheme(c.standard.data)) okList.push({ text: 'Letter scheme', sub: (c.standard.title || 'EvCC') + ', matching the EvCC cutoffs' });
+  if (c.late && !c.late.missing && !c.late.late) okList.push({ text: 'Late and missing penalties', sub: 'off, as designed' });
+  const withRub = Object.values(c.assignments).filter(a => published(a) && a.rubric).length;
+  if (withRub && !rub.length) okList.push({ text: 'Rubrics', sub: `${withRub} published assignment(s) with a rubric worth exactly their points` });
+  add('ok', 'Set up as designed', 'These match the course design.', '', okList, 'ok');
+  return { F, marks, modOf, counts: { assignments: graded.length, pages: Object.keys(c.pages).length, modules: c.modules.length } };
+}
+function obj(c, id) { return c.assignments[id] || c.pages[id] || c.quizzes[id] || c.discussions[id] || null; }
+function strip(h) { return String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&#39;|&rsquo;/g, "'").replace(/&amp;/g, '&'); }
+function wantWeight(t) { const s = t.toLowerCase(); if (/not counted/.test(s)) return 0; if (/weekly/.test(s)) return +SET.weights.weekly; if (/portfolio|checkpoint/.test(s)) return +SET.weights.portfolio; if (/practice|wamap/.test(s)) return +SET.weights.practice; return null; }
+function sameScheme(d) { return Array.isArray(d) && d.length === EVCC.length && d.every((x, i) => x[0] === EVCC[i][0] && Math.abs(x[1] - EVCC[i][1]) < 1e-6); }
+function fmtDate(s) { const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }
+
+// ---------- render ----------
+function render() {
+  if (!C) return;
+  const R = analyze(C);
+  $('#sampleNote').hidden = !sample;
+  const n = (k) => R.F[k].reduce((s, f) => s + f.items.length, 0);
+  $('#counts').innerHTML = [['bad', n('bad'), 'students will hit'], ['warn', n('warn'), 'not ready or check'], ['mute', n('mute'), 'tidy-up']].map(([k, v, l]) => `<button class="count ${v ? k : 'ok'}" data-go="${k}" type="button"><b>${v}</b><span>${l}</span></button>`).join('');
+  $('#counts').querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.getElementById('sec-' + b.dataset.go)?.scrollIntoView({ behavior: 'smooth' }));
+  $('#course').innerHTML = `<b>${esc(C.title)}</b>: ${R.counts.modules} modules, ${R.counts.assignments} graded items, ${R.counts.pages} pages${C.newest ? '. Export made ' + esc(C.newest.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''}.`;
+  const sec = (k, title, color, open) => R.F[k].length ? `<h2 class="sec" id="sec-${k}"><span class="dot" style="background:${color}"></span>${title}</h2><div class="finds">${R.F[k].map(f => `<details class="find ${k}" ${open ? 'open' : ''}><summary><b>${esc(f.title)}</b><span class="n">${f.items.length}</span></summary><div class="fbody"><p>${esc(f.why)}${f.fix ? ' <b>Fix:</b> ' + esc(f.fix) : ''}</p><ul>${f.items.map(i => `<li><span>${esc(i.text)}</span><small>${esc(i.sub)}</small></li>`).join('')}</ul></div></details>`).join('')}</div>` : '';
+  $('#report').innerHTML = sec('bad', 'Students will hit these', 'var(--cut)', true) + sec('warn', 'Not ready, or check', 'var(--warn)', false) + sec('mute', 'Tidy-up when there\'s time', '#a89a83', false) + sec('ok', 'Already right', 'var(--ok)', false) || '<p>No problems found.</p>';
+  // map
+  const col = (title, state, items, tag) => `<div class="mod ${state === 'unpublished' ? 'unpub' : ''}"><h3><span>${esc(title)}</span>${tag || (state === 'unpublished' ? '<span class="tag mute">Unpublished</span>' : '')}</h3>${items.join('') || '<span style="font-size:13px;color:var(--mute)">Empty</span>'}</div>`;
+  const chip = (title, type, state, id) => { const lv = id ? R.marks[id] : ''; return `<div class="it ${state === 'unpublished' ? 'unpub' : ''} ${lv || ''}"><span class="sd"></span><span>${esc(title)}</span><span class="ty">${esc(shortType(type))}</span></div>`; };
+  const cols = C.modules.map(m => col(m.title, m.state, m.items.map(it => { const o = obj(C, it.ref); const st = o ? (published(o) && it.state !== 'unpublished' ? 'active' : 'unpublished') : it.state; return chip(it.title, it.type, st, o ? o.id : null); })));
+  const all = [...Object.values(C.assignments), ...Object.values(C.pages), ...Object.values(C.quizzes), ...Object.values(C.discussions)].filter(o => !isDeleted(o) && !R.modOf[o.id] && o.kind !== 'Announcement');
+  if (all.length) cols.push(col('Not in any module', 'active', all.map(o => chip(o.title, o.kind, published(o) ? 'active' : 'unpublished', o.id)), '<span class="tag warn">' + all.length + '</span>'));
+  $('#map').innerHTML = cols.join('');
+}
+const shortType = (t) => ({ WikiPage: 'page', Assignment: 'assignment', Page: 'page', ExternalUrl: 'link', Attachment: 'file', DiscussionTopic: 'discussion', 'Quizzes::Quiz': 'quiz', Quiz: 'quiz', ContextExternalTool: 'tool', ContextModuleSubHeader: 'heading', Discussion: 'discussion' }[t] || t.toLowerCase());
+
+// ---------- loading ----------
+async function load(buf, name) {
+  $('#st').textContent = 'Reading ' + name + '...'; $('#drop').classList.remove('err', 'done');
+  try {
+    C = await readCourse(buf); sample = name === null;
+    $('#drop').classList.toggle('done', !sample);
+    $('#st').textContent = sample ? 'Drop it here, or click to choose it.' : name + ': read.';
+    render();
+  } catch (e) { $('#drop').classList.add('err'); $('#st').textContent = (name || 'Sample') + ': ' + e.message; }
+}
+function readFile(f) { const r = new FileReader(); r.onload = () => load(r.result, f.name); r.readAsArrayBuffer(f); }
+$('#file').onchange = (e) => { if (e.target.files[0]) readFile(e.target.files[0]); e.target.value = ''; };
+const d = $('#drop');
+d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
+d.addEventListener('dragleave', () => d.classList.remove('over'));
+d.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); d.classList.remove('over'); if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.[0]) readFile(e.dataTransfer.files[0]); });
+// settings
+function syncSet() {
+  $('#words').value = SET.words.join('\n');
+  $('#qs').value = SET.qs; $('#qe').value = SET.qe;
+  $('#wts').innerHTML = [['weekly', 'Weekly Deliverables'], ['portfolio', 'Portfolio Checkpoints'], ['practice', 'Practice (WAMAP)']].map(([k, l]) => `<div class="row"><label for="w-${k}">${l}</label><span><input type="number" id="w-${k}" data-k="${k}" value="${SET.weights[k]}" style="width:5em"> %</span></div>`).join('');
+  $('#wts').querySelectorAll('input').forEach(i => i.onchange = () => { SET.weights[i.dataset.k] = parseFloat(i.value) || 0; save(); });
+}
+function save() { store.set('ts82-cc-settings', SET); render(); }
+$('#words').onchange = (e) => { SET.words = e.target.value.split('\n'); save(); };
+$('#qs').onchange = (e) => { SET.qs = e.target.value; save(); };
+$('#qe').onchange = (e) => { SET.qe = e.target.value; save(); };
+$('#reset').onclick = () => { Object.assign(SET, structuredClone(DEF)); store.del('ts82-cc-settings'); syncSet(); render(); };
+syncSet();
+if (!('DecompressionStream' in window)) { $('#st').textContent = 'This browser can\'t open zip files. Use a current Chrome, Edge, Firefox or Safari.'; }
+else { const b64 = $('#sample').textContent.trim(); const bin = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)); load(bin.buffer, null); }
+window.TS82CC = { readCourse, analyze, get C() { return C; } };
+}
+</script>
+</body>
+</html>

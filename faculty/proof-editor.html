@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Proof Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   everyday work: writing a worksheet, with the real student page beside it
+   IDEA    the two-column proof sheet you'd write on the board, statement left and reason right, with the tiles it becomes
+   PICTURE the live Proof Builder itself, beside the form, showing exactly what students get
+   COLOUR  shared faculty look; statement rows on white, reason inputs tinted like the reason tiles
+   TYPE    Stardos Stencil title, Atkinson Hyperlegible for everything else
+   LAYOUT  laptop: form left, live preview right (sticky); 720px and phone: form, then preview below */
+/* Faculty tools: shared look. Charcoal header like TS 82 CAD's frame, birch desk, white work surfaces,
+   laser red for "needs you", score blue for links and focus, green for "met". Atkinson Hyperlegible throughout. */
+:root{color-scheme:light dark;
+--desk:light-dark(#efe5d1,#1b1713);--panel:light-dark(#ffffff,#25201b);--panel2:light-dark(#faf6ee,#2d2721);--line:light-dark(#d9ccb2,#3d352c);
+--ink:light-dark(#1f1912,#f1e8d8);--mute:light-dark(#5e5243,#bcae98);--chrome:light-dark(#262c33,#0e1114);--cink:#f4ead8;--cmute:#c3b8a6;
+--cut:light-dark(#c8291c,#ff6b59);--cutbg:light-dark(#fde8e5,#3a1d19);--score:light-dark(#1f4fc9,#8eaaff);--scorebg:light-dark(#e6edfd,#1c2440);
+--ok:light-dark(#1d7a3e,#6fd394);--okbg:light-dark(#e3f4e8,#17301f);--warn:light-dark(#9a5b00,#f1b85b);--warnbg:light-dark(#fdf1dc,#36290f);
+--btn:light-dark(#1f1912,#f1e8d8);--btnink:light-dark(#faf2e1,#1b1713)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--desk)}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--score)}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-family:"Stardos Stencil","Arial Black",system-ui,sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,46px);letter-spacing:-.01em}
+h2{font-size:22px}
+h3{font-size:17px}
+:focus-visible{outline:3px solid var(--score);outline-offset:2px;border-radius:6px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.top{background:var(--chrome);color:var(--cink);padding-bottom:clamp(18px,2.4vw,28px)}
+.crumb{display:inline-flex;align-items:center;gap:6px;color:var(--cmute);font-size:15px;text-decoration:none;margin-bottom:10px;min-height:32px}
+.crumb:hover{color:var(--cink)}
+.top h1{color:var(--cink)}
+.lede{margin:10px 0 0;max-width:62em;color:var(--cmute)}
+.lede b{color:var(--cink)}
+.private{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--cink);font-size:14px}
+.private svg{width:16px;height:16px;flex:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.8vw,22px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--score);color:var(--score)}
+.btn.pri{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.btn.pri:hover{background:var(--score);border-color:var(--score);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:18px;height:18px}
+.drop{position:relative;display:flex;flex-direction:column;gap:6px;border:2px dashed var(--line);border-radius:14px;padding:16px 18px;background:var(--panel2);cursor:pointer;min-height:132px;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--score);background:var(--scorebg)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop .dt{font-weight:700;font-size:17px}
+.drop .dh{font-size:14px;color:var(--mute)}
+.drop .ds{font-size:14px;margin-top:auto;font-weight:700}
+.drop.done{border-style:solid;border-color:var(--ok)}
+.drop.done .ds{color:var(--ok)}
+.drop.err{border-color:var(--cut)}
+.drop.err .ds{color:var(--cut)}
+.sample{font-size:14px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.alerts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.alerts li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;font-size:15px;line-height:1.45}
+.alerts li b{display:block}
+.alerts .bad{background:var(--cutbg)}
+.alerts .warn{background:var(--warnbg)}
+.alerts .good{background:var(--okbg)}
+.alerts .info{background:var(--scorebg)}
+.ic{flex:none;width:20px;height:20px;margin-top:1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap;background:var(--panel2);position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.bad{background:var(--cutbg);color:var(--cut)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.mute{background:var(--panel2);color:var(--mute)}
+details.set{margin-top:18px}
+details.set summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+input[type=text],input[type=number],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+label{font-size:15px}
+.foot{color:var(--mute);font-size:14px;padding-block:24px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{.top{background:none;color:#000}.top h1,.lede,.lede b{color:#000}.noprint,.private,.crumb{display:none!important}body,html{background:#fff}.panel{border:0;padding:0}th{position:static}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
+.preview{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
+.preview iframe{width:100%;height:min(86vh,980px);border:1px solid var(--line);border-radius:14px;background:#fff}
+.mine{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.mine .chip.cur{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.f{display:grid;gap:12px}
+.f label.fl{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.f label.fl small{font-weight:400;color:var(--mute)}
+.f input[type=text],.f select,.f textarea{width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.three{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:12px}
+.syms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.syms button{min-width:40px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:18px;cursor:pointer;color:var(--ink)}
+.syms button:hover{border-color:var(--score)}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.row .n{font-weight:700;font-size:20px;text-align:center;padding-top:6px}
+.row .rs{background:light-dark(#f3e7cf,#3a3127)}
+.row .meta{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--mute)}
+.row .meta label{display:inline-flex;gap:4px;align-items:center;min-height:30px}
+.row .meta input[type=text]{flex:1 1 16em;font-size:15px;padding:6px 8px}
+.row .tools{display:flex;flex-direction:column;gap:4px}
+.ib{width:34px;height:32px;border-radius:7px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink);font:inherit;font-size:15px;line-height:1}
+.ib:hover{border-color:var(--score)}
+.ib:disabled{opacity:.35;cursor:default}
+.labs{display:flex;flex-wrap:wrap;gap:6px}
+.labs label{display:inline-flex;align-items:center;gap:4px;font-size:15px;min-height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tiles{display:grid;gap:8px}
+.tiles .t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.presets{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px}
+.presets label{display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.out{display:grid;gap:10px}
+.linkbox{display:flex;gap:8px;align-items:stretch}
+.linkbox input{flex:1;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.checks{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.checks li{font-size:15px;padding:7px 12px;border-radius:9px}
+.checks .bad{background:var(--cutbg)}.checks .warn{background:var(--warnbg)}.checks .good{background:var(--okbg)}
+.sect{margin-top:20px}
+.sect>h2{font-size:19px;margin-bottom:8px}
+.hint{font-size:14px;color:var(--mute);margin:2px 0 8px}
+@media(max-width:1000px){.ed{grid-template-columns:minmax(0,1fr)}.preview{position:static}.preview iframe{height:760px}}
+@media(max-width:600px){.two,.three{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:28px minmax(0,1fr) auto}.row .rs{grid-column:2}.row .meta{grid-column:1/-1}.tiles .t{grid-template-columns:minmax(0,1fr) auto}.tiles .t input:nth-child(2){grid-column:1}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <a class="crumb" href="./"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Faculty tools</a>
+    <h1>Proof editor</h1>
+    <p class="lede">Write a two-column proof for the <b>Proof Builder</b>: the statements and reasons in order, which rows each one leans on, hints, and fake tiles. The real student page on the right updates as you type. Share it with a link, or add it to the Proof Builder's list for everyone.</p>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap ed">
+    <div>
+      <div class="mine noprint" id="mine"></div>
+      <form class="f" id="form" autocomplete="off" onsubmit="return false">
+        <div class="three">
+          <label class="fl">Short name <small>on the button students click</small><input type="text" id="chip" maxlength="24"></label>
+          <label class="fl">Title<input type="text" id="title"></label>
+        </div>
+        <label class="fl">Small line above the title <small>optional, like "Practice · vertical angles"</small><input type="text" id="tag"></label>
+        <div class="two">
+          <label class="fl">Given<input type="text" id="given"></label>
+          <label class="fl">Show that<input type="text" id="show"></label>
+        </div>
+        <div class="syms" aria-label="Insert a symbol"><span>Insert:</span><button type="button" data-sym="∠">∠</button><button type="button" data-sym="°">°</button><button type="button" data-sym="∥">∥</button><button type="button" data-sym="⊥">⊥</button><button type="button" data-sym="△">△</button><button type="button" data-sym="≅">≅</button><button type="button" data-sym="≠">≠</button><button type="button" data-sym="²">²</button><button type="button" data-sym="√">√</button><button type="button" data-sym="π">π</button></div>
+        <div class="sect"><h2>The figure</h2>
+          <div class="two">
+            <label class="fl">Drawing<select id="fig">
+              <option value="cross">Two lines cross (angles 1 to 4)</option>
+              <option value="rails">Two lines and a crossing line (angles 1 to 8)</option>
+              <option value="triangle">Triangle</option>
+              <option value="exterior">Triangle with an outside angle</option>
+              <option value="brace">Rectangle with a brace</option>
+              <option value="square">Rectangle with both diagonals</option>
+              <option value="quad">Four-sided frame</option>
+              <option value="kite">Kite</option>
+              <option value="truss">Truss</option>
+              <option value="image">A picture (PNG or JPEG)</option>
+              <option value="none">No figure</option>
+            </select></label>
+            <div id="figOpts"></div>
+          </div>
+          <p class="hint">Angle numbers in a statement (like ∠5) light up on the drawing for students.</p>
+        </div>
+        <div class="sect"><h2>The rows</h2>
+          <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px"><input type="checkbox" id="givenFirst" style="flex:none"> <span>Row 1 is filled in for students (like Proof 2, where the given is already there)</span></label>
+          <div class="rows" id="rows"></div>
+          <p><button class="btn" type="button" id="addRow">Add a row</button></p>
+        </div>
+        <div class="sect"><h2>Extra reason tiles</h2>
+          <p class="hint">Fakes look like reasons but aren't. Extras are true rules that this proof doesn't need.</p>
+          <div class="presets"><label><input type="checkbox" data-preset="looks"> "They look the same size."</label><label><input type="checkbox" data-preset="measured"> "I measured them with a protractor."</label><label><input type="checkbox" data-preset="ssa"> "SSA: two sides and an angle not between them"</label></div>
+          <div class="tiles" id="fakes"></div>
+          <p><button class="btn" type="button" id="addFake">Add a fake</button> <button class="btn" type="button" id="addExtra">Add an extra</button></p>
+        </div>
+        <label class="fl sect">Where you'd see it <small>optional: one sentence about a real use</small><input type="text" id="real"></label>
+      </form>
+      <div class="sect"><h2>Before you share it</h2><ul class="checks" id="checks"></ul></div>
+      <div class="sect out noprint"><h2>Share it</h2>
+        <label class="fl" for="link">Student link <small>paste it in Canvas; the proof travels inside the link</small></label>
+        <div class="linkbox"><input type="text" id="link" readonly><button class="btn pri" type="button" id="copyLink">Copy</button><a class="btn" id="openLink" target="_blank" rel="noopener">Open</a></div>
+        <p class="hint">To put your proofs in the Proof Builder's list for everyone, under <b>More proofs</b>: download them as <code>proofs-extra.json</code>, then in the Geo-CAD repo on GitHub click Add file, then Upload files, next to proofs.html.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" type="button" id="dlAll">Download proofs-extra.json</button><label class="btn" style="position:relative">Open a proof file<input type="file" id="imp" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
+      </div>
+    </div>
+    <div class="preview">
+      <iframe id="pv" title="Proof Builder preview"></iframe>
+      <span class="hint">This is the real Proof Builder. Try the proof the way a student would.</span>
+    </div>
+  </div>
+</main>
+<footer class="band foot"><div class="wrap">Faculty tool for TS 82 at Everett Community College. Not linked from student pages. Your proofs are kept in this browser until you delete them.</div></footer>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const REASONS = ['Given', 'Shown in the figure', 'Angles on a straight line add to 180° (linear pair)', 'Vertical angles are equal (Proof 1)', 'Alternate interior angles on parallel lines are equal (Proof 2)', 'Corresponding angles on parallel lines are equal', 'Both equal 180°', 'Something already proven', 'The angles in a triangle add to 180°', 'SSS: all three sides match', 'SAS: two sides and the angle between them', 'ASA: two angles and the side between them', 'Matching parts of matching triangles are equal', 'A side is equal to itself'];
+const EXAMPLE = { v: 1, id: 'practice-a', chip: 'Practice A', title: 'The other pair of vertical angles', tag: 'Practice · vertical angles', given: 'Two straight lines cross.', show: '∠2 = ∠4', fig: { type: 'cross' }, givenFirst: false,
+  rows: [
+    { statement: '∠1 and ∠2 make a straight line.', reason: 'Shown in the figure', needs: [], hint: 'This row is about how the figure is built.' },
+    { statement: '∠1 + ∠2 = 180°', reason: 'Angles on a straight line add to 180° (linear pair)', needs: [1], hint: 'Two angles that make a straight line add up to something.' },
+    { statement: '∠1 and ∠4 make a straight line.', reason: 'Shown in the figure', needs: [], hint: 'Look at the figure again: which angle sits on the other side of ∠1?' },
+    { statement: '∠1 + ∠4 = 180°', reason: 'Angles on a straight line add to 180° (linear pair)', needs: [3], hint: 'Same rule as row 2.' },
+    { statement: '∠1 + ∠2 = ∠1 + ∠4', reason: 'Both equal 180°', needs: [2, 4], hint: 'Each side equals the same number. Which rows say so?' },
+    { statement: '∠2 = ∠4', reason: 'Take ∠1 away from both sides', needs: [5], hint: 'What is on both sides of the row above? Take it away.' }],
+  fakes: [{ preset: 'looks' }, { preset: 'measured' }], extras: [], real: 'Two crossing braces in a gate: the angles across from each other always match.' };
+let book = store.get('ts82-proof-editor', null);
+if (!book || !Array.isArray(book.proofs) || !book.proofs.length) book = { cur: 0, proofs: [structuredClone(EXAMPLE)] };
+const cur = () => book.proofs[book.cur];
+let lastField = null;
+
+function blank() { return { v: 1, id: 'proof-' + Math.random().toString(36).slice(2, 7), chip: 'New proof', title: '', tag: '', given: '', show: '', fig: { type: 'rails', angle: 62, labels: [1, 5, 7] }, givenFirst: false, rows: [{ statement: '', reason: 'Given', needs: [], hint: '' }, { statement: '', reason: '', needs: [1], hint: '' }], fakes: [{ preset: 'looks' }], extras: [], real: '' }; }
+
+// ---------- form <-> spec ----------
+function fill() {
+  const p = cur();
+  for (const k of ['chip', 'title', 'tag', 'given', 'show', 'real']) $('#' + k).value = p[k] || '';
+  $('#givenFirst').checked = !!p.givenFirst;
+  $('#fig').value = p.fig?.type || 'none';
+  document.querySelectorAll('[data-preset]').forEach(c => c.checked = (p.fakes || []).some(f => f.preset === c.dataset.preset));
+  figOpts(); rows(); tiles(); mine(); update();
+}
+function figOpts() {
+  const f = cur().fig || { type: 'none' }, el = $('#figOpts');
+  if (f.type === 'rails') {
+    el.innerHTML = `<label class="fl">Angle between the lines <small>degrees, 30 to 150</small><input type="number" id="fAng" min="30" max="150" value="${+f.angle || 62}"></label><div class="fl" style="margin-top:8px">Numbers to show<div class="labs">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<label><input type="checkbox" data-lab="${n}" ${(f.labels || []).includes(n) ? 'checked' : ''}>∠${n}</label>`).join('')}</div></div>`;
+    $('#fAng').oninput = (e) => { f.angle = Math.min(150, Math.max(30, +e.target.value || 62)); save(); };
+    el.querySelectorAll('[data-lab]').forEach(c => c.onchange = () => { f.labels = [...el.querySelectorAll('[data-lab]:checked')].map(x => +x.dataset.lab); save(); });
+  } else if (f.type === 'image') {
+    el.innerHTML = `<label class="fl">Picture<input type="file" id="fImg" accept="image/png,image/jpeg"></label><label class="fl" style="margin-top:8px">Describe it for screen readers<input type="text" id="fAlt" value="${esc(f.alt || '')}"></label><p class="hint">${f.src ? 'Picture added (' + Math.round(f.src.length / 1024) + ' KB). ' : ''}A picture makes the link long; it fits best in proofs-extra.json.</p>`;
+    $('#fImg').onchange = (e) => { const file = e.target.files[0]; if (!file) return; shrink(file).then(src => { f.src = src; save(); figOpts(); }); };
+    $('#fAlt').oninput = (e) => { f.alt = e.target.value; save(); };
+  } else el.innerHTML = f.type === 'cross' ? '<p class="hint" style="margin-top:22px">Angles 1, 2, 3 and 4 go around the crossing.</p>' : f.type === 'none' ? '' : '<p class="hint" style="margin-top:22px">The same drawing the built-in proofs use.</p>';
+}
+function shrink(file) {
+  return new Promise((res) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 520 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.8)); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(file); });
+}
+function rows() {
+  const p = cur(), el = $('#rows');
+  el.innerHTML = p.rows.map((r, i) => `<div class="row" data-i="${i}">
+    <div class="n">${i + 1}</div>
+    <input type="text" data-k="statement" value="${esc(r.statement)}" placeholder="Statement (what's true)" aria-label="Row ${i + 1} statement">
+    <input type="text" class="rs" data-k="reason" value="${esc(r.reason)}" placeholder="Reason (why you're allowed to say it)" aria-label="Row ${i + 1} reason" list="reasonList">
+    <div class="tools"><button class="ib" type="button" data-act="up" ${i ? '' : 'disabled'} aria-label="Move row ${i + 1} up">&uarr;</button><button class="ib" type="button" data-act="down" ${i < p.rows.length - 1 ? '' : 'disabled'} aria-label="Move row ${i + 1} down">&darr;</button><button class="ib" type="button" data-act="del" ${p.rows.length > 1 ? '' : 'disabled'} aria-label="Delete row ${i + 1}">&times;</button></div>
+    <div class="meta">${i ? 'Leans on row' + (i > 1 ? 's' : '') + ': ' + Array.from({ length: i }, (_, k) => `<label><input type="checkbox" data-need="${k + 1}" ${(r.needs || []).includes(k + 1) ? 'checked' : ''}>${k + 1}</label>`).join('') : 'Leans on nothing above it.'}<input type="text" data-k="hint" value="${esc(r.hint)}" placeholder="Hint if a student gets this row wrong" aria-label="Row ${i + 1} hint"></div>
+  </div>`).join('') + `<datalist id="reasonList">${REASONS.map(r => `<option value="${esc(r)}">`).join('')}</datalist>`;
+  el.querySelectorAll('.row').forEach(row => {
+    const i = +row.dataset.i, r = p.rows[i];
+    row.querySelectorAll('input[data-k]').forEach(inp => { inp.onfocus = () => lastField = inp; inp.oninput = () => { r[inp.dataset.k] = inp.value; save(); }; });
+    row.querySelectorAll('[data-need]').forEach(c => c.onchange = () => { r.needs = [...row.querySelectorAll('[data-need]:checked')].map(x => +x.dataset.need); save(); });
+    row.querySelectorAll('[data-act]').forEach(b => b.onclick = () => moveRow(i, b.dataset.act));
+  });
+}
+function moveRow(i, act) {
+  const p = cur(), R = p.rows;
+  const renum = (map) => R.forEach(r => r.needs = (r.needs || []).map(n => map(n)).filter(n => n != null));
+  if (act === 'del') { R.splice(i, 1); renum(n => n === i + 1 ? null : n > i + 1 ? n - 1 : n); }
+  else { const j = act === 'up' ? i - 1 : i + 1; if (j < 0 || j >= R.length) return; [R[i], R[j]] = [R[j], R[i]]; renum(n => n === i + 1 ? j + 1 : n === j + 1 ? i + 1 : n); }
+  R.forEach((r, k) => r.needs = (r.needs || []).filter(n => n <= k));
+  rows(); save();
+}
+function tiles() {
+  const p = cur(), el = $('#fakes');
+  const list = [...(p.fakes || []).map((f, i) => ({ f, i, kind: 'fake' })).filter(x => !x.f.preset), ...(p.extras || []).map((f, i) => ({ f, i, kind: 'extra' }))];
+  el.innerHTML = list.map(x => `<div class="t" data-kind="${x.kind}" data-i="${x.i}"><input type="text" data-k="text" value="${esc(x.f.text)}" placeholder="${x.kind === 'fake' ? 'Fake reason tile' : 'Extra (true, but not needed)'}"><input type="text" data-k="why" value="${esc(x.f.why || '')}" placeholder="${x.kind === 'fake' ? 'Why it isn\'t a reason (shown as the hint)' : '(extra: no hint needed)'}" ${x.kind === 'extra' ? 'disabled' : ''}><button class="ib" type="button" aria-label="Remove">&times;</button></div>`).join('');
+  el.querySelectorAll('.t').forEach(t => {
+    const arr = t.dataset.kind === 'fake' ? p.fakes : p.extras, o = arr[+t.dataset.i];
+    t.querySelectorAll('input').forEach(inp => { inp.onfocus = () => lastField = inp; inp.oninput = () => { o[inp.dataset.k] = inp.value; save(); }; });
+    t.querySelector('button').onclick = () => { arr.splice(+t.dataset.i, 1); tiles(); save(); };
+  });
+}
+function mine() {
+  $('#mine').innerHTML = '<span style="font-size:15px;color:var(--mute)">My proofs:</span>' + book.proofs.map((p, i) => `<button class="chip ${i === book.cur ? 'cur' : ''}" type="button" data-i="${i}">${esc(p.chip || 'Untitled')}</button>`).join('') + '<button class="btn" type="button" id="newP">New proof</button><button class="btn" type="button" id="dupP">Make a copy</button><button class="btn" type="button" id="delP">Delete this one</button>';
+  $('#mine').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { book.cur = +b.dataset.i; store.set('ts82-proof-editor', book); fill(); });
+  $('#newP').onclick = () => { book.proofs.push(blank()); book.cur = book.proofs.length - 1; fill(); save(); };
+  $('#dupP').onclick = () => { const c = structuredClone(cur()); c.id += '-copy'; c.chip = (c.chip + ' copy').slice(0, 24); book.proofs.push(c); book.cur = book.proofs.length - 1; fill(); save(); };
+  $('#delP').onclick = () => { if (!confirmDel()) return; book.proofs.splice(book.cur, 1); if (!book.proofs.length) book.proofs.push(blank()); book.cur = Math.max(0, book.cur - 1); fill(); save(); };
+}
+let delArmed = 0;
+function confirmDel() { const b = $('#delP'); if (Date.now() - delArmed < 4000) return true; delArmed = Date.now(); b.textContent = 'Click again to delete'; setTimeout(() => { if ($('#delP')) $('#delP').textContent = 'Delete this one'; }, 4000); return false; }
+
+// ---------- checks, link, preview ----------
+const norm = (s) => String(s || '').replace(/\s+/g, '').replace(/\.$/, '').toLowerCase();
+function checks() {
+  const p = cur(), out = [];
+  if (!p.chip.trim()) out.push(['bad', 'Give it a short name for the button.']);
+  if (!p.title.trim()) out.push(['bad', 'Give it a title.']);
+  p.rows.forEach((r, i) => { if (!r.statement.trim()) out.push(['bad', `Row ${i + 1} needs a statement.`]); if (!r.reason.trim()) out.push(['bad', `Row ${i + 1} needs a reason.`]); });
+  const last = p.rows[p.rows.length - 1];
+  if (p.show.trim() && last && norm(last.statement) !== norm(p.show)) out.push(['warn', `The last row says "${last.statement}" but Show that says "${p.show}". Students are told the last row must be what they were asked to show.`]);
+  const seen = {}; p.rows.forEach((r, i) => { const k = norm(r.statement); if (k && seen[k]) out.push(['warn', `Rows ${seen[k]} and ${i + 1} say the same thing.`]); seen[k] = seen[k] || i + 1; });
+  if (p.rows.length > 1 && !p.rows.some(r => (r.needs || []).length)) out.push(['warn', 'No row leans on another, so any order is marked right. Tick "Leans on" where a step uses an earlier one.']);
+  if (p.rows.length > 1 && last && !(last.needs || []).length) out.push(['warn', 'The last row leans on nothing, so a student could put it first. Usually it leans on the row just above.']);
+  const nf = (p.fakes || []).filter(f => f.preset || (f.text || '').trim()).length;
+  if (!nf) out.push(['warn', 'No fake tiles. The course\'s proofs usually have one or two, so students have to judge each reason.']);
+  if (p.fig?.type === 'image' && !p.fig.src) out.push(['warn', 'Pick a picture, or choose a drawing.']);
+  if (!out.length) out.push(['good', 'Ready to share.']);
+  $('#checks').innerHTML = out.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
+}
+async function encode(spec) {
+  const bytes = new TextEncoder().encode(JSON.stringify(spec));
+  let out = bytes, pre = 'j';
+  if ('CompressionStream' in window) { out = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); pre = 'z'; }
+  let b = ''; for (let i = 0; i < out.length; i += 8192) b += String.fromCharCode.apply(null, out.subarray(i, i + 8192));
+  return pre + btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+const builderURL = () => location.protocol === 'file:' ? 'https://stem-evcc.github.io/Geo-CAD/proofs.html' : new URL('../proofs.html', location.href).href;
+function specOut(p) { const s = structuredClone(p); s.fakes = (s.fakes || []).filter(f => f.preset || (f.text || '').trim()); s.extras = (s.extras || []).filter(x => (x.text || '').trim()); return s; }
+let t = 0;
+function update() {
+  checks(); clearTimeout(t);
+  t = setTimeout(async () => {
+    const code = await encode(specOut(cur()));
+    const url = builderURL() + '#p=' + code;
+    $('#link').value = url; $('#openLink').href = url;
+    const pv = $('#pv');
+    if (location.protocol !== 'file:') { if (!pv.src || !pv.src.startsWith(builderURL())) pv.src = url; else pv.contentWindow.location.hash = 'p=' + code; }
+  }, 350);
+}
+function save() { store.set('ts82-proof-editor', book); if (document.activeElement?.id === 'chip') mine(), $('#chip').focus(); update(); }
+for (const k of ['chip', 'title', 'tag', 'given', 'show', 'real']) { const el = $('#' + k); el.onfocus = () => lastField = el; el.oninput = () => { cur()[k] = el.value; save(); }; }
+$('#chip').onchange = () => mine();
+$('#givenFirst').onchange = (e) => { cur().givenFirst = e.target.checked; save(); };
+$('#fig').onchange = (e) => { const o = cur().fig || {}; cur().fig = e.target.value === 'rails' ? { type: 'rails', angle: o.angle || 62, labels: o.labels || [1, 5, 7] } : e.target.value === 'image' ? { type: 'image', src: o.src || '', alt: o.alt || '' } : { type: e.target.value }; figOpts(); save(); };
+document.querySelectorAll('[data-preset]').forEach(c => c.onchange = () => { const p = cur(); p.fakes = (p.fakes || []).filter(f => f.preset !== c.dataset.preset); if (c.checked) p.fakes.unshift({ preset: c.dataset.preset }); save(); });
+$('#addRow').onclick = () => { const p = cur(); p.rows.push({ statement: '', reason: '', needs: p.rows.length ? [p.rows.length] : [], hint: '' }); rows(); save(); $('#rows').lastElementChild.querySelector('input').focus(); };
+$('#addFake').onclick = () => { const p = cur(); p.fakes = p.fakes || []; p.fakes.push({ text: '', why: '' }); tiles(); save(); };
+$('#addExtra').onclick = () => { const p = cur(); p.extras = p.extras || []; p.extras.push({ text: '' }); tiles(); save(); };
+document.querySelectorAll('[data-sym]').forEach(b => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { const f = lastField; if (!f) return; const a = f.selectionStart ?? f.value.length, z = f.selectionEnd ?? a; f.value = f.value.slice(0, a) + b.dataset.sym + f.value.slice(z); f.focus(); f.setSelectionRange(a + 1, a + 1); f.dispatchEvent(new Event('input')); }; });
+$('#copyLink').onclick = async () => { const b = $('#copyLink'); try { await navigator.clipboard.writeText($('#link').value); b.textContent = 'Copied'; } catch (e) { $('#link').select(); document.execCommand('copy'); b.textContent = 'Copied'; } setTimeout(() => b.textContent = 'Copy', 1600); };
+$('#dlAll').onclick = () => { const blob = new Blob([JSON.stringify(book.proofs.map(specOut), null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'proofs-extra.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); };
+$('#imp').onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { let d = JSON.parse(r.result); if (!Array.isArray(d)) d = [d]; const ok = d.filter(x => x && Array.isArray(x.rows)); if (!ok.length) throw 0; book.proofs.push(...ok); book.cur = book.proofs.length - ok.length; fill(); save(); } catch (err) { $('#checks').insertAdjacentHTML('afterbegin', '<li class="bad">That file isn\'t a proof file from this editor.</li>'); } e.target.value = ''; }; r.readAsText(f); };
+fill();
+window.TS82PE = { book, encode, specOut };
+}
+</script>
+</body>
+</html>
