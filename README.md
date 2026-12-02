@@ -61,6 +61,6 @@ To keep a drawing or move it between computers, students use **Download** (a `.d
 
 ## Updating it
 
-Replace `index.html` with the newest `ts82-cad.html` (from the week's `4-ts82-cad/` folder in the TS 82 materials) and commit. The site updates in a minute or two. Students already on the page reload to get it.
+`index.html` (TS 82 CAD) and `3d/index.html` (Geo-CAD 3D) are built in STEM-EvCC/STEM102-tools from its shared engines (`cad-src/skins/ts82` and `cad3d-src/skins/ts82`): change them there, then copy `build/ts82/index.html` and `build/ts82-3d/index.html` here (its Copy TS 82 CAD to Geo-CAD workflow does it once a token is set). `3d/source/` here is the old copy of the 3D code. The site updates in a minute or two; students already on the page reload to get it.
 
 `.nojekyll` tells GitHub Pages to serve the file as it is.
