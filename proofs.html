@@ -14,7 +14,7 @@
   --card: #ffffff;
   --ink: #1d2433;
   --muted: #5b6475;
-  --teal: #0f766e;
+  --teal: #0f766e;   --on-teal: #ffffff;
   --teal-soft: #e6f4f2;
   --orange: #c2410c;
   --orange-soft: #fdf0e8;
@@ -33,13 +33,13 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #12161d; --card: #1a2029; --ink: #e8ecf2; --muted: #a3acba; --teal: #3fb8ab; --teal-soft: #15302d;
+    --paper: #12161d; --card: #1a2029; --ink: #e8ecf2; --muted: #a3acba; --teal: #3fb8ab; --on-teal: #0b1f1d; --teal-soft: #15302d;
     --orange: #f08a5d; --orange-soft: #33221a; --blue: #8fb0ff; --line: #354052; --good: #5ccf85; --good-soft: #17301f;
     --slot: #161b23; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #12161d; --card: #1a2029; --ink: #e8ecf2; --muted: #a3acba; --teal: #3fb8ab; --teal-soft: #15302d;
+  --paper: #12161d; --card: #1a2029; --ink: #e8ecf2; --muted: #a3acba; --teal: #3fb8ab; --on-teal: #0b1f1d; --teal-soft: #15302d;
   --orange: #f08a5d; --orange-soft: #33221a; --blue: #8fb0ff; --line: #354052; --good: #5ccf85; --good-soft: #17301f;
   --slot: #161b23; color-scheme: dark;
 }
@@ -61,9 +61,9 @@ nav.picker { display: grid; gap: 8px; margin: 14px 0 18px; }
 .chip { font: 700 14.5px/1 var(--body); padding: 9px 13px; border-radius: 999px; border: 1.5px solid var(--line);
   background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
 .chip:hover { border-color: var(--teal); }
-.chip[aria-current="page"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.chip[aria-current="page"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
 .chip .done { color: var(--good); font-size: 15px; }
-.chip[aria-current="page"] .done { color: #fff; }
+.chip[aria-current="page"] .done { color: var(--on-teal); }
 
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 .problem { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 18px; padding: 14px 18px; align-items: center; }
@@ -74,6 +74,8 @@ nav.picker { display: grid; gap: 8px; margin: 14px 0 18px; }
 .howto { color: var(--muted); font-size: 15px; }
 /* highlights: what a statement points at in the picture */
 :root { --hl-a: #2563eb; --hl-b: #db2777; --hl-ab: #7c3aed; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hl-a: #7aa7ff; --hl-b: #f472b6; --hl-ab: #b794f6; } }
+:root[data-theme="dark"] { --hl-a: #7aa7ff; --hl-b: #f472b6; --hl-ab: #b794f6; }
 .hl { opacity: 0; transition: opacity .18s; pointer-events: none; }
 .hl.wedge, .hl.tri { fill: var(--hl-a); }
 .hl.seg { stroke: var(--hl-a); stroke-width: 9; stroke-linecap: round; fill: none; }
@@ -141,7 +143,7 @@ nav.picker { display: grid; gap: 8px; margin: 14px 0 18px; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
 .btn { font: 700 16px/1 var(--body); padding: 12px 18px; border-radius: 8px; border: 1.5px solid var(--teal); background: var(--card); color: var(--teal); cursor: pointer; }
-.btn.primary { background: var(--teal); color: #fff; }
+.btn.primary { background: var(--teal); color: var(--on-teal); }
 .btn:hover { filter: brightness(1.06); }
 
 .coach { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: end; margin-top: 16px; }
@@ -219,7 +221,7 @@ footer.page a { color: var(--teal); }
         <p id="pgiven"></p>
         <p id="pshow"></p>
         <p class="real" id="preal"></p>
-        <p class="howto">Drag a tile into a row, or tap a tile and then tap a row. Drag it back to its tray to take it out. When a statement goes in, the picture lights up what it talks about.</p>
+        <p class="howto">Drag a tile into a row, or tap a tile and then tap a row. With a keyboard, press Enter on a tile, then on a row. Drag it back to its tray to take it out. When a statement goes in, the picture lights up what it talks about.</p>
       </div>
     </section>
 
@@ -677,6 +679,7 @@ function renderPicker() {
 }
 function renderProblem() {
   $("fig").innerHTML = P.fig(); $("fig-mini").innerHTML = P.fig(); active = null; lightUp(null);
+  { const sv = $("fig").querySelector("svg"); $("fig").setAttribute("aria-label", (sv && sv.getAttribute("aria-label")) || P.title); }
   $("ptag").textContent = P.tag;
   $("ptitle").textContent = P.title;
   $("pgiven").innerHTML = "<b>Given:</b> " + P.given;
@@ -707,11 +710,11 @@ function render() {
       const slot = document.createElement("div");
       const cid = place[k + i];
       slot.className = "slot " + (cid ? "filled" : "empty");
-      slot.dataset.slot = k + i; slot.dataset.kind = k; slot.tabIndex = 0;
-      slot.setAttribute("role", "button");
-      slot.setAttribute("aria-label", `Row ${i} ${k === "s" ? "statement" : "reason"}${cid ? ": " + cards[cid].text : ", empty"}`);
+      slot.dataset.slot = k + i; slot.dataset.kind = k;
+      if (cid) { slot.setAttribute("role", "group"); slot.setAttribute("aria-label", `Row ${i} ${k === "s" ? "statement" : "reason"}`); }
+      else { slot.tabIndex = 0; slot.setAttribute("role", "button"); slot.setAttribute("aria-label", `Row ${i} ${k === "s" ? "statement" : "reason"}, empty`); }
       slot.dataset.hint = k === "s" ? "Drop a statement" : "Drop a reason";
-      if (cid) slot.appendChild(tileEl(cards[cid]));
+      if (cid) { const t = tileEl(cards[cid]); t.setAttribute("aria-label", `${cards[cid].text} (row ${i} ${k === "s" ? "statement" : "reason"})`); slot.appendChild(t); }
       cell.appendChild(slot); row.appendChild(cell);
     });
     if (m && m.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = m.note; row.appendChild(n); }
@@ -733,7 +736,9 @@ function say(html, good) {
 
 /* ------------------------------------------------------------------ moving tiles */
 function slotOf(cid) { return Object.keys(place).find(s => place[s] === cid) || null; }
+function focusCard(cid) { const t = document.querySelector(`.tile[data-card="${cid}"]`); if (t) t.focus({ preventScroll: true }); }
 function moveTo(cid, target) {          // target: slot id, or "tray"
+  const kb = document.activeElement && document.activeElement !== document.body && !!document.activeElement.closest(".slot, .tray, .tile");
   const from = slotOf(cid);
   if (target === "tray") { if (from) delete place[from]; }
   else {
@@ -744,6 +749,7 @@ function moveTo(cid, target) {          // target: slot id, or "tray"
     place[target] = cid;
   }
   marks = null; selected = null; render();
+  if (kb) { if (target === "tray") { const tr = $("tray-" + cards[cid].kind); if (tr) tr.focus({ preventScroll: true }); } else focusCard(cid); }
   if (cards[cid].kind === "s") active = target === "tray" ? (active === cid ? null : active) : cid;
   showActive();
   return true;
@@ -807,7 +813,9 @@ function tapTile(cid) {
     const s = slotOf(cid);           // tapping a placed tile of the same kind while holding one: swap into its row
     if (s && cards[selected].kind === cards[cid].kind) { moveTo(selected, s); return; }
   }
+  const refocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.card === cid;
   selected = selected === cid ? null : cid; render();
+  if (refocus) focusCard(cid);
   if (selected) say("Now tap the row where it goes. Tap its tray to put it back.");
   if (selected && cards[cid].kind === "s") lightUp(cid, rowOfCard(cid)); else showActive();
 }

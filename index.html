@@ -50,7 +50,8 @@ svg.ic { width:20px; height:20px; display:block; fill:none; stroke:currentColor;
 #layerMenu { position:absolute; top:100%; left:0; z-index:20; min-width:230px; background:#2b3239; border:1px solid var(--line);
   box-shadow:0 6px 18px rgba(0,0,0,.45); display:none; padding:3px 0; }
 #layerMenu.show { display:block; }
-.lrow { display:flex; align-items:center; gap:8px; padding:4px 10px; cursor:pointer; }
+.lrow { display:flex; align-items:center; gap:8px; padding:4px 10px; cursor:pointer; width:100%; background:none; border:0; color:inherit; font:inherit; text-align:left; }
+.lrow:focus-visible, #colMenu .crow:focus-visible, #colMenu .cfree:focus-visible { outline:2px solid #7fb7f0; outline-offset:-2px; background:var(--hover); }
 .lrow:hover { background:var(--hover); }
 .lrow.dis { color:#6f7a85; cursor:default; }
 .lrow.dis:hover { background:none; }
@@ -104,7 +105,7 @@ svg.ic { width:20px; height:20px; display:block; fill:none; stroke:currentColor;
 #tipbar .tp { display:block; color:#d9c9b5; font-size:12px; margin-top:1px; }
 #tipbar code, #tipPop code { font-family:Consolas,Menlo,monospace; background:rgba(0,0,0,.25); padding:0 3px; border-radius:2px; }
 #tipPop { position:fixed; z-index:40; max-width:290px; background:#f7f3ea; color:#2a2f35; border:1px solid #c9b9a4; border-radius:4px;
-  padding:6px 9px; font-size:12px; line-height:1.4; box-shadow:0 3px 10px rgba(0,0,0,.35); display:none; pointer-events:none; }
+  padding:6px 9px; font-size:12px; line-height:1.4; box-shadow:0 3px 10px rgba(0,0,0,.35); display:none; pointer-events:auto; }
 #tipPop b { color:#8a3e24; } #tipPop code { background:#ece3d4; }
 /* dialogs */
 .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; z-index:30; }
@@ -150,7 +151,7 @@ svg.ic { width:20px; height:20px; display:block; fill:none; stroke:currentColor;
 #bunny .bub { position:relative; width:max-content; max-width:280px; background:#fffaf0; color:#2a2f35; border:2px solid #d8c6ae; border-radius:12px;
   padding:6px 24px 8px 11px; font-size:12.5px; line-height:1.42; box-shadow:0 4px 14px rgba(0,0,0,.45); margin-right:26px; }
 #bunny .bub::after { content:""; position:absolute; right:44px; bottom:-10px; border:9px solid transparent; border-top-color:#fffaf0; border-bottom:0; }
-#bunny .lab { display:block; font-size:10.5px; font-weight:800; letter-spacing:.09em; color:#b0532f; margin-bottom:1px; }
+#bunny .lab { display:block; font-size:10.5px; font-weight:800; letter-spacing:.09em; color:#8f3f22; margin-bottom:1px; }
 #bunny .bub code { font-family:Consolas,Menlo,monospace; background:#efe5d4; padding:0 3px; border-radius:2px; white-space:nowrap; }
 #bunny .x { position:absolute; top:2px; right:4px; border:none; background:none; color:#8a7a68; font-size:16px; line-height:1; cursor:pointer; padding:2px 4px; }
 #bunny .x:hover { color:#b0532f; }
@@ -228,6 +229,7 @@ svg.ic { width:20px; height:20px; display:block; fill:none; stroke:currentColor;
 #mGuide h3 span { flex:1; }
 #mGuide h3 button { padding:2px 10px; background:#3a424c; border:1px solid #57616c; font-size:12px; font-weight:400; }
 #guideBody { flex:1; overflow:auto; padding:6px 14px 14px; }
+#guideBody:focus-visible { outline:2px solid #7fb7f0; outline-offset:-2px; }
 .gintro { color:#c9d1d9; margin:6px 0 2px; font-size:12.5px; }
 .gsec h4 { margin:14px 0 0; color:#e9a98f; font-size:14px; }
 .gsub { margin:2px 0 7px; color:var(--muted); font-size:12px; }
@@ -380,12 +382,12 @@ body.dropping #dropZone { display:flex; }
 #colMenu { position:fixed; z-index:41; display:none; width:250px; padding:4px 0 8px; background:#2b3239; border:1px solid var(--line); box-shadow:0 8px 24px rgba(0,0,0,.45); font-size:12.5px; }
 #colMenu.show { display:block; }
 #colMenu .cmh { padding:6px 10px 3px; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-#colMenu .crow { display:flex; align-items:center; gap:8px; padding:4px 10px; cursor:pointer; }
+#colMenu .crow { display:flex; align-items:center; gap:8px; padding:4px 10px; cursor:pointer; width:100%; background:none; border:0; color:inherit; font:inherit; text-align:left; }
 #colMenu .crow:hover, #colMenu .cfree:hover { background:var(--hover); }
 #colMenu .crow .note { margin-left:auto; color:var(--muted); font-size:11px; }
 #colMenu .sw { width:14px; height:14px; border:1px solid #11161b; flex:none; }
 #colMenu .cgrid { display:grid; grid-template-columns:repeat(4, 1fr); gap:2px; padding:2px 8px; }
-#colMenu .cfree { display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 2px; cursor:pointer; font-size:10.5px; color:var(--muted); border-radius:3px; }
+#colMenu .cfree { display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 2px; cursor:pointer; font-size:10.5px; color:var(--muted); border-radius:3px; background:none; border:0; font-family:inherit; }
 #colMenu .cfree .sw { width:18px; height:18px; }
 #colMenu .cmnote { padding:6px 10px 0; color:var(--muted); font-size:11px; line-height:1.35; }
 @media (max-width: 1399px) { .panel .tools { padding:5px 3px; } .big { padding:5px 4px; min-width:44px; } .small { padding:2px 5px; } .panel .ptitle { padding:2px 4px; } }
@@ -494,8 +496,8 @@ body.dropping #dropZone { display:flex; }
       <button class="small" data-c="EXPLODE" title="EXPLODE (X)"><svg class="ic"><use href="#i-explode"/></svg>Explode</button></div>
   </div><div class="ptitle">Modify</div></div>
   <div class="panel"><div class="tools layercol"><div id="layerCtl">
-    <button id="layerBtn" title="Current layer. With objects selected, moves them to the layer you pick."><span class="sw"></span><span class="nm">SCORE</span><span>&#9662;</span></button>
-    <div id="layerMenu"></div></div><button class="colbtn" id="colBtnH" data-tip="colBtn" aria-haspopup="menu"><span class="sw"></span><span class="nm">Red: cuts</span><span>&#9662;</span></button></div><div class="ptitle">Layers and color</div></div>
+    <button id="layerBtn" aria-haspopup="menu" aria-expanded="false" title="Current layer. With objects selected, moves them to the layer you pick."><span class="sw"></span><span class="nm">SCORE</span><span>&#9662;</span></button>
+    <div id="layerMenu" role="menu" aria-label="Layer"></div></div><button class="colbtn" id="colBtnH" data-tip="colBtn" aria-haspopup="menu"><span class="sw"></span><span class="nm">Red: cuts</span><span>&#9662;</span></button></div><div class="ptitle">Layers and color</div></div>
   <div class="panel"><div class="tools">
     <div class="stack">
       <button class="small" data-c="DIST" title="DIST (DI): distance between two points"><svg class="ic"><use href="#i-measure"/></svg>Distance</button>
@@ -606,7 +608,7 @@ body.dropping #dropZone { display:flex; }
 </div>
 <div id="statusbar" role="contentinfo">
   <span class="mt on">Model</span><span class="mt">Layout1</span>
-  <span id="engineVer" title="The drawing engine this tool runs on. Tools showing the same stamp run the same engine.">Engine 1.2.0 · 44d3548</span>
+  <span id="engineVer" title="The drawing engine this tool runs on. Tools showing the same stamp run the same engine.">Engine 1.2.1 · 5e9097b</span>
   <span id="coords">0.00, 0.00, 0.00</span>
   <button class="tg on" id="tgGRID" title="Grid (F7)">GRID</button>
   <button class="tg" id="tgORTHO" title="Ortho (F8)">ORTHO</button>
@@ -645,8 +647,8 @@ body.dropping #dropZone { display:flex; }
   <label for="plotDev">Printer/plotter</label>
   <select id="plotDev"><option value="dxf">Laser file: DXF (for AutoCAD on the laser computer)</option><option value="svg">Laser file: SVG (for other laser software)</option></select>
   <label for="plotWhat">What to plot</label><select id="plotWhat"><option value="sheet">Limits: the laser bed</option></select>
-  <label>Plot scale</label><select disabled><option>1:1, millimeters</option></select>
-  <label>Plot style table</label><select disabled><option>None</option></select>
+  <label for="plotScale">Plot scale</label><select id="plotScale" disabled><option>1:1, millimeters</option></select>
+  <label for="plotStyle">Plot style table</label><select id="plotStyle" disabled><option>None</option></select>
   <p class="note" id="plotNote">Only red (CUT), blue (SCORE) and ENGRAVE lines plot. Gray DRAWN lines, the bed, the title block and the notes never plot.</p></div>
   <div class="row"><button data-close>Cancel</button><button class="pri" id="plotOk">OK</button></div></div></div>
 <div class="modal" id="mProject"><div class="dlg"><h3>Final project sheet</h3><div class="body">
@@ -706,17 +708,17 @@ body.dropping #dropZone { display:flex; }
   </ol>
   <p class="note">Geo-CAD 3D needs no sign-in: your parts save in that browser, or as a project file. Tinkercad and Onshape are websites outside TS 82 CAD: you sign in there, and your 3D work saves there.</p></div>
   <div class="row"><button id="b3svg">Save a 3D shape (SVG)</button><button class="pri" data-close>Close</button></div></div></div>
-<div class="modal" id="mGuide"><div class="dlg"><h3><span>Tool guide: every button, what it does, and how it works</span><button id="guidePrint" type="button">Print this page</button></h3>
-  <div id="guideBody"></div>
+<div class="modal" id="mGuide"><div class="dlg"><h3><span id="guideTitle">Tool guide: every button, what it does, and how it works</span><button id="guidePause" type="button" aria-pressed="false">Pause pictures</button><button id="guidePrint" type="button">Print this page</button></h3>
+  <div id="guideBody" tabindex="0" role="region" aria-labelledby="guideTitle"></div>
   <div class="row"><button class="pri" data-close>Close</button></div></div></div>
 
 <div class="modal" id="mWho"><div class="dlg"><h3>Who's drawing?</h3><div class="body">
-  <label for="whoName">Your first and last name</label><input type="text" id="whoName" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Ghost Fuentes">
+  <label for="whoName">Your first and last name</label><input type="text" id="whoName" maxlength="60" autocomplete="name" spellcheck="false" placeholder="Ghost Fuentes">
   <p class="note">Your drawings save by themselves in this browser, under your name, so they stay apart from other students' drawings on this computer.
   Your name stays on this computer. It isn't sent anywhere.</p></div>
   <div class="row"><button id="whoSkip">Skip for now</button><button class="pri" id="whoOk">Start drawing</button></div></div></div>
 <div class="modal" id="mDrawings"><div class="dlg"><h3>My drawings</h3><div class="body">
-  <div class="mdwho"><label for="mdName">Drawing as</label><input type="text" id="mdName" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Ghost Fuentes"><button id="mdSwitch" type="button">Switch</button></div>
+  <div class="mdwho"><label for="mdName">Drawing as</label><input type="text" id="mdName" maxlength="60" autocomplete="name" spellcheck="false" placeholder="Ghost Fuentes"><button id="mdSwitch" type="button">Switch</button></div>
   <div class="mdbar"><button id="mdNew" type="button"><svg class="ic"><use href="#i-new"/></svg>New drawing</button><button id="mdUp" type="button"><svg class="ic"><use href="#i-upload"/></svg>Upload a file</button><button id="mdDown" type="button"><svg class="ic"><use href="#i-download"/></svg>Download the open drawing</button></div>
   <div id="mdNote"></div>
   <div id="mdList"></div>
@@ -743,7 +745,7 @@ body.dropping #dropZone { display:flex; }
 <div id="tutDot" aria-hidden="true"><span>click here</span></div>
 <button id="tutPill" type="button"></button>
 <div id="dropZone" aria-hidden="true">Drop your .dxf to open it<span>It goes into My drawings as a new drawing.</span></div>
-<div class="modal" id="help"><div class="dlg"><h3>TS 82 CAD Help <span style="float:right;font-weight:400;color:var(--muted)">Engine 1.2.0 · 44d3548</span></h3><div class="body">
+<div class="modal" id="help"><div class="dlg"><h3>TS 82 CAD Help <span style="float:right;font-weight:400;color:var(--muted)">Engine 1.2.1 · 5e9097b</span></h3><div class="body">
   <p class="tuthelp"><b>New to TS 82 CAD?</b> Click <b>Tutorial</b> at the top, next to Build. Each lesson has you make something (a keychain tag, a right triangle, a bunny keychain) while a card shows you exactly where to click.</p>
   <p style="margin-top:0"><button type="button" id="helpGuide" style="padding:4px 10px;background:#2f5f8f;border:1px solid #3d8fd6">Tool guide: every button, with pictures</button> &nbsp;<span style="color:#9aa5b1;font-size:12px">Hover over any button for a quick picture of how it works.</span></p>
   <p style="margin-top:0">It works like AutoCAD: type a command, press Enter or Space, answer the prompt at the bottom. Enter on its own finishes a command, or repeats the last one. Esc cancels. <code>U</code> undoes.</p>
@@ -1308,8 +1310,10 @@ function entPathD(e) {
     return `M${p[0]} ${p[1]}A${e.r} ${e.r} 0 ${s > 180 ? 1 : 0} 1 ${q[0]} ${q[1]}`; }
   return "";
 }
+// On screen only: the laser blue (#0000FF) is too dark on the drawing background (1.7:1), so it shows lighter. Files keep #0000FF.
+function dispCol(c) { return String(c).toUpperCase() === "#0000FF" ? "#6B9BFF" : c; }
 function drawEnt(g, e, opts = {}) {
-  const L = LAYERS[e.layer] || LAYERS.DRAWN, col = entCol(e), op = L.lock ? 0.5 : 1;
+  const L = LAYERS[e.layer] || LAYERS.DRAWN, col = dispCol(entCol(e)), op = L.lock ? (e.type === "text" ? 0.75 : 0.5) : 1;
   if (e.type === "dim") return dimDraw(g, e, opts);
   if (e.type === "text") {
     const t = el("text", { transform:`matrix(1,0,0,-1,${e.x},${e.y})`, "font-size":e.h * TEXT_EM, fill:col, opacity:op,
@@ -1580,22 +1584,30 @@ const TOOLTIP = {
   tgTIPS:"<b>Tips</b> &middot; The helper above the command line: what each step wants. Click to turn it off or on.",
   tgBUNNY:"<b>Bunny</b> &middot; Pops up in the corner with a tip when something goes wrong, or after a minute with nothing happening. Click to turn it off or on.",
 };
+// A button's name starts with what it shows (the current layer or color too), then what the hover card says.
+function tipName(b) { if (!b || !b.dataset.said) return; const said = b.dataset.said, vis = b.textContent.replace(/\s+/g, " ").trim();
+  const hasVis = vis && new RegExp("^" + vis.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(said);
+  b.setAttribute("aria-label", vis && !hasVis ? `${vis}: ${said}` : said); }
 function tipsHover() {     // the hover cards: what each tool does, with a picture of how it works
-  const pop = $("tipPop"); let t = null;
-  const hide = () => { clearTimeout(t); pop.style.display = "none"; pop.innerHTML = ""; };
+  const pop = $("tipPop"); let t = null, out = null;
+  const hide = () => { clearTimeout(t); clearTimeout(out); pop.style.display = "none"; pop.innerHTML = ""; };
+  const later = () => { clearTimeout(t); clearTimeout(out); out = setTimeout(hide, 300); };   // time to move the pointer onto the card
+  pop.addEventListener("mouseenter", () => clearTimeout(out)); pop.addEventListener("mouseleave", hide);
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && pop.style.display === "block") { ev.preventDefault(); ev.stopPropagation(); hide(); } }, true);
   document.querySelectorAll("[data-c], #layerBtn, .tg, #tabs .tab, #ltSel, .colbtn").forEach(b => {
     const key = TOOLTIP[b.dataset.c] ? b.dataset.c : (b.dataset.tip || b.id), html = TOOLTIP[key]; if (!html) return;
     const said = html.replace(/<[^>]+>/g, "").replace(/&middot;/g, ":").replace(/\s+/g, " ").trim(), vis = b.textContent.replace(/\s+/g, " ").trim();
     const hasVis = vis && new RegExp("^" + vis.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(said);
-    b.setAttribute("aria-label", vis && !hasVis ? `${vis}: ${said}` : said); b.removeAttribute("title");
-    b.addEventListener("mouseenter", () => { clearTimeout(t); t = setTimeout(() => {
+    b.dataset.said = said; b.setAttribute("aria-label", vis && !hasVis ? `${vis}: ${said}` : said); b.removeAttribute("title");
+    const show = () => { clearTimeout(t); clearTimeout(out); t = setTimeout(() => {
       let pic = ""; try { pic = DEMO[key] ? `<div class="demo">${DEMO[key]()}</div>` : ""; } catch (e) { pic = ""; }
       pop.innerHTML = pic + html + (pic ? `<span class="more">More in the Tool guide (the tiles button at the top).</span>` : "");
       pop.classList.toggle("wide", !!pic); reduceMotion(pop); pop.style.display = "block";
       const r = b.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
       let y = r.bottom + 6; if (y + h > innerHeight - 6) y = r.top - h - 6;
-      pop.style.left = Math.min(Math.max(6, r.left), innerWidth - w - 6) + "px"; pop.style.top = y + "px"; }, 350); });
-    b.addEventListener("mouseleave", hide); b.addEventListener("mousedown", hide);
+      pop.style.left = Math.min(Math.max(6, r.left), innerWidth - w - 6) + "px"; pop.style.top = y + "px"; }, 350); };
+    b.addEventListener("mouseenter", show); b.addEventListener("mouseleave", later); b.addEventListener("mousedown", hide);
+    b.addEventListener("focus", () => { if (b.matches(":focus-visible")) show(); }); b.addEventListener("blur", hide); b.addEventListener("click", hide);
   });
 }
 
@@ -1604,9 +1616,12 @@ function tipsHover() {     // the hover cards: what each tool does, with a pictu
 function buildLayerMenu() {
   const m = $("layerMenu"); m.innerHTML = "";
   for (const [name, L] of Object.entries(LAYERS)) {
-    const r = document.createElement("div"); r.className = "lrow" + (L.lock ? " dis" : "") + (name === cur ? " on" : "");
-    r.innerHTML = `<span class="sw" style="background:${L.color}"></span><span>${name}</span><span class="note">${L.note}</span>`;
-    if (!L.lock) r.addEventListener("mousedown", ev => { ev.preventDefault(); pickLayer(name); m.classList.remove("show"); });
+    const r = document.createElement("button"); r.type = "button"; r.className = "lrow" + (L.lock ? " dis" : "") + (name === cur ? " on" : "");
+    r.setAttribute("role", "menuitemradio"); r.setAttribute("aria-checked", name === cur ? "true" : "false"); r.tabIndex = -1;
+    r.innerHTML = `<span class="sw" style="background:${dispCol(L.color)}"></span><span>${name}</span><span class="note">${L.note}</span>`;
+    if (!L.lock) { r.addEventListener("mousedown", ev => { ev.preventDefault(); pickLayer(name); m.classList.remove("show"); layerBtnSync(); });
+      r.addEventListener("click", ev => { if (ev.detail !== 0) return; pickLayer(name); m.classList.remove("show"); layerBtnSync(); $("layerBtn").focus(); }); }
+    else r.disabled = true;
     m.appendChild(r);
   }
 }
@@ -1619,7 +1634,7 @@ function pickLayer(name) {
   if (LASER.has(name)) curCol = null; setLayer(name); colRefresh(); log(`Current layer: ${name}`);
 }
 function setLayer(l) { cur = l; refreshLayerBtn(); save(); }
-function refreshLayerBtn() { colRefresh(); const L = LAYERS[cur]; $("layerBtn").querySelector(".sw").style.background = L.color; $("layerBtn").querySelector(".nm").textContent = cur; buildLayerMenu(); }
+function refreshLayerBtn() { colRefresh(); const L = LAYERS[cur]; $("layerBtn").querySelector(".sw").style.background = dispCol(L.color); $("layerBtn").querySelector(".nm").textContent = cur; buildLayerMenu(); tipName($("layerBtn")); }
 
 // ═══════════════════════════ asking for input ═══════════════════════════
 function ask(kind, prompt, opts = {}) { return new Promise((resolve, reject) => { req = { kind, prompt, opts, resolve, reject }; setPrompt(prompt); overlay(); tipsShow(); }); }
@@ -1700,7 +1715,7 @@ async function run(text) {
   if (name === "download") { log("Command: DOWNLOAD"); libDownload(); return; }
   if (name === "upload") { log("Command: UPLOAD"); FILES.open(); return; }
   if (name === "tutorial") { log("Command: TUTORIAL"); setTab("tutor"); return; }
-  if (name === "color") { log("Command: COLOR"); colOpen(); return; }
+  if (name === "color") { log("Command: COLOR"); colOpen(); menuFocus($("colMenu")); return; }
   if (name === "project") { showModal("mProject"); return; }
   if (["new", "open", "qsave", "saveas", "plot"].includes(name)) { log("Command: " + NAMES[name]); FILES[name](); return; }
   if (!PICKFIRST.has(name)) { selection.clear(); render(); }
@@ -2071,7 +2086,7 @@ function dlgFocusables(m) { return [...m.querySelectorAll("button,input,select,t
 document.querySelectorAll(".modal").forEach((m, i) => {
   m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
   const h = m.querySelector("h3,h2"); if (h) { if (!h.id) h.id = "dlgT" + i; m.setAttribute("aria-labelledby", h.id); if (h.tagName === "H3") h.setAttribute("aria-level", "2"); }
-  new MutationObserver(() => { if (m.classList.contains("show") && !m.contains(document.activeElement)) setTimeout(() => { const f = dlgFocusables(m); (m.querySelector("input[type=text]:not([disabled])") || f.find(e => e.matches(".pri")) || f[0] || m).focus(); }, 30); }).observe(m, { attributes:true, attributeFilter:["class"] });
+  new MutationObserver(() => { if (m.classList.contains("show") && !m.contains(document.activeElement)) setTimeout(() => { const f = dlgFocusables(m); (m.querySelector("textarea:not([disabled]), input[type=text]:not([disabled])") || f.find(e => e.matches(".pri")) || f[0] || m).focus(); }, 30); }).observe(m, { attributes:true, attributeFilter:["class"] });
   m.addEventListener("keydown", ev => { if (ev.key !== "Tab") return; const f = dlgFocusables(m); if (!f.length) return;
     if (ev.shiftKey && document.activeElement === f[0]) { ev.preventDefault(); f[f.length - 1].focus(); }
     else if (!ev.shiftKey && document.activeElement === f[f.length - 1]) { ev.preventDefault(); f[0].focus(); } });
@@ -2310,13 +2325,36 @@ document.addEventListener("keydown", ev => {
   if (ctrl && k === "s") { ev.preventDefault(); run(ev.shiftKey ? "SAVEAS" : "QSAVE"); return; }
   if (ctrl && k === "o") { ev.preventDefault(); run("OPEN"); return; }
   if (ctrl && k === "p") { ev.preventDefault(); run("PLOT"); return; }
-  if (document.activeElement !== cmdIn && document.activeElement !== $("saveName") && ev.key.length === 1 && !ctrl) cmdIn.focus();
+  const ae = document.activeElement;       // typing goes to the command line, but Space still presses a focused button, and form fields keep their keys
+  if (ae && (ae.closest("#layerMenu, #colMenu") || (ae !== cmdIn && ae.matches("input, select, textarea")))) return;
+  if (ev.key === " " && ae && ae.matches("button, [role=button], [role=tab], summary")) return;
+  if (ae !== cmdIn && ae !== $("saveName") && ev.key.length === 1 && !ctrl) cmdIn.focus();
 });
 
 // ═══════════════════════════ buttons, menus and dialogs ═══════════════════════════
-function closeMenus() { $("layerMenu").classList.remove("show"); const cm = $("colMenu"); if (cm) cm.classList.remove("show"); }
+function closeMenus() { $("layerMenu").classList.remove("show"); const cm = $("colMenu"); if (cm) cm.classList.remove("show");
+  $("layerBtn").setAttribute("aria-expanded", "false"); document.querySelectorAll(".colbtn").forEach(b => b.setAttribute("aria-expanded", "false")); }
+function layerBtnSync() { $("layerBtn").setAttribute("aria-expanded", $("layerMenu").classList.contains("show") ? "true" : "false"); }
+// Keyboard in the Layer and Color lists: arrows move, Home and End jump, Esc or Tab closes and goes back to the button.
+function menuItems(m) { return [...m.querySelectorAll("button:not([disabled])")]; }
+function menuFocus(m) { const it = menuItems(m); if (!it.length) return; (it.find(b => b.getAttribute("aria-checked") === "true" || b.classList.contains("on")) || it[0]).focus(); }
+function menuKeys(m, back) {
+  m.addEventListener("keydown", ev => {
+    const it = menuItems(m), i = it.indexOf(document.activeElement);
+    const go = j => { ev.preventDefault(); ev.stopPropagation(); it[(j + it.length) % it.length].focus(); };
+    if (ev.key === "ArrowDown" || ev.key === "ArrowRight") return go(i + 1);
+    if (ev.key === "ArrowUp" || ev.key === "ArrowLeft") return go(i - 1);
+    if (ev.key === "Home") return go(0);
+    if (ev.key === "End") return go(it.length - 1);
+    if (ev.key === "Escape" || ev.key === "Tab") { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); }
+      const b = back(); closeMenus(); if (b && b.getClientRects().length) b.focus(); else cmdIn.focus(); }
+  });
+}
+menuKeys($("layerMenu"), () => $("layerBtn"));
+menuKeys($("colMenu"), () => $(($("colMenu").dataset.for) || "colBtnH"));
 document.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => { run(b.dataset.c); if (!document.querySelector(".modal.show")) cmdIn.focus(); }));
-$("layerBtn").addEventListener("click", ev => { ev.stopPropagation(); buildLayerMenu(); $("layerMenu").classList.toggle("show"); });
+$("layerBtn").addEventListener("click", ev => { ev.stopPropagation(); buildLayerMenu(); $("layerMenu").classList.toggle("show"); layerBtnSync();
+  if (ev.detail === 0 && $("layerMenu").classList.contains("show")) menuFocus($("layerMenu")); });
 document.addEventListener("mousedown", ev => { if (!$("layerCtl").contains(ev.target) && !ev.target.closest("#colMenu, .colbtn")) closeMenus(); });
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", hideModals));
 $("newProject").addEventListener("click", () => { hideModals(); if (busy) cancelReq(); loadTemplate("project", START_MSG.project); setTab("build"); });
@@ -3721,7 +3759,12 @@ function guideHtml() {
         `<p>${what}</p><ol>${how.map(s => `<li>${tipHtml(s)}</li>`).join("")}</ol></div></article>`;
     }).join("") + `</div></section>`).join("");
 }
-function showGuide() { const b = $("guideBody"); b.innerHTML = guideHtml(); reduceMotion(b); showModal("mGuide"); b.scrollTop = 0; }
+var guidePaused = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+function guideMotion() { const b = $("guideBody"), btn = $("guidePause");
+  b.querySelectorAll("svg").forEach(s => { try { if (guidePaused) { s.pauseAnimations(); s.setCurrentTime(DUR * 0.95); } else s.unpauseAnimations(); } catch (e) {} });
+  btn.textContent = guidePaused ? "Play pictures" : "Pause pictures"; btn.setAttribute("aria-pressed", guidePaused ? "true" : "false"); }
+function showGuide() { const b = $("guideBody"); b.innerHTML = guideHtml(); reduceMotion(b); guideMotion(); showModal("mGuide"); b.scrollTop = 0; }
+$("guidePause").addEventListener("click", () => { guidePaused = !guidePaused; guideMotion(); });
 $("guidePrint").addEventListener("click", () => { document.body.classList.add("pg"); setTimeout(() => window.print(), 50); });
 window.addEventListener("afterprint", () => document.body.classList.remove("pg"));
 
@@ -4790,13 +4833,13 @@ function colRefresh() {
   if (sel.length) { const ls = sel.map(colLabel); L = ls.every(l => l.t === ls[0].t) ? ls[0] : { sw:"linear-gradient(135deg,#FF0000 0 33%,#00FF00 33% 66%,#7F00FF 66%)", t:"Mixed" }; }
   else L = curCol && !LASER.has(cur) ? { sw:curCol, t:`${colName(curCol)}: never cuts` } : colLabel({ layer:cur });
   const key = L.sw + L.t; if (key === colRefresh.last) return; colRefresh.last = key;
-  document.querySelectorAll(".colbtn").forEach(b => { b.querySelector(".sw").style.background = L.sw; b.querySelector(".nm").textContent = L.t; });
+  document.querySelectorAll(".colbtn").forEach(b => { b.querySelector(".sw").style.background = dispCol(L.sw); b.querySelector(".nm").textContent = L.t; tipName(b); });
 }
 function colMenuHtml() {
   return `<div class="cmh">Color tells the machine</div>` +
-    MCOL.map(m => `<div class="crow" data-layer="${m.layer}" role="menuitem"><span class="sw" style="background:${LAYERS[m.layer].color}"></span><b>${m.name}</b><span class="note">${m.what}${m.layer === "ENGRAVE" ? " (black in the laser file)" : ""}</span></div>`).join("") +
+    MCOL.map(m => `<button type="button" tabindex="-1" class="crow" data-layer="${m.layer}" role="menuitem"><span class="sw" style="background:${dispCol(LAYERS[m.layer].color)}"></span><b>${m.name}</b><span class="note">${m.what}${m.layer === "ENGRAVE" ? " (black in the laser file)" : ""}</span></button>`).join("") +
     `<div class="cmh">For drawing only: these never cut</div><div class="cgrid">` +
-    FCOL.map(([n, h]) => `<div class="cfree" data-col="${h}" role="menuitem" title="${n}: never cuts"><span class="sw" style="background:${h}"></span><span>${n}</span></div>`).join("") +
+    FCOL.map(([n, h]) => `<button type="button" tabindex="-1" class="cfree" data-col="${h}" role="menuitem" aria-label="${n}: for drawing only, never cuts" title="${n}: never cuts"><span class="sw" style="background:${h}"></span><span>${n}</span></button>`).join("") +
     `</div><div class="cmnote">Pick lines first to change them. With nothing picked, new lines come out in that color.</div>`;
 }
 function colOpen(btn) {
@@ -4804,7 +4847,7 @@ function colOpen(btn) {
   if (m.classList.contains("show") && m.dataset.for === (btn && btn.id)) { m.classList.remove("show"); return; }
   btn = btn || [...document.querySelectorAll(".colbtn")].find(b => b.getClientRects().length && !b.closest(".rtab.hide"));
   if (!btn) { setTab("home"); btn = $("colBtnH"); }
-  m.innerHTML = colMenuHtml(); m.dataset.for = btn.id; m.classList.add("show");
+  m.innerHTML = colMenuHtml(); m.dataset.for = btn.id; m.classList.add("show"); btn.setAttribute("aria-expanded", "true");
   const r = btn.getBoundingClientRect(); m.style.left = Math.min(r.left, innerWidth - m.offsetWidth - 8) + "px"; m.style.top = (r.bottom + 2) + "px";
 }
 function colApply(ch) {
@@ -4835,10 +4878,15 @@ function colApply(ch) {
   else { if (LASER.has(cur)) setLayer("DRAWN"); curCol = ch.col; log(`New lines come out ${colName(ch.col).toLowerCase()}. ${colName(ch.col)} never cuts (layer ${cur}). Pick Red, Blue or White to cut again.`, "ok"); }
   colRefresh();
 }
-document.querySelectorAll(".colbtn").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); colOpen(b); }));
+document.querySelectorAll(".colbtn").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); colOpen(b); if (ev.detail === 0) menuFocus($("colMenu")); }));
 $("colMenu").addEventListener("mousedown", ev => {
   ev.preventDefault(); const r = ev.target.closest(".crow, .cfree"); if (!r) return;
   colApply(r.dataset.layer ? { layer:r.dataset.layer } : { col:r.dataset.col }); if (!document.querySelector(".modal.show")) cmdIn.focus();
+});
+$("colMenu").addEventListener("click", ev => {        // keyboard Enter or Space on a color
+  const r = ev.target.closest(".crow, .cfree"); if (!r || ev.detail !== 0) return;
+  const back = $(($("colMenu").dataset.for) || "colBtnH"); colApply(r.dataset.layer ? { layer:r.dataset.layer } : { col:r.dataset.col });
+  closeMenus(); if (back && back.getClientRects().length) back.focus(); else cmdIn.focus();
 });
 const colRender0 = render; render = function () { colRender0(); colRefresh(); };
 Object.assign(ALIAS, { COLOR:"color", COLOUR:"color", COL:"color" }); Object.assign(NAMES, { color:"COLOR" });
@@ -5031,7 +5079,7 @@ if (restore()) {
 tipsHover(); if (tpl === "project" || /build/i.test(location.hash)) setTab("build");
 setPrompt(""); render(); cmdIn.focus(); bunnyHello(); libInit();
 if (/tools|guide/i.test(location.hash) && !/class=/i.test(location.hash)) showGuide();     // index.html#tools opens the tool guide, for a link in Canvas
-window.ENGINE = { version:"1.2.0", hash:"44d3548", skin:"ts82" };
+window.ENGINE = { version:"1.2.1", hash:"5e9097b", skin:"ts82" };
 window.ts82 = { toScr:p => { const r = cv.getBoundingClientRect(), s = toScr(p); return [s[0] + r.left, s[1] + r.top]; },
   ents:() => JSON.parse(JSON.stringify(ents)), laserSVG, dxf:drawingDXF, laserDXF:() => dxfText(laserList()), parseDXF,
   zoom:(x0, y0, x1, y1) => { fitBox(x0, y0, x1, y1, 10); render(); }, view:() => ({ ...view }), busy:() => busy, tog:() => ({ ...tog }),
