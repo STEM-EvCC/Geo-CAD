@@ -7,7 +7,7 @@
 <style>
 :root {
   --frame:#262c33; --chrome:#2f363e; --ribbon:#3a424c; --ribbon2:#343b44; --line:#4a535e; --text:#e3e7eb;
-  --muted:#9aa5b1; --accent:#3d8fd6; --model:#212830; --cmd:#2b3138; --hover:#46505b;
+  --muted:#b0bac4; --accent:#3d8fd6; --model:#212830; --cmd:#2b3138; --hover:#46505b;
 }
 * { box-sizing:border-box; }
 html, body { height:100%; margin:0; }
@@ -17,10 +17,16 @@ button { font:inherit; color:inherit; background:none; border:1px solid transpar
 button:hover { background:var(--hover); border-color:var(--line); }
 svg.ic { width:20px; height:20px; display:block; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
 /* title bar with quick access tools */
-#appbar { flex:none; height:32px; display:flex; align-items:center; gap:2px; padding:0 8px; background:var(--frame); }
+#appbar { flex:none; height:32px; display:flex; align-items:center; gap:2px; padding:0 8px; background:var(--frame); overflow-x:auto; overflow-y:hidden; }
+#appbar > * { flex-shrink:0; }
+#appbar .title { flex-shrink:1; min-width:0; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0; }
+:focus-visible { outline:2px solid #7cc0ff; outline-offset:1px; }
+#cmd:focus-visible { outline:none; }
+#cmdbar:focus-within { box-shadow:inset 0 0 0 2px #7cc0ff; }
 #appbar .brand { display:flex; align-items:center; gap:7px; margin-right:10px; font-weight:600; letter-spacing:.02em; }
-#appbar .brand b { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:4px;
-  background:#c4735a; color:#fff; font-size:10px; letter-spacing:0; }
+#appbar .brand b { display:inline-flex; align-items:center; justify-content:center; min-width:22px; padding:0 3px; box-sizing:border-box; height:22px; border-radius:4px;
+  background:#9b4b33; color:#fff; font-size:10px; letter-spacing:0; }
 #appbar .qat { padding:4px 5px; }
 #appbar .sep { width:1px; height:18px; background:var(--line); margin:0 5px; }
 #appbar .title { flex:1; text-align:center; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -81,8 +87,10 @@ svg.ic { width:20px; height:20px; display:block; fill:none; stroke:currentColor;
 #ac div span { color:var(--muted); margin-left:8px; font-family:"Segoe UI",system-ui,sans-serif; }
 #ac div.on span, #ac div:hover span { color:#e8f1fb; }
 /* status bar */
-#statusbar { flex:none; height:28px; display:flex; align-items:center; gap:4px; padding:0 8px; background:var(--chrome); border-top:1px solid #1b2026; font-size:12px; }
+#statusbar { flex:none; height:28px; display:flex; align-items:center; gap:4px; padding:0 8px; background:var(--chrome); border-top:1px solid #1b2026; font-size:12px; overflow-x:auto; overflow-y:hidden; }
+#statusbar > * { flex-shrink:0; }
 #statusbar .mt { padding:3px 12px; color:var(--muted); border-radius:3px; }
+#engineVer { margin-left:10px; color:var(--muted); font-size:11px; font-family:Consolas,Menlo,monospace; }
 #statusbar .mt.on { color:var(--text); background:var(--ribbon); }
 #coords { margin-left:auto; color:var(--muted); font-family:Consolas,Menlo,monospace; min-width:200px; text-align:right; padding-right:8px; }
 .tg { padding:2px 7px; font-size:11.5px; letter-spacing:.03em; color:var(--muted); }
@@ -112,21 +120,13 @@ svg.ic { width:20px; height:20px; display:block; fill:none; stroke:currentColor;
 .dlg .note { color:var(--muted); font-size:12px; margin-top:10px; }
 #mNew .dlg { width:min(780px, calc(100% - 24px)); }
 #mMap .dlg { width:min(640px, calc(100% - 24px)); max-height:calc(100% - 30px); overflow:auto; }
-.mtabs { display:grid; grid-template-columns:1fr 1fr; border:1px solid #57616c; margin-bottom:10px; }
-.mtabs button { padding:9px 6px; background:#262c33; border:0; font-weight:600; }
-.mtabs button + button { border-left:1px solid #57616c; }
-.mtabs button.on { background:#2f5f8f; color:#fff; }
 .mapdrop { border:2px dashed #57616c; padding:22px 14px; text-align:center; background:#262c33; line-height:2.2; }
 .mapdrop.over { border-color:#3d8fd6; background:#283442; }
 .mapdrop button, .mapline button { padding:5px 12px; background:#3a424c; border:1px solid #57616c; }
 .mapline { display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-top:8px; }
 .mapline label { margin:0; }
 .mapline input[type=range] { width:150px; display:block; margin-top:6px; }
-#mapCell { width:110px !important; font-size:18px !important; font-weight:700; }
-.mapword { padding-bottom:6px; } #mapWord { font-size:18px; color:#ffd27a; }
 .mapchk { display:flex !important; align-items:center; gap:6px; padding-bottom:4px; }
-.mapline button.mapok { background:#2f5f8f; border-color:#3d8fd6; font-weight:600; }
-.mapline button.mapok:disabled { opacity:.45; }
 .mapset { border-top:1px solid #1b2026; margin-top:12px; padding-top:6px; }
 .mapnote { color:var(--muted); font-size:12px; margin:8px 0 0; }
 .choice { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:8px; }
@@ -454,8 +454,9 @@ body.dropping #dropZone { display:flex; }
     <symbol id="i-help" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M7.8 7.6a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.6v.4"/><circle cx="10" cy="14.4" r=".8" fill="currentColor"/></symbol>
   </defs>
 </svg>
-<div id="appbar">
-  <div class="brand"><b>82</b>TS 82 CAD</div>
+<div id="appbar" role="banner">
+  <h1 class="sr">TS 82 CAD</h1>
+  <div class="brand" aria-hidden="true"><b>82</b>TS 82 CAD</div>
   <button class="qat" data-c="NEW" title="New (NEW)"><svg class="ic"><use href="#i-new"/></svg></button>
   <button class="qat" data-c="OPEN" title="Open (Ctrl+O)"><svg class="ic"><use href="#i-open"/></svg></button>
   <button class="qat" data-c="MYDRAWINGS" title="My drawings"><svg class="ic"><use href="#i-drawings"/></svg></button>
@@ -471,7 +472,7 @@ body.dropping #dropZone { display:flex; }
   <button class="qat" data-c="HELP" title="Help (F1)"><svg class="ic"><use href="#i-help"/></svg></button>
 </div>
 <div id="tabs" role="tablist"><button class="tab on" id="tabHome" data-tab="home" role="tab" aria-selected="true">Home</button><button class="tab" id="tabBuild" data-tab="build" role="tab" aria-selected="false">Build<span class="dot" title="New"></span></button><button class="tab" id="tabTutor" data-tab="tutor" role="tab" aria-selected="false">Tutorial<span class="dot" title="New"></span></button></div>
-<div id="ribbon">
+<div id="ribbon" role="region" aria-label="Ribbon">
   <div class="rtab" data-tab="home" role="tabpanel" aria-label="Home">
   <div class="panel"><div class="tools">
     <button class="big" data-c="LINE" title="LINE (L)"><svg class="ic"><use href="#i-line"/></svg>Line</button>
@@ -590,21 +591,22 @@ body.dropping #dropZone { display:flex; }
   </div><div class="ptitle">Tutorial</div></div>
   </div>
 </div>
-<div id="filetabs"><span class="on" id="fileTab">Drawing1</span></div>
-<div id="stage">
-  <svg id="cv" xmlns="http://www.w3.org/2000/svg"><g id="grid"></g><g id="under"></g><g id="fixed"></g><g id="world"></g><g id="ov"></g></svg>
+<div id="filetabs" role="region" aria-label="Open drawing"><span class="on" id="fileTab">Drawing1</span></div>
+<div id="stage" role="main">
+  <svg id="cv" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Drawing area. To hear what is in the drawing, type LIST, then ALL, then press Enter twice."><g id="grid"></g><g id="under"></g><g id="fixed"></g><g id="world"></g><g id="ov"></g></svg>
   <div id="dyn"></div>
   <input id="texted" autocomplete="off" spellcheck="false">
   <div id="toast"></div>
   <div id="bunny" aria-hidden="true"><div class="bub" role="status"><button class="x" title="Thanks, bunny" aria-label="Close the tip">&times;</button><span class="lab"></span><span class="txt"></span><button class="act" type="button"></button></div><img alt="" title="Click to send the bunny away"></div>
   <div id="cmdwrap">
     <div id="tipbar" aria-live="polite"></div>
-    <div id="hist"></div>
-    <div id="cmdbar"><span class="glyph">&#9656;</span><span id="prompt"></span><input id="cmd" placeholder="Type a command" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command line"><div id="ac"></div></div>
+    <div id="hist" role="log" aria-live="polite" aria-label="Command history"></div>
+    <div id="cmdbar"><span class="glyph">&#9656;</span><span id="prompt" aria-live="polite"></span><input id="cmd" placeholder="Type a command" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command line" aria-describedby="prompt"><div id="ac"></div></div>
   </div>
 </div>
-<div id="statusbar">
+<div id="statusbar" role="contentinfo">
   <span class="mt on">Model</span><span class="mt">Layout1</span>
+  <span id="engineVer" title="The drawing engine this tool runs on. Tools showing the same stamp run the same engine.">Engine 1.2.0 · 44d3548</span>
   <span id="coords">0.00, 0.00, 0.00</span>
   <button class="tg on" id="tgGRID" title="Grid (F7)">GRID</button>
   <button class="tg" id="tgORTHO" title="Ortho (F8)">ORTHO</button>
@@ -619,7 +621,6 @@ body.dropping #dropZone { display:flex; }
   <p style="margin:0 0 8px">Start from:</p>
   <div class="choice">
     <button id="newProject" class="hl"><b>Final project</b><span>The 12 x 12 in laser sheet and the dashed 4 x 4 in box for your router or waterjet part. Opens the Build tab.</span></button>
-    <button id="newTile"><b>Place that matters tile</b><span>STEM 102. A 150 mm laser area for your hex tile. Map image (Build tab) puts a map under it to trace.</span></button>
     <button id="newWeek7"><b>Week 7 rails (blank)</b><span>The grid and the Week 7 title block, with nothing drawn. You draw both rails and the transversal yourself (Week 7 packet page 4).</span></button>
     <button id="newPaver"><b>Permeable paver</b><span>Week 5. The 60 mm paver: draw two or more holes in the gray square, then turn them a quarter and a half (paver sheet, side 2).</span></button>
     <button id="newStarter"><b>Starter</b><span>The gray 120 x 90 plate, ready for packet page 3. Same as Starter.dwg.</span></button>
@@ -662,23 +663,10 @@ body.dropping #dropZone { display:flex; }
   <p class="note">Everything is in mm: 1 in = 25.4 mm. The drawing on screen now is replaced. Save it first if you need it.</p></div>
   <div class="row"><button data-close>Cancel</button><button class="pri" id="projOk">Start</button></div></div></div>
 <div class="modal" id="mMap"><div class="dlg"><h3>Map image: a map under your drawing, to trace</h3><div class="body">
-  <div class="mtabs" role="tablist"><button type="button" data-mt="own" class="on">My own image</button><button type="button" data-mt="class">Class map from your teacher</button></div>
   <div id="mapOwn">
     <div class="mapdrop" id="mapDrop"><b>Drag a picture here</b>, paste a screenshot (Ctrl+V), or <button type="button" id="mapPick">Choose a file</button><input type="file" id="mapFile" accept="image/*" hidden></div>
-    <p class="mapnote">Get the map's scale bar in the picture: next you click its two ends and type how long it really is. OpenStreetMap (Share, then Image) or the county's map site work well, and so does a phone photo of a paper map. Pick any place you care about; you don't need to show your own street.</p>
+    <p class="mapnote">Get the map's scale bar in the picture: next you click its two ends and type how long it really is. OpenStreetMap (Share, then Image) or the county's map site work well, and so does a phone photo of a paper map. </p>
     <p class="mapnote">The picture stays on this computer, saves with your drawing in My drawings, and never goes in the laser file.</p>
-  </div>
-  <div id="mapClass" hidden>
-    <div class="mapline"><label style="flex:1">Class code (from your teacher)<input type="text" id="mapCode" placeholder="like stem102-riverbend" autocomplete="off" spellcheck="false"></label><button type="button" id="mapCodeGo">Open</button><button type="button" id="mapClassPick">Open a class file</button><input type="file" id="mapClassFile" accept=".json,application/json" hidden></div>
-    <p class="mapnote" id="mapClassInfo">Your card has a QR code: scanning it opens this with your tile filled in.</p>
-    <div id="mapCellBox" hidden>
-      <div class="mapline"><label>Number on your card<input type="text" id="mapCell" inputmode="numeric" autocomplete="off"></label><div class="mapword">Check word: <b id="mapWord">?</b></div></div>
-      <p class="mapnote" id="mapCellAsk"></p>
-      <div class="mapline"><button type="button" id="mapCellOk" class="mapok" disabled>Yes, that's my card</button></div>
-      <p class="mapnote">This opens a new tile sheet with your tile under a purple hex guide. The drawing you have now stays in My drawings.</p>
-    </div>
-    <div id="mapWholeBox" hidden><div class="mapline"><button type="button" id="mapWholeOk" class="mapok">Use this map</button></div>
-      <p class="mapnote">This opens a new tile sheet with the class map under it, scale already set. The drawing you have now stays in My drawings.</p></div>
   </div>
   <div class="mapset" id="mapSet" hidden>
     <div class="mapline"><label>How see-through<input type="range" id="mapOp" min="10" max="100" step="5"></label><label class="mapchk"><input type="checkbox" id="mapShow"> Show the map</label></div>
@@ -701,10 +689,10 @@ body.dropping #dropZone { display:flex; }
   <p class="note">The letters become outlines (closed shapes), so the laser, router and waterjet follow them and the file looks the same on every computer. Ctrl+Enter places the text.</p></div>
   <div class="row"><button data-close>Cancel</button><button class="pri" id="txtOk">Place text</button></div></div></div>
 <div class="modal" id="m3D"><div class="dlg"><h3>Model in 3D</h3><div class="body">
-  <div class="b3"><img id="b3img" alt=""><div class="bub"><b class="lab">HOP INTO 3D?</b>Do you want to model in 3D? Try these! All three are free and run in a web browser. Geo-CAD 3D is ours: no account needed.</div></div>
+  <div class="b3"><img id="b3img" alt=""><div class="bub"><b class="lab">HOP INTO 3D?</b>Click Geo-CAD 3D and your drawing hops along with you, ready to Extrude. Tinkercad and Onshape work too. All three are free and run in a web browser.</div></div>
   <div class="links3d">
-    <a class="link3d ours" id="link3dOurs" href="https://stem-evcc.github.io/Geo-CAD/3d/" target="_blank" rel="noopener"><b>Geo-CAD 3D</b><span class="tag3">Ours: no account</span><span class="u">stem-evcc.github.io/Geo-CAD/3d</span>
-      <span class="d">Our own Part Studio, made for TS 82. It works like Onshape: sketch with exact sizes and rules until the sketch turns black, then Extrude or Revolve it into a solid. Sizes can be math (<code>#rise</code>, <code>sqrt</code>, <code>atan</code>), it weighs your part in PLA, and it saves an STL for the Prusa. Your parts save in this browser.</span><span class="go">Open Geo-CAD 3D &#8599;</span></a>
+    <a class="link3d ours" id="link3dOurs" href="https://stem-evcc.github.io/Geo-CAD/3d/#from-cad" target="_blank" rel="noopener"><b>Geo-CAD 3D: take this drawing</b><span class="tag3">Ours: no account</span><span class="u">stem-evcc.github.io/Geo-CAD/3d</span>
+      <span class="d">Our own Part Studio, made for TS 82. It works like Onshape: sketch with exact sizes and rules until the sketch turns black, then Extrude or Revolve it into a solid. Sizes can be math (<code>#rise</code>, <code>sqrt</code>, <code>atan</code>), it weighs your part in PLA, and it saves an STL for the Prusa. Your red, blue and white lines open there as a sketch at their exact sizes.</span><span class="go">Hop into Geo-CAD 3D with this drawing &#8599;</span></a>
     <a class="link3d" href="https://www.tinkercad.com/" target="_blank" rel="noopener"><b>Tinkercad</b><span class="u">tinkercad.com</span>
       <span class="d">Snap boxes, cylinders and holes together, like building blocks. Quick to learn, and good for parts you 3D print on the Prusa.</span><span class="go">Open Tinkercad &#8599;</span></a>
     <a class="link3d" href="https://www.onshape.com/en/education/sign-up" target="_blank" rel="noopener"><b>Onshape</b><span class="u">onshape.com, free student plan</span>
@@ -712,7 +700,7 @@ body.dropping #dropZone { display:flex; }
   </div>
   <h4>Bring this drawing along</h4>
   <ol>
-    <li><b>Geo-CAD 3D:</b> click <b>Download</b> here, then in Geo-CAD 3D click <b>Open</b> (or drag the .dxf onto it). Leave <b>CUT</b> picked and click <b>Bring it in</b>: your drawing becomes a sketch at its exact sizes. Then <b>Extrude</b> it. The other way works: right-click a flat face, or a sketch in the feature list, pick the <b>DXF</b> export, then click <b>Upload</b> here to cut it on the laser.</li>
+    <li><b>Geo-CAD 3D:</b> click its card above. It opens in a new tab with your drawing: leave <b>CUT</b> picked, click <b>Bring it in</b>, then <b>Extrude</b>. (Another way: <b>Download</b> here, then <b>Open</b> the .dxf there.) Going back works too: right-click a flat face, or a sketch in the feature list, pick the <b>DXF</b> export, then click <b>Upload</b> here to cut it on the laser.</li>
     <li><b>Tinkercad:</b> click <b>Save a 3D shape (SVG)</b> below. In Tinkercad, click <b>Import</b> and pick the file. Check that the size it shows matches your drawing in mm, then Import. It comes in as a flat shape you can stretch up. Your red (CUT) shapes become solid; red shapes inside them become holes.</li>
     <li><b>Onshape:</b> Save As in TS 82 CAD (a .dxf). In Onshape, start a <b>Sketch</b>, click <b>Insert DXF or DWG</b>, import your file and pick millimeters. Close the sketch, then <b>Extrude</b> it.</li>
   </ol>
@@ -755,7 +743,7 @@ body.dropping #dropZone { display:flex; }
 <div id="tutDot" aria-hidden="true"><span>click here</span></div>
 <button id="tutPill" type="button"></button>
 <div id="dropZone" aria-hidden="true">Drop your .dxf to open it<span>It goes into My drawings as a new drawing.</span></div>
-<div class="modal" id="help"><div class="dlg"><h3>TS 82 CAD Help</h3><div class="body">
+<div class="modal" id="help"><div class="dlg"><h3>TS 82 CAD Help <span style="float:right;font-weight:400;color:var(--muted)">Engine 1.2.0 · 44d3548</span></h3><div class="body">
   <p class="tuthelp"><b>New to TS 82 CAD?</b> Click <b>Tutorial</b> at the top, next to Build. Each lesson has you make something (a keychain tag, a right triangle, a bunny keychain) while a card shows you exactly where to click.</p>
   <p style="margin-top:0"><button type="button" id="helpGuide" style="padding:4px 10px;background:#2f5f8f;border:1px solid #3d8fd6">Tool guide: every button, with pictures</button> &nbsp;<span style="color:#9aa5b1;font-size:12px">Hover over any button for a quick picture of how it works.</span></p>
   <p style="margin-top:0">It works like AutoCAD: type a command, press Enter or Space, answer the prompt at the bottom. Enter on its own finishes a command, or repeats the last one. Esc cancels. <code>U</code> undoes.</p>
@@ -852,7 +840,7 @@ body.dropping #dropZone { display:flex; }
     <tr><td><code>ARRAYRECT</code> <code>ARRAYPOLAR</code> <code>AR</code></td><td>copies in rows and columns, or around a center. Select first</td></tr>
     <tr><td><code>SCALE</code> <code>SC</code></td><td>select, base point, scale factor. <code>R</code> (Reference): make one length the size you choose</td></tr>
     <tr><td><code>TEXT</code> <code>T</code></td><td>words as outlines, in a font you pick. One click picks the whole word</td></tr>
-    <tr><td><code>MAPIMAGE</code> <code>MAP</code>, <code>MAPSCALE</code>, <code>MAPMOVE</code>, <code>MAPSHOW</code></td><td>put a map or picture under the drawing to trace (your own, or your class map and tile); set its size from its scale bar; slide it; hide or show it. It never cuts and never goes in a file</td></tr>
+    <tr><td><code>MAPIMAGE</code> <code>MAP</code>, <code>MAPSCALE</code>, <code>MAPMOVE</code>, <code>MAPSHOW</code></td><td>put a map or picture under the drawing to trace; set its size from its scale bar; slide it; hide or show it. It never cuts and never goes in a file</td></tr>
     <tr><td><code>AREA</code> <code>AA</code>, <code>EXPLODE</code> <code>X</code></td><td>area and perimeter of a closed shape; split a word into letters or a rectangle into lines</td></tr>
     <tr><td><code>3D</code>, <code>TOOLS</code>, <code>PROJECT</code></td><td>model in 3D (Geo-CAD 3D, Tinkercad, Onshape); the tool guide; the final project sheet</td></tr>
     <tr><td><code>NEW</code> <code>OPEN</code> <code>SAVE</code> <code>SAVEAS</code> <code>PLOT</code></td><td>files. PLOT makes the laser file</td></tr>
@@ -1442,6 +1430,24 @@ function curPoint() { const sn = curSnap(); if (sn) return sn.p; return req && r
 function pickAt(sx, sy) { const w = toWorld(sx, sy), tol = 6 / view.s; let best = null, bd = tol;
   for (const e of ents) { const d = entDist(e, w); if (d < bd) { bd = d; best = e; } } return best; }
 
+// ═══════════════════════════ objects in words (LIST, typed picks) ═══════════════════════════
+function pickWorld(w) { let best = null, bd = Math.max(0.5, 6 / view.s); for (const e of ents) { const d = entDist(e, w); if (d < bd) { bd = d; best = e; } } return best; }
+function describeEnt(e, sel) {
+  const P = q => `${fmt2(q[0])},${fmt2(q[1])}`, on = ` on ${e.layer}`;
+  if (e.g) { const n = (sel || ents).filter(o => o.g === e.g).length; return `TEXT outline${on}: ${n} letter shape${n === 1 ? "" : "s"}${e.word ? `, "${e.word}"` : ""}`; }
+  switch (e.type) {
+    case "line": return `LINE${on}: from ${P([e.x1, e.y1])} to ${P([e.x2, e.y2])}, length ${fmt2(Math.hypot(e.x2 - e.x1, e.y2 - e.y1))}`;
+    case "circle": return `CIRCLE${on}: center ${P([e.cx, e.cy])}, radius ${fmt2(e.r)}, diameter ${fmt2(2 * e.r)}`;
+    case "arc": return `ARC${on}: center ${P([e.cx, e.cy])}, radius ${fmt2(e.r)}, from ${fmt2(e.a0)} to ${fmt2(e.a1)} degrees`;
+    case "poly": { const n = e.pts.length, sh = e.pts.slice(0, 8).map(P).join("; ");
+      return `${e.closed ? "Closed polyline" : "Polyline"}${on}: ${n} points: ${sh}${n > 8 ? `; and ${n - 8} more` : ""}`; }
+    case "text": return `TEXT${on}: "${e.t}" at ${P([e.x, e.y])}, height ${fmt2(e.h)}`;
+    case "xline": return `CONSTRUCTION LINE${on} through ${P([e.x, e.y])}`;
+    case "dim": return `DIMENSION${on}${e.pts && e.pts.length ? ` from ${P(e.pts[0])}${e.pts[1] ? ` to ${P(e.pts[1])}` : ""}` : ""}`;
+    default: return `${String(e.type).toUpperCase()}${on}`;
+  }
+}
+
 // ═══════════════════════════ messages ═══════════════════════════
 function log(s, cls) { const h = $("hist"), d = document.createElement("div"); if (cls) d.className = cls; d.textContent = s; h.appendChild(d);
   while (h.children.length > 300) h.removeChild(h.firstChild); h.scrollTop = h.scrollHeight; }
@@ -1579,7 +1585,9 @@ function tipsHover() {     // the hover cards: what each tool does, with a pictu
   const hide = () => { clearTimeout(t); pop.style.display = "none"; pop.innerHTML = ""; };
   document.querySelectorAll("[data-c], #layerBtn, .tg, #tabs .tab, #ltSel, .colbtn").forEach(b => {
     const key = TOOLTIP[b.dataset.c] ? b.dataset.c : (b.dataset.tip || b.id), html = TOOLTIP[key]; if (!html) return;
-    b.setAttribute("aria-label", html.replace(/<[^>]+>/g, "").replace(/&middot;/g, ":")); b.removeAttribute("title");
+    const said = html.replace(/<[^>]+>/g, "").replace(/&middot;/g, ":").replace(/\s+/g, " ").trim(), vis = b.textContent.replace(/\s+/g, " ").trim();
+    const hasVis = vis && new RegExp("^" + vis.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(said);
+    b.setAttribute("aria-label", vis && !hasVis ? `${vis}: ${said}` : said); b.removeAttribute("title");
     b.addEventListener("mouseenter", () => { clearTimeout(t); t = setTimeout(() => {
       let pic = ""; try { pic = DEMO[key] ? `<div class="demo">${DEMO[key]()}</div>` : ""; } catch (e) { pic = ""; }
       pop.innerHTML = pic + html + (pic ? `<span class="more">More in the Tool guide (the tiles button at the top).</span>` : "");
@@ -1651,8 +1659,10 @@ function submitText(raw) {
   }
   if (req.kind === "number") { if (/^-?\d*\.?\d+$/.test(s)) return finish({ num:parseFloat(s) }); log("Requires a distance, or an option.", "err"); return; }
   if (req.kind === "select") { if (/^ALL$/i.test(s)) { const n = ents.length; ents.forEach(e => selection.add(e)); log(`${n} found`); render(); return; }
-    log(parsePoint(s) ? "Still selecting. Press Enter on its own to finish selecting, then type that point again." : "*Invalid selection*  Expects a point, W, C or ALL.", "err"); return; }
-  if (req.kind === "pick") { log("Click an object" + (o.keywords ? `, or type ${o.keywords.join(" or ")}` : "") + ".", "err"); return; }
+    log(parsePoint(s) ? "Still selecting. Press Enter on its own to finish selecting, then type that point again." : "*Invalid selection*  Expects a point, W, C, L or ALL.", "err"); return; }
+  if (req.kind === "pick") { const p = parsePoint(s); if (p) { const e = pickWorld(p); if (e) { log(`Picked: ${describeEnt(e)}`); return finish(o.withPoint ? { ent:e, pt:p } : e); }
+      log(`Nothing at ${fmt2(p[0])},${fmt2(p[1])}. Type LIST to hear where things are.`, "err"); return; }
+    log("Click an object, or type a point on it like 40,45" + (o.keywords ? `, or type ${o.keywords.join(" or ")}` : "") + ".", "err"); return; }
   if (req.kind === "text") { log("Invalid option keyword.", "err"); return; }
 }
 
@@ -1663,12 +1673,12 @@ const ALIAS = { LINE:"line", L:"line", CIRCLE:"circle", C:"circle", RECTANG:"rec
   DIST:"dist", DI:"dist", ZOOM:"zoom", Z:"zoom", CLAYER:"clayer", LAYER:"layer", LA:"layer", HELP:"help",
   NEW:"new", QNEW:"new", OPEN:"open", SAVE:"qsave", QSAVE:"qsave", SAVEAS:"saveas", PLOT:"plot", PRINT:"plot", EXPORT:"plot",
   ORTHO:"ortho", DDEDIT:"textedit", TEXTEDIT:"textedit", ED:"textedit",
-  ROTATE:"rotate", RO:"rotate", MEASUREGEOM:"measuregeom", MEA:"measuregeom", ID:"id" };
+  ROTATE:"rotate", RO:"rotate", MEASUREGEOM:"measuregeom", MEA:"measuregeom", ID:"id", LIST:"list", LI:"list", LS:"list" };
 const NAMES = { line:"LINE", circle:"CIRCLE", rectang:"RECTANG", trim:"TRIM", offset:"OFFSET", mirror:"MIRROR", move:"MOVE",
   copy:"COPY", erase:"ERASE", undo:"U", redo:"REDO", dist:"DIST", zoom:"ZOOM", clayer:"CLAYER", layer:"LAYER", help:"HELP",
   new:"NEW", open:"OPEN", qsave:"QSAVE", saveas:"SAVEAS", plot:"PLOT", ortho:"ORTHO", textedit:"TEXTEDIT",
-  rotate:"ROTATE", measuregeom:"MEASUREGEOM", id:"ID" };
-const HINT = { line:"Creates straight lines", circle:"Creates a circle", rectang:"Creates a rectangle", trim:"Trims objects",
+  rotate:"ROTATE", measuregeom:"MEASUREGEOM", id:"ID", list:"LIST" };
+const HINT = { list:"Says what objects are, in words", line:"Creates straight lines", circle:"Creates a circle", rectang:"Creates a rectangle", trim:"Trims objects",
   offset:"Creates parallel lines and concentric circles", mirror:"Creates a mirrored copy", move:"Moves objects", copy:"Copies objects",
   erase:"Removes objects", undo:"Undoes the last action", redo:"Redoes the undone action", dist:"Measures a distance",
   zoom:"Changes the view", layer:"Layers", clayer:"Sets the current layer", help:"Help", new:"New drawing", open:"Opens a drawing",
@@ -1709,9 +1719,10 @@ async function getPoint(prompt, opts = {}) { const p = await ask("point", prompt
 async function getSelection() {
   if (selection.size) { const s = [...selection]; log(`${s.length} found`); return s; }
   while (true) {
-    const r = await ask("select", "Select objects or [Window/Crossing]:", { allowEnter:true, keywords:["Window", "Crossing"] });
+    const r = await ask("select", "Select objects or [Window/Crossing/Last]:", { allowEnter:true, keywords:["Window", "Crossing", "Last"] });
     if (r === null) return [...selection];
     if (Array.isArray(r)) return r;
+    if (r.kw === "Last") { const e = ents[ents.length - 1]; if (e) { selAdd(e); log(`1 found, ${selection.size} total: ${describeEnt(e)}`); render(); } else log("Nothing drawn yet.", "err"); continue; }
     if (r.kw === "Window" || r.kw === "Crossing") {
       const a = await getPoint("Specify first corner:"); if (!Array.isArray(a)) continue;
       const b = await getPoint("Specify opposite corner:", { boxFrom:a }); if (!Array.isArray(b)) continue;
@@ -1735,6 +1746,13 @@ function remove(e) { ents = ents.filter(x => x !== e); selection.delete(e); chan
 function changed() { snapCache = null; save(); }
 
 const CMDS = {
+  async list() {
+    const sel = await getSelection();
+    if (!sel.length) { log("Nothing picked. For everything: LIST, then ALL, Enter, Enter.", "err"); return; }
+    const items = sel.filter(e => !e.g || sel.indexOf(sel.find(o => o.g === e.g)) === sel.indexOf(e));
+    items.forEach((e, i) => log(`${i + 1}. ${describeEnt(e, sel)}`));
+    log(`${items.length} object${items.length === 1 ? "" : "s"} listed.`, "ok"); selection.clear(); render();
+  },
   async line() {
     const p0 = await getPoint("LINE Specify first point:"); if (!Array.isArray(p0)) return;
     let prev = p0; const made = [];
@@ -2048,6 +2066,16 @@ function laserSVG(list = laserList(), B = BED) {
 }
 function drawingDXF() { dxfGrp = true; try { return dxfText(fixed.concat(ents)); } finally { dxfGrp = false; } }
 function showModal(id) { closeMenus(); if (document.activeElement) document.activeElement.blur(); $(id).classList.add("show"); }
+// Dialogs: announced as dialogs, named by their heading; focus moves in when one opens and Tab stays inside
+function dlgFocusables(m) { return [...m.querySelectorAll("button,input,select,textarea,a[href],[tabindex]:not([tabindex='-1'])")].filter(e => !e.disabled && e.offsetParent !== null); }
+document.querySelectorAll(".modal").forEach((m, i) => {
+  m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+  const h = m.querySelector("h3,h2"); if (h) { if (!h.id) h.id = "dlgT" + i; m.setAttribute("aria-labelledby", h.id); if (h.tagName === "H3") h.setAttribute("aria-level", "2"); }
+  new MutationObserver(() => { if (m.classList.contains("show") && !m.contains(document.activeElement)) setTimeout(() => { const f = dlgFocusables(m); (m.querySelector("input[type=text]:not([disabled])") || f.find(e => e.matches(".pri")) || f[0] || m).focus(); }, 30); }).observe(m, { attributes:true, attributeFilter:["class"] });
+  m.addEventListener("keydown", ev => { if (ev.key !== "Tab") return; const f = dlgFocusables(m); if (!f.length) return;
+    if (ev.shiftKey && document.activeElement === f[0]) { ev.preventDefault(); f[f.length - 1].focus(); }
+    else if (!ev.shiftKey && document.activeElement === f[f.length - 1]) { ev.preventDefault(); f[0].focus(); } });
+});
 function hideModals() { document.querySelectorAll(".modal").forEach(m => m.classList.remove("show"));
   if (textDlg) textCancel(); const gb = $("guideBody"); if (gb) gb.innerHTML = ""; cmdIn.focus(); }
 // Save As and Plot use the computer's own Save dialog where the browser has one (Chrome, Edge), so you pick the
@@ -2155,10 +2183,10 @@ function openDrawing(file) {
     const lantern = /Star Compass Lantern/i.test(String(r.result));
     const paver = /Permeable Paver/i.test(String(r.result));
     const project = /The Final Cut/i.test(String(r.result));      // the final project title block
-    const tile = /A place that matters/i.test(String(r.result));    // the STEM 102 tile sheet
     under = null; underSrc = null; underSrcH = "";
     if (lantern) { lanSize = null; setLanternTpl(null); }
-    tpl = project ? "project" : tile ? "tile" : paver ? "paver" : lantern ? "lantern" : week4 ? "week4" : week7 ? "week7" : ready ? "ready" : "starter"; fixed = CAD.tpl[tpl].fixed;
+    const skinT = (CAD.detect || []).find(d => d[0].test(String(r.result)));
+    tpl = skinT ? skinT[1] : project ? "project" : paver ? "paver" : lantern ? "lantern" : week4 ? "week4" : week7 ? "week7" : ready ? "ready" : "starter"; fixed = CAD.tpl[tpl].fixed;
     pushUndo(); ents = []; nextId = 1; for (const e of list) ents.push(Object.assign(e, { id:nextId++ }));
     docName = safeName(file.name.replace(/-LASER/i, "")) || "Drawing1"; saved = true; selection.clear(); fileHandle = null;
     libId = newLibId(); libOwner = LIB.who; libFresh = false; undoStack = []; redoStack = [];
@@ -2263,8 +2291,8 @@ cmdIn.addEventListener("keydown", ev => {
     if (busy) cancelReq(); else if (selection.size || winPick) { selection.clear(); winPick = null; render(); } return; }
   if ((ev.key === "Delete" || ev.key === "Backspace") && !cmdIn.value && !busy && selection.size) { ev.preventDefault(); run("ERASE"); return; }
 });
-function setTog(k, v) { tog[k] = v; $("tg" + k).classList.toggle("on", v); log(`<${k === "OSNAP" ? "Osnap" : k === "DYN" ? "Dynamic input" : k === "GRID" ? "Grid" : k === "TIPS" ? "Tips" : k === "BUNNY" ? "Bunny" : "Ortho"} ${v ? "on" : "off"}>`); save(); render(); tipsShow(); }
-for (const k of ["GRID", "ORTHO", "OSNAP", "DYN", "TIPS", "BUNNY"]) $("tg" + k).addEventListener("click", () => { setTog(k, !tog[k]); cmdIn.focus(); });
+function setTog(k, v) { tog[k] = v; $("tg" + k).classList.toggle("on", v); $("tg" + k).setAttribute("aria-pressed", v); log(`<${k === "OSNAP" ? "Osnap" : k === "DYN" ? "Dynamic input" : k === "GRID" ? "Grid" : k === "TIPS" ? "Tips" : k === "BUNNY" ? "Bunny" : "Ortho"} ${v ? "on" : "off"}>`); save(); render(); tipsShow(); }
+for (const k of ["GRID", "ORTHO", "OSNAP", "DYN", "TIPS", "BUNNY"]) { $("tg" + k).setAttribute("aria-pressed", $("tg" + k).classList.contains("on")); $("tg" + k).addEventListener("click", () => { setTog(k, !tog[k]); cmdIn.focus(); }); }
 document.addEventListener("keydown", ev => {
   const modal = document.querySelector(".modal.show");
   if (modal) { if (ev.key === "Escape") { ev.preventDefault(); hideModals(); }
@@ -2866,6 +2894,15 @@ try { if (localStorage.getItem("ts82-bunny-build")) { const dot = document.query
 
 // ═══════════════════════════ 3D: the bunny's two tools, and a shape to take along ═══════════════════════════
 function show3D() { const img = $("b3img"); try { img.src = BUNNY_IMG.face; img.alt = BUNNY_ALT.face; } catch (e) {} showModal("m3D"); }
+// Take this drawing into the 3D tool: its cut, score and engrave lines go to browser storage as a DXF (both tools live on
+// stem-evcc.github.io, so they share it), and the link opens the 3D tool with #from-cad, which reads it once and removes it.
+function hopTo3D(ev) {
+  const list = ents.filter(e => LASER.has(e.layer) && e.type !== "text" && e.type !== "dim" && e.type !== "xline");
+  const payload = { v:1, from:"TS 82 CAD", to:"https://stem-evcc.github.io/Geo-CAD/3d/", name:(docName || "Drawing1"), t:Date.now(), dxf:(list.length ? dxfText(list) : "") };
+  try { localStorage.setItem("cad-to-3d", JSON.stringify(payload)); }
+  catch (e) { if (ev) ev.preventDefault(); log("This drawing is too big to carry over. Click Download, then Open the .dxf in Geo-CAD 3D."); hideModals(); return; }
+  if (!list.length) log("Nothing red, blue or white to carry over yet, so Geo-CAD 3D opens empty.");
+}
 function shape3DSVG() {      // the closed red shapes, filled, holes as holes: what Tinkercad's Import extrudes
   const shapes = ents.filter(e => e.layer === "CUT" && ((e.type === "poly" && e.closed && e.pts.length >= 3) || e.type === "circle"));
   if (!shapes.length) return null;
@@ -2889,6 +2926,7 @@ async function save3D() {
   download(svg, name, "image/svg+xml"); log(`Saved ${name} to your Downloads folder: ${what}`, "ok"); toast(`Saved ${name} to Downloads`);
 }
 $("b3svg").addEventListener("click", save3D);
+$("link3dOurs").addEventListener("click", hopTo3D); $("link3dOurs").addEventListener("auxclick", (e) => { if (e.button === 1) hopTo3D(e); });
 $("projOk").addEventListener("click", () => { hideModals(); if (busy) cancelReq(); loadTemplate("project", START_MSG.project); setTab("build"); });
 
 // ═══════════════════════════ tips and hover cards for the new tools ═══════════════════════════
@@ -2904,7 +2942,7 @@ Object.assign(TOOLTIP, {
   SCALE:"<b>Scale</b> (<code>SC</code>) &middot; A dilation: bigger or smaller from a base point. Every angle stays the same.",
   TEXT:"<b>Text</b> (<code>TEXT</code>) &middot; Words as outlines the laser, router or waterjet can follow. Pick a font, a height, and cut, score or engrave.",
   AREA:"<b>Area</b> (<code>AREA</code>) &middot; Click a closed shape, or click its corners: its area and perimeter.",
-  "3D":"<b>Model in 3D</b> &middot; Want height? The bunny points you to Geo-CAD 3D (ours), Tinkercad and Onshape, and saves your shape to take along.",
+  "3D":"<b>Model in 3D</b> &middot; Want height? Click Geo-CAD 3D (ours) and your drawing hops into it, ready to Extrude. Tinkercad and Onshape are there too.",
   tabHome:"<b>Home</b> &middot; Draw, change, measure and plot, as in AutoCAD.",
   tabBuild:"<b>Build</b> &middot; For your final project: the project sheet, polygons, rounded corners, patterns, text, and 3D.",
 });
@@ -3661,7 +3699,7 @@ const GUIDE = [
     ["ARRAYPOLAR", "i-polar", "Polar array", "ARRAYPOLAR", ["Pick it, then click Polar array.", "Click the center.", "Type how many in all, then Enter for 360°."]],
     ["SCALE", "i-scale", "Scale", "SCALE  SC", ["Pick it, Enter.", "Click the base point: it stays put.", "Type the factor, like `2` or `0.5`."]],
     ["TEXT", "i-text", "Text", "TEXT", ["Click Text.", "Type your words; pick a font, a height and a layer.", "Place text, then click where it starts. Enter."]],
-    ["3D", "i-cube", "Model in 3D", "3D", ["Click Model in 3D.", "Pick Geo-CAD 3D (ours), Tinkercad or Onshape.", "Save a 3D shape to bring your drawing along."]],
+    ["3D", "i-cube", "Model in 3D", "3D", ["Click Model in 3D.", "Click Geo-CAD 3D: your drawing opens there.", "Click Bring it in, then Extrude."]],
   ]],
   ["Status bar: the switches at the bottom", "Blue means on. Click to switch.", [
     ["tgGRID", "GRID", "Grid", "F7", ["Shows the background squares. It changes nothing in the drawing."]],
@@ -4820,12 +4858,10 @@ const colLT0 = loadTemplate; loadTemplate = function (name, msg) { curCol = null
 var colReady = true; colRefresh();
 
 // ═══════════════════════════ the map image: a picture under the drawing, to trace ═══════════════════════════
-// A student's own picture (a file, a dropped image, a pasted screenshot) or the class map their teacher set up
-// (class/<code>.json, made with class-setup.html). The picture is never an object: it can't be picked, snapped to,
-// cut or plotted, and it never goes in a .dxf. It saves with the drawing in My drawings (the picture itself in its own
-// store, once, by its hash). MAPSCALE sets its size from the map's scale bar; a class map arrives with its scale set,
-// and a class map cut into tiles puts the student's cell under a 90 mm hex guide.
-let under = null, underSrc = null, underSrcH = "", mapCls = null;
+// A student's own picture (a file, a dropped image, a pasted screenshot). The picture is never an object: it can't be
+// picked, snapped to, cut or plotted, and it never goes in a .dxf. It saves with the drawing in My drawings (the picture
+// itself in its own store, once, by its hash). MAPSCALE sets its size from the map's scale bar.
+let under = null, underSrc = null, underSrcH = "";
 const MAP_MAX = 2400;                       // longest side kept, in pixels: plenty to trace, small enough to save
 const mapPxW = () => under.iw * under.mmpx, mapPxH = () => under.ih * under.mmpx;
 function mapImgPut(h, src) { if (LIB.db) idb("images", "readwrite", s => s.put({ h, src })).catch(e => console.warn("TS 82 CAD: couldn't keep the map image.", e)); }
@@ -4864,7 +4900,7 @@ async function mapFromFile(file) {
   let r; try { r = await mapReadImage(file); } catch (e) { toast(e.message); log(e.message, "err"); return; }
   const [x0, y0, x1, y1] = mapViewBox(), vw = x1 - x0, vh = y1 - y0;
   const mmpx = Math.min(vw * 0.8 / r.w, vh * 0.8 / r.h), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  mapSet({ iw:r.w, ih:r.h, mmpx, x:cx - r.w * mmpx / 2, y:cy - r.h * mmpx / 2, op:0.6, show:true, name:r.name, credit:"", mPerMm:null, cls:null }, r.src);
+  mapSet({ iw:r.w, ih:r.h, mmpx, x:cx - r.w * mmpx / 2, y:cy - r.h * mmpx / 2, op:0.6, show:true, name:r.name, credit:"", mPerMm:null }, r.src);
   hideModals(); log(`Map image: ${r.name} is under your drawing. It never cuts and never goes in the laser file.`, "ok");
   setTimeout(() => run("MAPSCALE"), 60);
 }
@@ -4887,10 +4923,14 @@ function mapDraw() {
 const mapRender0 = render; render = function () { mapRender0(); mapDraw(); };
 
 // MAPSCALE: click the scale bar's ends, say how long it really is, then how much ground 1 mm of drawing stands for
+const MAPTXT = {     // skins can change these
+  tip:"Decide how much real ground your part should show across, then divide by how wide it is in mm. A 90 mm part showing 1,200 m: 1200 ÷ 90 = 13.3 m per mm. Enter keeps the map the size it is now.",
+  done:m => `Map scale set: 1 mm = ${mapNice(m)} m, a scale of 1 : ${Math.round(m * 1000).toLocaleString()}. 100 mm of drawing shows ${mapNice(m * 100)} m.`,
+};
 const MAP_UNITS = { Meters:1, Kilometers:1000, Feet:0.3048, MIles:1609.344 };
 const mapNice = v => v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? (Math.round(v * 10) / 10).toString() : (Math.round(v * 100) / 100).toString();
 async function mapScale() {
-  if (!under) { log("There's no map under the drawing yet. Map image (MAPIMAGE) puts one there.", "err"); mapOpen("own"); return; }
+  if (!under) { log("There's no map under the drawing yet. Map image (MAPIMAGE) puts one there.", "err"); mapOpen(); return; }
   if (!under.show) { under.show = true; render(); }
   bunnySay("loaf", "NEXT STEP", "Find the map's scale bar. Click one end of it, then the other end. Zoom in with the wheel to click right on the ends.", 20000);
   const p1 = await getPoint("MAPSCALE Click one end of the map's scale bar:"); if (!Array.isArray(p1)) return;
@@ -4899,13 +4939,13 @@ async function mapScale() {
   const n = await ask("number", "How long is the scale bar in real life? Type the number on it (like 500):"); if (!n || !(n.num > 0)) return;
   const u = await ask("text", "Units [Meters/Kilometers/Feet/MIles] <Meters>:", { keywords:Object.keys(MAP_UNITS), allowEnter:true });
   const unit = u && u.kw ? u.kw : "Meters", meters = n.num * MAP_UNITS[unit];
-  const keep = meters / d, tile = 90;
-  bunnySay("loaf", "MATH MOMENT · SCALE", `Your tile is ${tile} mm across. Decide how much real ground it should show, then divide. To fit 1,200 m: 1200 ÷ ${tile} = 13.3 m per mm. Enter keeps the map the size it is now.`, 30000);
+  const keep = meters / d;
+  bunnySay("loaf", "MATH MOMENT · SCALE", MAPTXT.tip, 30000);
   const m = await ask("number", `1 mm on your drawing = how many meters of real ground? <${mapNice(keep)}>:`, { allowEnter:true });
   const mPerMm = m && m.num > 0 ? m.num : keep, k = (meters / mPerMm) / d;
   under.x = p1[0] + (under.x - p1[0]) * k; under.y = p1[1] + (under.y - p1[1]) * k; under.mmpx *= k; under.mPerMm = mPerMm;
   libFresh = false; save(); render();
-  const msg = `Map scale set: 1 mm = ${mapNice(mPerMm)} m, a scale of 1 : ${Math.round(mPerMm * 1000).toLocaleString()}. Your ${tile} mm tile shows about ${mapNice(mPerMm * tile)} m across.`;
+  const msg = MAPTXT.done(mPerMm);
   log(msg, "ok"); toast(msg);
   bunnySay("flop", "NICE", `${msg} Now trace on SCORE (blue) with Polyline (PL).`, 16000);
 }
@@ -4918,66 +4958,16 @@ async function mapMove() {
   under.x += b[0] - a[0]; under.y += b[1] - a[1]; libFresh = false; save(); render(); log("The map moved. Your lines didn't.", "ok");
 }
 
-// ── the class map: class/<code>.json, from the class setup page ──
-const HEX_R3 = Math.sqrt(3);
-function hexPts(c, flats) { const R = flats / HEX_R3, out = []; for (let i = 0; i < 6; i++) out.push([R4(c[0] + R * Math.cos(i * 60 * DEG)), R4(c[1] + R * Math.sin(i * 60 * DEG))]); return out; }
-function mapCheckClass(c) {
-  if (!c || c.geocadClass !== 1 || typeof c.image !== "string" || !/^data:image\//.test(c.image) || !(c.mPerPx > 0) || !(c.w > 0) || !(c.h > 0)) throw new Error("That isn't a Geo-CAD class map file.");
-  c.tileMm = c.tileMm > 0 ? c.tileMm : 90; c.mode = c.mode === "cells" ? "cells" : "whole"; c.cells = Array.isArray(c.cells) ? c.cells : [];
-  return c;
-}
-async function mapFetchClass(code) {
-  code = String(code || "").trim().toLowerCase();
-  if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(code)) throw new Error("A class code is letters, numbers and dashes, like stem102-riverbend.");
-  if (code === "preview") { const t = localStorage.getItem("geocad-class-preview"); if (!t) throw new Error("No class preview on this computer. Open it from the class setup page."); return mapCheckClass(JSON.parse(t)); }
-  let r; try { r = await fetch(`class/${code}.json`, { cache:"no-cache" }); } catch (e) { throw new Error("Couldn't reach the class map. Check the internet, or ask your teacher for the class file."); }
-  if (!r.ok) throw new Error(`There's no class map called "${code}". Check the code on your card or in Canvas.`);
-  return mapCheckClass(await r.json());
-}
-const mapCell = (c, n) => c && c.cells.find(x => x.n === n);
-function mapShowClass(c) {
-  mapCls = c; $("mapCode").value = c.id || $("mapCode").value;
-  $("mapClassInfo").innerHTML = `<b>${esc(c.title || "Class map")}</b>${c.by ? " · from " + esc(c.by) : ""} · ` +
-    (c.mode === "cells" ? `cut into ${c.cells.length} tiles. Type the number on your card.` : "one map for the whole class: pick the part you want on your tile.");
-  $("mapCellBox").hidden = c.mode !== "cells"; $("mapWholeBox").hidden = c.mode === "cells"; mapCellInput();
-}
-function mapCellInput() {
-  const v = $("mapCell").value.trim(), n = /^\d+$/.test(v) ? parseInt(v, 10) : NaN, cell = mapCell(mapCls, n);
-  $("mapWord").textContent = cell ? cell.word : "?"; $("mapCellOk").disabled = !cell;
-  $("mapCellAsk").textContent = !v ? "" : cell ? `Does "${cell.word}" match the word on your card?` : `This class map has tiles 1 to ${mapCls ? Math.max(0, ...mapCls.cells.map(x => x.n)) : "?"}${mapCls && mapCls.skip ? " (a few are skipped)" : ""}. Check the number on your card.`;
-}
-function mapPlaceClass(c, cell) {
-  const mPerMm = c.tileM / c.tileMm, mmpx = c.mPerPx / mPerMm;
-  libFresh = false; if (busy) cancelReq();
-  loadTemplate("tile", cell ? `Class map: ${c.title || c.id}, tile ${cell.n} (${cell.word}). Trace the place inside the purple hex, on SCORE (blue).` : `Class map: ${c.title || c.id}. Slide it with Move map until the part you want is in the middle of the sheet.`);
-  const C = [75, 75], tx = cell ? cell.x : c.w / 2, ty = cell ? cell.y : c.h / 2;
-  const meta = { iw:c.w, ih:c.h, mmpx, x:C[0] - tx * mmpx, y:C[1] - (c.h - ty) * mmpx, op:0.6, show:true, name:c.title || c.id, credit:c.credit || "", mPerMm,
-    cls:{ id:c.id, title:c.title || "", cell:cell ? cell.n : null, word:cell ? cell.word : "" } };
-  if (cell) {
-    add({ type:"poly", layer:"DRAWN", col:"#7F00FF", closed:true, pts:hexPts(C, c.tileMm) });      // purple: a drawing-only color, so it never cuts
-    add({ type:"text", layer:"NOTES", t:`Tile ${cell.n} · ${cell.word}`, x:C[0], y:R4(C[1] + c.tileMm / 2 + 4), h:4, anchor:"middle" });
-  }
-  mapSet(meta, c.image); setLayer("SCORE"); hideModals(); setTab("build");
-  const S = R4(c.tileMm / 2 + 14); fitBox(C[0] - S, C[1] - S, C[0] + S, C[1] + S + 6); render();
-  bunnySay("loaf", "NEXT STEP", cell ? `That's tile ${cell.n}. Trace the creek, shore or streets inside the purple hex with Polyline (PL), on SCORE (blue). The hex is a guide: it never cuts. 1 mm here is ${mapNice(mPerMm)} m of real ground.`
-    : `This map is set to 1 mm = ${mapNice(mPerMm)} m. Move map (MAPMOVE) slides it until your part is in the middle, then trace on SCORE (blue).`, 24000);
-}
-
 // ── the Map image box ──
-function mapTab(t) { document.querySelectorAll("#mMap [data-mt]").forEach(b => b.classList.toggle("on", b.dataset.mt === t)); $("mapOwn").hidden = t !== "own"; $("mapClass").hidden = t !== "class"; }
 function mapFill() {
   const on = !!under; $("mapSet").hidden = !on; if (!on) return;
   $("mapOp").value = Math.round(under.op * 100); $("mapShow").checked = under.show; $("mapCredit").value = under.credit || "";
-  $("mapStatus").textContent = (under.cls ? `Class map ${under.cls.title || under.cls.id}${under.cls.cell ? `, tile ${under.cls.cell} (${under.cls.word})` : ""}. ` : `${under.name}. `) +
+  $("mapStatus").textContent = `${under.name}. ` +
     (under.mPerMm ? `Scale: 1 mm = ${mapNice(under.mPerMm)} m (1 : ${Math.round(under.mPerMm * 1000).toLocaleString()}).` : "Scale not set yet: Set scale.");
 }
-function mapOpen(tab) {
-  if (busy) cancelReq();
-  mapTab(tab || (under && under.cls ? "class" : mapCls ? "class" : "own")); mapFill(); showModal("mMap");
-}
+function mapOpen() { if (busy) cancelReq(); mapFill(); showModal("mMap"); }
 $("mapPick").addEventListener("click", () => $("mapFile").click());
 $("mapFile").addEventListener("change", ev => { const f = ev.target.files[0]; ev.target.value = ""; if (f) mapFromFile(f); });
-document.querySelectorAll("#mMap [data-mt]").forEach(b => b.addEventListener("click", () => mapTab(b.dataset.mt)));
 $("mapDrop").addEventListener("dragover", ev => { $("mapDrop").classList.add("over"); });
 $("mapDrop").addEventListener("dragleave", () => $("mapDrop").classList.remove("over"));
 $("mapOp").addEventListener("input", () => { if (!under) return; under.op = $("mapOp").value / 100; render(); });
@@ -4987,21 +4977,6 @@ $("mapCredit").addEventListener("input", () => { if (!under) return; under.credi
 $("mapCredit").addEventListener("change", () => { if (under) { libFresh = false; save(); } });
 $("mapRemove").addEventListener("click", () => { mapClear(); log("The map is off your drawing. Your lines are still there.", "ok"); });
 document.querySelectorAll("#mMap [data-c2]").forEach(b => b.addEventListener("click", () => { hideModals(); run(b.dataset.c2); cmdIn.focus(); }));
-async function mapCodeGo() {
-  $("mapClassInfo").textContent = "Opening...";
-  try { mapShowClass(await mapFetchClass($("mapCode").value)); } catch (e) { mapCls = null; $("mapClassInfo").textContent = e.message; $("mapCellBox").hidden = $("mapWholeBox").hidden = true; }
-}
-$("mapCodeGo").addEventListener("click", mapCodeGo);
-$("mapCode").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); mapCodeGo(); } });
-$("mapClassPick").addEventListener("click", () => $("mapClassFile").click());
-$("mapClassFile").addEventListener("change", async ev => {
-  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
-  try { mapShowClass(mapCheckClass(JSON.parse(await f.text()))); } catch (e) { $("mapClassInfo").textContent = e.message || "That isn't a Geo-CAD class map file."; }
-});
-$("mapCell").addEventListener("input", mapCellInput);
-$("mapCell").addEventListener("keydown", ev => { if (ev.key === "Enter" && !$("mapCellOk").disabled) { ev.preventDefault(); $("mapCellOk").click(); } });
-$("mapCellOk").addEventListener("click", () => { const c = mapCell(mapCls, parseInt($("mapCell").value, 10)); if (c) mapPlaceClass(mapCls, c); });
-$("mapWholeOk").addEventListener("click", () => { if (mapCls) mapPlaceClass(mapCls, null); });
 
 // a picture dropped anywhere on the page, or pasted, goes under the drawing (a .dxf still opens as a drawing)
 window.addEventListener("drop", ev => {
@@ -5010,7 +4985,7 @@ window.addEventListener("drop", ev => {
   if (busy) cancelReq(); mapFromFile(f);
 }, true);
 window.addEventListener("paste", ev => {
-  const t = ev.target; if (t && t !== cmdIn && t.id !== "mapCell" && /^(INPUT|TEXTAREA)$/.test(t.tagName) || (t && t.isContentEditable)) return;
+  const t = ev.target; if (t && t !== cmdIn && /^(INPUT|TEXTAREA)$/.test(t.tagName) || (t && t.isContentEditable)) return;
   const it = [...((ev.clipboardData && ev.clipboardData.items) || [])].find(i => i.kind === "file" && /^image\//.test(i.type)); if (!it) return;
   ev.preventDefault(); if (busy) cancelReq(); mapFromFile(it.getAsFile());
 });
@@ -5021,35 +4996,6 @@ const mapLibApply0 = libApply; libApply = function (d) { under = d.under ? clone
 const mapLT0 = loadTemplate; loadTemplate = function (name, msg) { under = null; underSrc = null; underSrcH = ""; mapLT0(name, msg); };
 const mapLibInit0 = libInit; libInit = async function () { await mapLibInit0(); mapLoadSrc(); };
 
-// a class link: index.html#class=stem102-riverbend&cell=17 (the QR code on a tile card) opens the box with the cell filled in
-async function mapFromLink() {
-  const m = location.hash.match(/class=([a-z0-9-]+)/i); if (!m) return;
-  const cm = location.hash.match(/cell=(\d+)/i);
-  for (let i = 0; i < 600 && $("mWho").classList.contains("show"); i++) await new Promise(r => setTimeout(r, 250));   // after "Who's drawing?"
-  $("mapCode").value = m[1].toLowerCase(); $("mapCell").value = cm ? cm[1] : "";
-  mapOpen("class"); await mapCodeGo();
-  if (cm && mapCls) setTimeout(() => $("mapCell").focus(), 30);
-}
-
-// the tile sheet: STEM 102, a place that matters
-CAD.tpl.tile = (function () {
-  const S = 150, T = (t, x, y, h, layer = "TITLE") => ({ type:"text", layer, t, x, y, h, anchor:"left" });
-  return {
-    fixed:[
-      { type:"poly", layer:"BED", closed:true, pts:[[0, 0], [S, 0], [S, S], [0, S]] },
-      T("LASER AREA: 150 x 150 mm (gray lines never cut)", 0, S + 4, 4, "BED"),
-      { type:"poly", layer:"TITLE", closed:true, pts:[[0, -50], [S, -50], [S, -8], [0, -8]] },
-      { type:"line", layer:"TITLE", x1:0, y1:-22, x2:S, y2:-22 },
-      T("STEM 102   A place that matters", 3, -16, 5.4),
-      T("Red CUT   Blue SCORE   Black ENGRAVE   Gray DRAWN never cuts", 3, -20.4, 2.6),
-      T("Name:", 3, -31, 3.8), T("Place:", 3, -40, 3.8), T("Tile:", 3, -48, 3.2),
-    ],
-    ents:[ T("____________________", 22, -31, 3.8, "NOTES"), T("____________________", 22, -40, 3.8, "NOTES") ],
-    view:[-12, -58, S + 12, S + 10], bed:[0, 0, S, S],
-  };
-})();
-START_MSG.tile = "TS 82 CAD: the tile sheet is open. Map image (Build tab) puts a map under it to trace. F1 for help.";
-$("newTile").addEventListener("click", () => { hideModals(); if (busy) cancelReq(); loadTemplate("tile", START_MSG.tile); setTab("build"); });
 
 Object.assign(ALIAS, { MAPIMAGE:"mapimage", MAP:"mapimage", IMAGEATTACH:"mapimage", IMAGE:"mapimage", MAPSCALE:"mapscale", MAPMOVE:"mapmove", MAPSHOW:"mapshow", MAPHIDE:"mapshow" });
 Object.assign(NAMES, { mapimage:"MAPIMAGE", mapscale:"MAPSCALE", mapmove:"MAPMOVE", mapshow:"MAPSHOW" });
@@ -5069,12 +5015,12 @@ run = async function (text) {
   return mapRun0(text);
 };
 Object.assign(TOOLTIP, {
-  MAPIMAGE:"<b>Map image</b> (<code>MAP</code>) &middot; Put a map or picture under your drawing to trace: your own (choose, drop or paste a screenshot) or your class map. It never cuts.",
+  MAPIMAGE:"<b>Map image</b> (<code>MAP</code>) &middot; Put a map or picture under your drawing to trace: choose a file, drop it on the page, or paste a screenshot. It never cuts.",
   MAPSCALE:"<b>Set scale</b> (<code>MAPSCALE</code>) &middot; Click both ends of the map's scale bar, type its real length, then how many meters 1 mm of drawing stands for.",
   MAPMOVE:"<b>Move map</b> (<code>MAPMOVE</code>) &middot; Slide the map under your drawing. Your lines stay put.",
   MAPSHOW:"<b>Hide or show</b> (<code>MAPSHOW</code>) &middot; Hide the map to check what you traced, then bring it back.",
 });
-window.ts82map = { under:() => under && clone(under), src:() => underSrc, cls:() => mapCls, open:mapOpen, fromFile:mapFromFile, place:mapPlaceClass, check:mapCheckClass };
+window.ts82map = { under:() => under && clone(under), src:() => underSrc, open:mapOpen, fromFile:mapFromFile };
 
 // ═══════════════════════════ start ═══════════════════════════
 for (const k of Object.keys(tog)) $("tg" + k).classList.toggle("on", tog[k]);
@@ -5083,8 +5029,9 @@ if (restore()) {
   setTitle(); zoomView(); libFresh = libSameAsTemplate(); libHello();
 } else { const st = CAD.start && CAD.tpl[CAD.start] ? CAD.start : "starter"; loadTemplate(st, START_MSG[st] || ""); }
 tipsHover(); if (tpl === "project" || /build/i.test(location.hash)) setTab("build");
-setPrompt(""); render(); cmdIn.focus(); bunnyHello(); libInit(); mapFromLink();
+setPrompt(""); render(); cmdIn.focus(); bunnyHello(); libInit();
 if (/tools|guide/i.test(location.hash) && !/class=/i.test(location.hash)) showGuide();     // index.html#tools opens the tool guide, for a link in Canvas
+window.ENGINE = { version:"1.2.0", hash:"44d3548", skin:"ts82" };
 window.ts82 = { toScr:p => { const r = cv.getBoundingClientRect(), s = toScr(p); return [s[0] + r.left, s[1] + r.top]; },
   ents:() => JSON.parse(JSON.stringify(ents)), laserSVG, dxf:drawingDXF, laserDXF:() => dxfText(laserList()), parseDXF,
   zoom:(x0, y0, x1, y1) => { fitBox(x0, y0, x1, y1, 10); render(); }, view:() => ({ ...view }), busy:() => busy, tog:() => ({ ...tog }),
