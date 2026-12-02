@@ -9,6 +9,7 @@ import { FeatureDialog } from './dialogs.js';
 import { TOOLS, icon, tipHTML, GUIDE } from './help.js';
 import { download, stlBinary, toDXF, toSVG, sketchShapes, loopShapes, safeName } from './io.js';
 import { EXAMPLES } from './examples.js';
+import { parseDXF, looksLikeDXF, defaultLayers, shapeBounds, addShapesToSketch, UNIT_NAMES } from './dxf.js';
 import { Tutor } from './tutorial.js';
 import { setUnits, units, fmtLen, lenLabel, niceSteps, usuf } from './units.js';
 
@@ -1263,15 +1264,140 @@ export class App {
     if (!file) return;
     const r = new FileReader();
     r.onload = () => {
+      $('#fileIn').value = '';
+      const text = String(r.result || '');
+      if (/\.dxf$/i.test(file.name) || (!/\.json$/i.test(file.name) && looksLikeDXF(text))) return this.importDXF(file.name, text);
       try {
-        const d = JSON.parse(r.result);
+        const d = JSON.parse(text);
         if (d.app !== 'geocad3d' || !Array.isArray(d.features)) throw new Error('not a part file');
         this.loadDoc(d);
         this.toast('Opened ' + file.name);
-      } catch (e) { this.toast('That file is not a Geo-CAD 3D part (.json). For drawings, use TS 82 CAD.', 'bad'); }
-      $('#fileIn').value = '';
+      } catch (e) { this.toast('That file is not a Geo-CAD 3D part (.json) or a drawing (.dxf).', 'bad'); }
     };
     r.readAsText(file);
+  }
+
+  // ---------- drawings (DXF from TS 82 CAD, AutoCAD, or this app) ----------
+  importDXF(fileName, text) {
+    let D;
+    try { D = parseDXF(text); } catch (e) { D = null; }
+    if (!D || !D.shapes.length) { this.toast('No lines, arcs or circles found in ' + fileName + '.', 'bad'); return; }
+    if (this.dialog) this.closeDialog(false);
+    if (this.picking) this.cancelPick();
+    const inSketch = this.mode === 'sketch';
+    const layerNames = Object.keys(D.layers).sort((a, b) => D.layers[b] - D.layers[a]);
+    const on = defaultLayers(D.layers);
+    const st = { on, unit: D.unitsFromFile ? D.units : 4, place: 'll', plane: 'Top' };
+    const dot = (n) => ({ CUT: '#d63b3b', SCORE: '#1f6fd1', ENGRAVE: '#141a21' }[n.toUpperCase()] || '#7b8794');
+    const SKIP_NAMES = { TEXT: 'typed words (TEXT)', INSERT: 'blocks', HATCH: 'fills', SOLID: 'arrowheads', DIMENSION: 'dimensions', POINT: 'points', mesh: 'meshes' };
+    const skipText = () => {
+      const tot = {};
+      for (const L in D.skippedByLayer) for (const k in D.skippedByLayer[L]) if (st.on.has(L) || k === 'INSERT') tot[k] = (tot[k] || 0) + D.skippedByLayer[L][k];
+      const list = Object.entries(tot).filter(([k]) => !['VERTEX', 'SEQEND', 'VIEWPORT'].includes(k));
+      if (!list.length) return '';
+      return 'Left out: ' + list.map(([k, n]) => n + ' ' + (SKIP_NAMES[k] || k)).join(', ') + '.' + (tot.TEXT ? ' Words made with TS 82 CAD\'s Text tool are outlines, so those do come in.' : '') + (tot.INSERT ? ' To bring in a block, EXPLODE it in AutoCAD first.' : '');
+    };
+    const unitOpts = [[4, 'millimeters'], [1, 'inches'], [5, 'centimeters']];
+    const b = this.modal(`<h3>Bring in a drawing</h3>
+      <p class="dp"><b>${esc(fileName)}</b>. Its lines come in fixed at the drawing's exact sizes, ready to Extrude.</p>
+      <div class="imp">
+        <div class="imp-prev"><svg id="impSvg" role="img" aria-label="Preview of the drawing"></svg><div class="imp-size" id="impSize"></div></div>
+        <div class="imp-opts">
+          <div class="imp-h">Layers to bring in</div>
+          <div class="imp-layers">${layerNames.map(n => `<label><input type="checkbox" data-layer="${esc(n)}" ${on.has(n) ? 'checked' : ''}><span class="imp-dot" style="background:${dot(n)}"></span>${esc(n)} <small>${D.layers[n]}</small></label>`).join('')}</div>
+          <div class="imp-h">Drawn in</div>
+          <select id="impUnit">${unitOpts.map(([k, n]) => `<option value="${k}" ${st.unit === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          <small class="imp-note">${D.unitsFromFile ? 'The file says ' + esc(UNIT_NAMES[D.units] || 'its units') + '.' : 'The file doesn\'t say. TS 82 CAD draws in millimeters.'}</small>
+          <div class="imp-h">Put it</div>
+          <select id="impPlace"><option value="ll">Lower-left corner on the origin</option><option value="c">Centered on the origin</option><option value="keep">Where it was drawn</option></select>
+          ${inSketch ? '<small class="imp-note">It goes into the sketch you have open.</small>' : `<div class="imp-h">On the plane</div><div class="row3 imp-planes">${['Top', 'Front', 'Right'].map(p => `<button data-plane="${p}" class="${p === 'Top' ? 'on' : ''}">${p}</button>`).join('')}</div>`}
+        </div>
+      </div>
+      <p class="dp imp-skip" id="impSkip"></p>
+      <div class="mfoot"><button class="btn" data-a="no">Cancel</button><button class="btn primary" data-a="ok">Bring it in</button></div>`, true);
+    const chosen = () => D.shapes.filter(s => st.on.has(s.layer));
+    const draw = () => {
+      const svg = b.querySelector('#impSvg');
+      const sel = chosen();
+      const all = shapeBounds(sel.length ? sel : D.shapes);
+      const W = all.x1 - all.x0 || 1, H = all.y1 - all.y0 || 1, pad = Math.max(W, H) * 0.04;
+      svg.setAttribute('viewBox', `${all.x0 - pad} ${-all.y1 - pad} ${W + 2 * pad} ${H + 2 * pad}`);
+      const sw = Math.max(W, H) / 260;
+      const path = (s) => {
+        if (s.t === 'line') return `M${s.a[0]} ${-s.a[1]}L${s.b[0]} ${-s.b[1]}`;
+        if (s.t === 'circle') return `M${s.c[0] + s.r} ${-s.c[1]}A${s.r} ${s.r} 0 1 0 ${s.c[0] - s.r} ${-s.c[1]}A${s.r} ${s.r} 0 1 0 ${s.c[0] + s.r} ${-s.c[1]}`;
+        let swp = s.a1 - s.a0; while (swp <= 1e-12) swp += Math.PI * 2;
+        const x0 = s.c[0] + s.r * Math.cos(s.a0), y0 = s.c[1] + s.r * Math.sin(s.a0), x1 = s.c[0] + s.r * Math.cos(s.a0 + swp), y1 = s.c[1] + s.r * Math.sin(s.a0 + swp);
+        if (swp > Math.PI * 2 - 1e-6) return `M${s.c[0] + s.r} ${-s.c[1]}A${s.r} ${s.r} 0 1 0 ${s.c[0] - s.r} ${-s.c[1]}A${s.r} ${s.r} 0 1 0 ${s.c[0] + s.r} ${-s.c[1]}`;
+        return `M${x0} ${-y0}A${s.r} ${s.r} 0 ${swp > Math.PI ? 1 : 0} 0 ${x1} ${-y1}`;
+      };
+      const off = D.shapes.filter(s => !st.on.has(s.layer)).map(path).join('');
+      svg.innerHTML = `<path d="${off}" fill="none" stroke="#c9d2dc" stroke-width="${sw}"/><path d="${sel.map(path).join('')}" fill="none" stroke="#d63b3b" stroke-width="${sw * 1.4}" stroke-linejoin="round"/>`;
+      b.querySelector('#impSkip').textContent = skipText();
+      const sz = b.querySelector('#impSize');
+      if (!sel.length) { sz.textContent = 'Pick at least one layer.'; b.querySelector('[data-a=ok]').disabled = true; return; }
+      b.querySelector('[data-a=ok]').disabled = false;
+      const bb = shapeBounds(sel), k = this.unitScale(st.unit);
+      sz.textContent = `${fmtLen((bb.x1 - bb.x0) * k, true)} wide, ${fmtLen((bb.y1 - bb.y0) * k, true)} tall`;
+    };
+    b.querySelectorAll('[data-layer]').forEach(cb => cb.onchange = () => { if (cb.checked) st.on.add(cb.dataset.layer); else st.on.delete(cb.dataset.layer); draw(); });
+    b.querySelector('#impUnit').onchange = (e) => { st.unit = +e.target.value; draw(); };
+    b.querySelector('#impPlace').onchange = (e) => { st.place = e.target.value; };
+    b.querySelectorAll('[data-plane]').forEach(btn => btn.onclick = () => { st.plane = btn.dataset.plane; b.querySelectorAll('[data-plane]').forEach(x => x.classList.toggle('on', x === btn)); });
+    b.querySelector('[data-a=no]').onclick = () => this.closeModal();
+    b.querySelector('[data-a=ok]').onclick = () => { const sel = chosen(); if (!sel.length) return; this.closeModal(); this.placeDrawing(fileName, sel, st); };
+    draw();
+    setTimeout(() => b.querySelector('[data-a=ok]').focus(), 0);
+  }
+  unitScale(u) { return { 1: 25.4, 4: 1, 5: 10 }[u] || 1; }
+  placeDrawing(fileName, shapes, st) {
+    const k = this.unitScale(st.unit);
+    const bb = shapeBounds(shapes);
+    let dx = 0, dy = 0;
+    if (st.place === 'll') { dx = -bb.x0; dy = -bb.y0; }
+    else if (st.place === 'c') { dx = -(bb.x0 + bb.x1) / 2; dy = -(bb.y0 + bb.y1) / 2; }
+    const tr = (p) => [(p[0] + dx) * k, (p[1] + dy) * k];
+    tr.scale = k;
+    const say = (n) => {
+      const bits = [];
+      if (n.lines) bits.push(n.lines + ' line' + (n.lines === 1 ? '' : 's'));
+      if (n.arcs) bits.push(n.arcs + ' arc' + (n.arcs === 1 ? '' : 's'));
+      if (n.circles) bits.push(n.circles + ' circle' + (n.circles === 1 ? '' : 's'));
+      return bits.join(', ') || 'nothing';
+    };
+    if (this.mode === 'sketch') {
+      this.sk.begin();
+      const n = addShapesToSketch(this.sk.sk, shapes, tr);
+      this.sk.commit();
+      this.toast('Brought in ' + say(n) + '. They are fixed at the drawing\'s sizes (gray). Finish the sketch, then Extrude.');
+      return;
+    }
+    const plane = { k: 'std', name: st.plane || 'Top' };
+    const sk = newSketch(this.doc, plane);
+    const base = fileName.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/^Tutorial /i, '').trim();
+    sk.name = (base || 'Drawing').slice(0, 32);
+    const n = addShapesToSketch(sk, shapes, tr);
+    if (!sk.ents.length) { this.toast('Those pieces were too small to bring in.', 'bad'); return; }
+    this.insertFeature(sk);
+    this.selFeature = sk.id;
+    this.pushUndo();
+    const res = this.regenNow();
+    this.renderTree();
+    const s = res.sketches[sk.id];
+    if (s) {
+      let bb3 = null;
+      for (const id in sk.pts) {
+        const w = toWorld(s.plane, sk.pts[id].x, sk.pts[id].y);
+        bb3 = bb3 ? { min: bb3.min.map((v, i) => Math.min(v, w[i])), max: bb3.max.map((v, i) => Math.max(v, w[i])) } : { min: [...w], max: [...w] };
+      }
+      if (bb3) {
+        const center = bb3.min.map((v, i) => (v + bb3.max[i]) / 2);
+        this.view.viewTo(s.plane.n, s.plane.y, { center });
+        const m = 10 + 0.15 * Math.max(...bb3.max.map((v, i) => v - bb3.min[i]));
+        setTimeout(() => this.view.fit({ min: bb3.min.map(v => v - m), max: bb3.max.map(v => v + m) }), 0);
+      }
+    }
+    this.toast('Brought in ' + say(n) + ' as the sketch "' + sk.name + '". Click Extrude to make it 3D.');
   }
 
   // ---------- small UI helpers ----------
