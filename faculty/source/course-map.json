@@ -1,0 +1,912 @@
+{
+ "course": "TS 82, Exploring STEM through Geometry",
+ "source": "TS82-canvas-course.imscc",
+ "exported": "2026-10-02",
+ "weighting": "percent",
+ "groups": [
+  {
+   "name": "Weekly Deliverables",
+   "weight": 40.0,
+   "position": 1
+  },
+  {
+   "name": "Portfolio Checkpoints",
+   "weight": 50.0,
+   "position": 2
+  },
+  {
+   "name": "Practice (WAMAP)",
+   "weight": 10.0,
+   "position": 3
+  }
+ ],
+ "outcomes": [
+  {
+   "id": "i0001f4554f04fd4ea5a451f0eaa158eb",
+   "code": "SLO1",
+   "name": "Congruence through rigid motions",
+   "title": "SLO 1, Congruence through rigid motions",
+   "calc": "latest",
+   "n": 0,
+   "mastery": 3.0,
+   "max": 4.0,
+   "ratings": [
+    [
+     4.0,
+     "Independent"
+    ],
+    [
+     3.0,
+     "Proficient"
+    ],
+    [
+     2.0,
+     "Developing"
+    ],
+    [
+     1.0,
+     "Beginning"
+    ]
+   ]
+  },
+  {
+   "id": "i0001f4554f04fd4fa5a451f0eaa158ea",
+   "code": "SLO2",
+   "name": "Effects of transformations",
+   "title": "SLO 2, Effects of transformations",
+   "calc": "latest",
+   "n": 0,
+   "mastery": 3.0,
+   "max": 4.0,
+   "ratings": [
+    [
+     4.0,
+     "Independent"
+    ],
+    [
+     3.0,
+     "Proficient"
+    ],
+    [
+     2.0,
+     "Developing"
+    ],
+    [
+     1.0,
+     "Beginning"
+    ]
+   ]
+  },
+  {
+   "id": "i0001f4554f04fd50a5a451f0eaa158f5",
+   "code": "SLO3",
+   "name": "Formal proofs",
+   "title": "SLO 3, Formal proofs",
+   "calc": "latest",
+   "n": 0,
+   "mastery": 3.0,
+   "max": 4.0,
+   "ratings": [
+    [
+     4.0,
+     "Independent"
+    ],
+    [
+     3.0,
+     "Proficient"
+    ],
+    [
+     2.0,
+     "Developing"
+    ],
+    [
+     1.0,
+     "Beginning"
+    ]
+   ]
+  },
+  {
+   "id": "i0001f4554f04fd51a5a451f0eaa158f4",
+   "code": "SLO4",
+   "name": "Constructions with hardware tools",
+   "title": "SLO 4, Constructions with hardware tools",
+   "calc": "latest",
+   "n": 0,
+   "mastery": 3.0,
+   "max": 4.0,
+   "ratings": [
+    [
+     4.0,
+     "Independent"
+    ],
+    [
+     3.0,
+     "Proficient"
+    ],
+    [
+     2.0,
+     "Developing"
+    ],
+    [
+     1.0,
+     "Beginning"
+    ]
+   ]
+  },
+  {
+   "id": "i0001f4554f04fd52a5a451f0eaa158f7",
+   "code": "SLO5",
+   "name": "Fabrication equipment basics",
+   "title": "SLO 5, Fabrication equipment basics",
+   "calc": "latest",
+   "n": 0,
+   "mastery": 3.0,
+   "max": 4.0,
+   "ratings": [
+    [
+     4.0,
+     "Independent"
+    ],
+    [
+     3.0,
+     "Proficient"
+    ],
+    [
+     2.0,
+     "Developing"
+    ],
+    [
+     1.0,
+     "Beginning"
+    ]
+   ]
+  },
+  {
+   "id": "i0001f4554f04fd53a5a451f0eaa158f6",
+   "code": "SLO6",
+   "name": "Engineering design process",
+   "title": "SLO 6, Engineering design process",
+   "calc": "latest",
+   "n": 0,
+   "mastery": 3.0,
+   "max": 4.0,
+   "ratings": [
+    [
+     4.0,
+     "Independent"
+    ],
+    [
+     3.0,
+     "Proficient"
+    ],
+    [
+     2.0,
+     "Developing"
+    ],
+    [
+     1.0,
+     "Beginning"
+    ]
+   ]
+  },
+  {
+   "id": "i0001f4554f04fd54a5a451f0eaa158f1",
+   "code": "SLO7",
+   "name": "Estimation and order of magnitude",
+   "title": "SLO 7, Estimation and order of magnitude",
+   "calc": "latest",
+   "n": 0,
+   "mastery": 3.0,
+   "max": 4.0,
+   "ratings": [
+    [
+     4.0,
+     "Independent"
+    ],
+    [
+     3.0,
+     "Proficient"
+    ],
+    [
+     2.0,
+     "Developing"
+    ],
+    [
+     1.0,
+     "Beginning"
+    ]
+   ]
+  },
+  {
+   "id": "i0001f4554f04fd55a5a451f0eaa158f0",
+   "code": "SLO8",
+   "name": "Applying principles to a build",
+   "title": "SLO 8, Applying principles to a build",
+   "calc": "latest",
+   "n": 0,
+   "mastery": 3.0,
+   "max": 4.0,
+   "ratings": [
+    [
+     4.0,
+     "Independent"
+    ],
+    [
+     3.0,
+     "Proficient"
+    ],
+    [
+     2.0,
+     "Developing"
+    ],
+    [
+     1.0,
+     "Beginning"
+    ]
+   ]
+  },
+  {
+   "id": "i0001f4554f04fd56a5a451f0eaa158f3",
+   "code": "SLO9",
+   "name": "Problem-solving with the vocabulary",
+   "title": "SLO 9, Problem-solving with the vocabulary",
+   "calc": "latest",
+   "n": 0,
+   "mastery": 3.0,
+   "max": 4.0,
+   "ratings": [
+    [
+     4.0,
+     "Independent"
+    ],
+    [
+     3.0,
+     "Proficient"
+    ],
+    [
+     2.0,
+     "Developing"
+    ],
+    [
+     1.0,
+     "Beginning"
+    ]
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "i791165522af7933fdcb4c0f78f52369a",
+   "title": "Introduce Yourself",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-09-27",
+   "points": 5.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": []
+  },
+  {
+   "id": "i882343c10623a6962d86e664a3860333",
+   "title": "WAMAP Setup and First Practice Set",
+   "group": "Practice (WAMAP)",
+   "due": "",
+   "day": "2026-09-30",
+   "points": 10.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": []
+  },
+  {
+   "id": "i277a68b574b5a21682dfcd10d11007b3",
+   "title": "Week 1 Upload - Measurement Log",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-09-30",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  },
+  {
+   "id": "iabd71ef51e66965b0e72bb50bbc333fe",
+   "title": "Week 2 Upload - Construction Sheet",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-10-07",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  },
+  {
+   "id": "id8f5a6d40d0305727d500371a8a6a0d7",
+   "title": "Bench Practical 1 - Layout",
+   "group": "Portfolio Checkpoints",
+   "due": "",
+   "day": "2026-10-09",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": true,
+   "rows": [
+    {
+     "o": "SLO4",
+     "pts": 4.0,
+     "desc": "SLO 4, Construction by hand"
+    },
+    {
+     "o": "SLO7",
+     "pts": 4.0,
+     "desc": "SLO 7, Measurement reported with its error"
+    },
+    {
+     "o": "SLO9",
+     "pts": 4.0,
+     "desc": "SLO 9, Diagnosis, in the vocabulary"
+    }
+   ]
+  },
+  {
+   "id": "i4747c8fb625ade7fe2e26d5ec7ff7bda",
+   "title": "Week 3 Upload - Construction Plate",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-10-14",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  },
+  {
+   "id": "i534426edfd86abbbf6e1834858230e1e",
+   "title": "Week 4 Upload - Transformation Lab",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-10-21",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  },
+  {
+   "id": "i911e5ee56f7d986d34bbfb40cad83dc8",
+   "title": "Week 5 Upload - Symmetry and Tile Design",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-10-28",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  },
+  {
+   "id": "i2c3336f1b03355de899693541596f07b",
+   "title": "Bench Practical 2 - Fit",
+   "group": "Portfolio Checkpoints",
+   "due": "",
+   "day": "2026-10-30",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": true,
+   "rows": [
+    {
+     "o": "SLO5",
+     "pts": 4.0,
+     "desc": "SLO 5, Tolerance and kerf, applied"
+    },
+    {
+     "o": "SLO7",
+     "pts": 4.0,
+     "desc": "SLO 7, Stack-up arithmetic"
+    },
+    {
+     "o": "SLO2",
+     "pts": 4.0,
+     "desc": "SLO 2, Symmetry named correctly"
+    }
+   ]
+  },
+  {
+   "id": "i742e10c0671bbc3ed18bb565c2be199b",
+   "title": "Week 6 Upload - Tile Set and Error Analysis",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-11-04",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  },
+  {
+   "id": "ifa2a182d0135dc815f8fbd88a4907924",
+   "title": "Unit 1 Checkpoint - Layout",
+   "group": "Portfolio Checkpoints",
+   "due": "",
+   "day": "2026-11-12",
+   "points": 16.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "SLO4",
+     "pts": 4.0,
+     "desc": "SLO 4, Constructions with hardware tools"
+    },
+    {
+     "o": "SLO7",
+     "pts": 4.0,
+     "desc": "SLO 7, Estimation and order of magnitude"
+    },
+    {
+     "o": "SLO5",
+     "pts": 4.0,
+     "desc": "SLO 5, Fabrication equipment basics"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Assembly and revision"
+    }
+   ]
+  },
+  {
+   "id": "i289e5dec53180b4b8d3bf849f6bdaeee",
+   "title": "Week 7 Upload - First Proofs",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-11-12",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  },
+  {
+   "id": "i68e2b93d14852117cd471c98b12084b2",
+   "title": "Bench Practical 3 - Argument",
+   "group": "Portfolio Checkpoints",
+   "due": "",
+   "day": "2026-11-20",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": true,
+   "rows": [
+    {
+     "o": "SLO3",
+     "pts": 4.0,
+     "desc": "SLO 3, The proof holds"
+    },
+    {
+     "o": "SLO1",
+     "pts": 4.0,
+     "desc": "SLO 1, Congruence criterion"
+    },
+    {
+     "o": "SLO9",
+     "pts": 4.0,
+     "desc": "SLO 9, Evidence and proof kept apart"
+    }
+   ]
+  },
+  {
+   "id": "if17bd422a56eb1fd54de718700cb1458",
+   "title": "Week 8 Upload - Congruence Proof and Bracket Sketch",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-11-23",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  },
+  {
+   "id": "i92dfdb8b10459ee6377a7e2eb5e03b43",
+   "title": "Week 9 Upload - Design Proposal",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-11-25",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  },
+  {
+   "id": "i06263e3277844de4a3839b97d221e841",
+   "title": "Unit 2 Checkpoint - Pattern",
+   "group": "Portfolio Checkpoints",
+   "due": "",
+   "day": "2026-11-30",
+   "points": 16.0,
+   "published": false,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "SLO1",
+     "pts": 4.0,
+     "desc": "SLO 1, Congruence through rigid motions"
+    },
+    {
+     "o": "SLO2",
+     "pts": 4.0,
+     "desc": "SLO 2, Effects of transformations"
+    },
+    {
+     "o": "SLO5",
+     "pts": 4.0,
+     "desc": "SLO 5, Fabrication equipment basics"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Assembly and revision"
+    }
+   ]
+  },
+  {
+   "id": "i5253fe70e6f1ad46f7f65bd5435408e3",
+   "title": "Week 10 Upload - Prototype and Deviation Table",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-12-02",
+   "points": 12.0,
+   "published": false,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  },
+  {
+   "id": "ib94cf0a36805ee481ce95506cda04bed",
+   "title": "Unit 3 Checkpoint - Why It Holds",
+   "group": "Portfolio Checkpoints",
+   "due": "",
+   "day": "2026-12-07",
+   "points": 16.0,
+   "published": false,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "SLO1",
+     "pts": 4.0,
+     "desc": "SLO 1, Congruence through rigid motions"
+    },
+    {
+     "o": "SLO3",
+     "pts": 4.0,
+     "desc": "SLO 3, Formal proofs"
+    },
+    {
+     "o": "SLO9",
+     "pts": 4.0,
+     "desc": "SLO 9, Problem-solving with the vocabulary"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Assembly and revision"
+    }
+   ]
+  },
+  {
+   "id": "iafcf016f3c8d90a30a6aa4ca99283506",
+   "title": "Final Portfolio",
+   "group": "Portfolio Checkpoints",
+   "due": "",
+   "day": "2026-12-09",
+   "points": 40.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "SLO1",
+     "pts": 4.0,
+     "desc": "SLO 1, Congruence through rigid motions"
+    },
+    {
+     "o": "SLO2",
+     "pts": 4.0,
+     "desc": "SLO 2, Effects of transformations"
+    },
+    {
+     "o": "SLO3",
+     "pts": 4.0,
+     "desc": "SLO 3, Formal proofs"
+    },
+    {
+     "o": "SLO4",
+     "pts": 4.0,
+     "desc": "SLO 4, Constructions with hardware tools"
+    },
+    {
+     "o": "SLO5",
+     "pts": 4.0,
+     "desc": "SLO 5, Fabrication equipment basics"
+    },
+    {
+     "o": "SLO6",
+     "pts": 4.0,
+     "desc": "SLO 6, Engineering design process"
+    },
+    {
+     "o": "SLO7",
+     "pts": 4.0,
+     "desc": "SLO 7, Estimation and order of magnitude"
+    },
+    {
+     "o": "SLO8",
+     "pts": 4.0,
+     "desc": "SLO 8, Applying principles to a build"
+    },
+    {
+     "o": "SLO9",
+     "pts": 4.0,
+     "desc": "SLO 9, Problem-solving with the vocabulary"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "The final reflection"
+    }
+   ]
+  },
+  {
+   "id": "ie40797a2d9d97ae941a232077c7cdf4c",
+   "title": "Unit 4 Checkpoint - Design and Build",
+   "group": "Portfolio Checkpoints",
+   "due": "",
+   "day": "2026-12-09",
+   "points": 24.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "SLO5",
+     "pts": 4.0,
+     "desc": "SLO 5, Fabrication equipment basics"
+    },
+    {
+     "o": "SLO6",
+     "pts": 4.0,
+     "desc": "SLO 6, Engineering design process"
+    },
+    {
+     "o": "SLO7",
+     "pts": 4.0,
+     "desc": "SLO 7, Estimation and order of magnitude"
+    },
+    {
+     "o": "SLO8",
+     "pts": 4.0,
+     "desc": "SLO 8, Applying principles to a build"
+    },
+    {
+     "o": "SLO9",
+     "pts": 4.0,
+     "desc": "SLO 9, Problem-solving with the vocabulary"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Assembly and revision"
+    }
+   ]
+  },
+  {
+   "id": "i614de99f079f1874c4e84c3aa23abdd1",
+   "title": "WAMAP Practice - Quarter Record",
+   "group": "Practice (WAMAP)",
+   "due": "",
+   "day": "2026-12-09",
+   "points": 20.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": []
+  },
+  {
+   "id": "i066a72fa1cbcafe8a3cfd75fb9190a4d",
+   "title": "Week 11 Upload - Final Artifact and Presentation",
+   "group": "Weekly Deliverables",
+   "due": "",
+   "day": "2026-12-09",
+   "points": 12.0,
+   "published": true,
+   "omit": false,
+   "paper": false,
+   "rows": [
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Everything asked for is here"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "Your reasoning is visible"
+    },
+    {
+     "o": "",
+     "pts": 4.0,
+     "desc": "You checked your own work"
+    }
+   ]
+  }
+ ]
+}
