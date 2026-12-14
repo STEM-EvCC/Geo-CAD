@@ -18,11 +18,11 @@
 /* Faculty tools: shared look. Charcoal header like TS 82 CAD's frame, birch desk, white work surfaces,
    laser red for "needs you", score blue for links and focus, green for "met". Atkinson Hyperlegible throughout. */
 :root{color-scheme:light dark;
---desk:light-dark(#efe5d1,#1b1713);--panel:light-dark(#ffffff,#25201b);--panel2:light-dark(#faf6ee,#2d2721);--line:light-dark(#d9ccb2,#3d352c);
---ink:light-dark(#1f1912,#f1e8d8);--mute:light-dark(#5e5243,#bcae98);--chrome:light-dark(#262c33,#0e1114);--cink:#f4ead8;--cmute:#c3b8a6;
---cut:light-dark(#c8291c,#ff6b59);--cutbg:light-dark(#fde8e5,#3a1d19);--score:light-dark(#1f4fc9,#8eaaff);--scorebg:light-dark(#e6edfd,#1c2440);
---ok:light-dark(#1d7a3e,#6fd394);--okbg:light-dark(#e3f4e8,#17301f);--warn:light-dark(#9a5b00,#f1b85b);--warnbg:light-dark(#fdf1dc,#36290f);
---btn:light-dark(#1f1912,#f1e8d8);--btnink:light-dark(#faf2e1,#1b1713)}
+--desk:#efe5d1;--panel:#ffffff;--panel2:#faf6ee;--line:#d9ccb2;--ink:#1f1912;--mute:#5e5243;--chrome:#262c33;--cink:#f4ead8;--cmute:#c3b8a6;--cut:#c8291c;--cutbg:#fde8e5;--score:#1f4fc9;--scorebg:#e6edfd;--ok:#1d7a3e;--okbg:#e3f4e8;--warn:#9a5b00;--warnbg:#fdf1dc;--btn:#1f1912;--btnink:#faf2e1}
+/* dark: when the system is dark and the viewer has not picked light, or when the viewer picks dark. Plain colour values
+   (the newer light-dark function left out) so browsers from before 2024 still draw every colour */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#1b1713;--panel:#25201b;--panel2:#2d2721;--line:#3d352c;--ink:#f1e8d8;--mute:#bcae98;--chrome:#0e1114;--cut:#ff6b59;--cutbg:#3a1d19;--score:#8eaaff;--scorebg:#1c2440;--ok:#6fd394;--okbg:#17301f;--warn:#f1b85b;--warnbg:#36290f;--btn:#f1e8d8;--btnink:#1b1713}}
+:root[data-theme=dark]{--desk:#1b1713;--panel:#25201b;--panel2:#2d2721;--line:#3d352c;--ink:#f1e8d8;--mute:#bcae98;--chrome:#0e1114;--cut:#ff6b59;--cutbg:#3a1d19;--score:#8eaaff;--scorebg:#1c2440;--ok:#6fd394;--okbg:#17301f;--warn:#f1b85b;--warnbg:#36290f;--btn:#f1e8d8;--btnink:#1b1713}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--desk)}

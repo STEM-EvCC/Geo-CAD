@@ -36,6 +36,7 @@
 .links a b{font-size:16px}
 .links a span{font-size:13px;color:var(--mute)}
 .note{margin-top:20px;font-size:15px;color:var(--mute);max-width:70em}
+.note a{color:var(--score);font-weight:700}
 @media(max-width:1100px){.card{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -44,7 +45,7 @@
 <header class="band top">
   <div class="wrap">
     <h1>TS 82 faculty tools</h1>
-    <p class="lede">The instructor's side of the TS 82 tools: final grades, a Canvas check, a proof editor and new bench practicals. This page isn't linked from any student page. Bookmark it: <b>stem-evcc.github.io/Geo-CAD/faculty</b></p>
+    <p class="lede">The instructor's side of the TS 82 tools: class progress and final grades, a Canvas check, a proof editor and new bench practicals. This page isn't linked from any student page. Bookmark it: <b>stem-evcc.github.io/Geo-CAD/faculty</b></p>
     <span class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Every file you drop is read in your browser. Nothing is uploaded or stored on GitHub.</span>
   </div>
 </header>
@@ -52,13 +53,13 @@
   <div class="wrap">
     <div class="cards">
       <article class="card">
-        <a class="shot" href="grades.html" tabindex="-1" aria-hidden="true"><img src="{{T_GRADES}}" alt="" width="800" height="500"></a>
+        <a class="shot" href="progress.html" tabindex="-1" aria-hidden="true"><img src="{{T_PROGRESS}}" alt="" width="800" height="500"></a>
         <div>
-          <h2><a href="grades.html">Final grades</a></h2>
-          <p>Drop the Canvas gradebook and Learning Mastery exports. It checks the mastery gate for every student and lists the Final Grade Overrides to enter.</p>
-          <ul><li>All nine outcomes at 3 or better, or the grade is capped at C-</li><li>Flags unposted grades, a missing Final Portfolio, weights that don't add up</li></ul>
+          <h2><a href="progress.html">Class progress</a></h2>
+          <p>Drop the Canvas gradebook, the Final Portfolio rubric download and the Learning Mastery export once, then use three tabs: a report for every student, a message for every student, and every student by the nine outcomes.</p>
+          <ul><li>The grade if nothing else is turned in, the mastery gate, and the fewest pieces of work for the letter a student wants</li><li>At the end of the quarter, the Final Grade Overrides to enter (C- at most when the gate isn't met)</li><li>Class totals per outcome for the CLO report</li></ul>
           <span class="data">Uses student grades: stays in your browser</span>
-          <div class="go"><a class="btn pri" href="grades.html">Open Final grades</a></div>
+          <div class="go"><a class="btn pri" href="progress.html">Open Class progress</a></div>
         </div>
       </article>
       <article class="card">
@@ -100,6 +101,7 @@
         <a href="https://stem-evcc.github.io/Geo-CAD/3d/"><b>Geo-CAD 3D</b><span>parts for the printer</span></a>
         <a href="https://stem-evcc.github.io/Geo-CAD/proofs.html"><b>Proof Builder</b><span>two-column proofs</span></a>
       </div>
+      <p class="note">Older page, kept until Class progress has been tried on a real gradebook: <a href="grades.html">Final grades</a>. Its gate and override list now live in Class progress.</p>
       <p class="note">These pages are on GitHub Pages, so anyone who has the address can open them, but none of them holds student data or answer keys until you load files or make a set. Keys for new practicals are made in your browser from the mix code.</p>
     </section>
   </div>
